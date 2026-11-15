@@ -96,7 +96,7 @@ After defining the component $\Delta q_{3, acc} = 0$ or $\Delta q_{2, acc} = 0$,
 	\end{cases}
 \end{equation}
 %
-Applying the full correction term will instantaneously rotate the predicted orientation to match the tilt observed by the accelerometer. This is undesirable, as the accelerometer measures both the gravity vector and the linear acceleration of the sensor. To avoid this, $\Delta \boldsymbol{q}_{acc}$ is interpolated with the identity quaternion, using a gain parameter $k_{acc}$. Valenti \textit{et. al.} propose using LERP interpolation for relatively small corrections. The metric given for this selection is the cosine of the subtended angle $\Omega$ between the interpolated quaternions. The suggested threshold over which  \textit{LERP} should be used is $cos(\Omega) > 0.9$, \textit{SLERP} should be used otherwise. When interpolating with a quaternion, $cos(\Omega)$ is equal to the scalar part of the $\Delta \boldsymbol{q}_{acc}$ quaternion. The final correction term becomes:
+Applying the full correction term will instantaneously rotate the predicted orientation to match the tilt observed by the accelerometer. This is undesirable, as the accelerometer measures both the gravity vector and the linear acceleration of the sensor. To avoid this, $\Delta \boldsymbol{q}_{acc}$ is interpolated with the identity quaternion, using a gain parameter $k_{acc}$. Valenti \textit{et. al.} propose using LERP interpolation for relatively small corrections. The metric given for this selection is the cosine of the subtended angle $\Omega$ between the interpolated quaternions. The suggested threshold over which  \text{LERP} should be used is $cos(\Omega) > 0.9$, \text{SLERP} should be used otherwise. When interpolating with a quaternion, $cos(\Omega)$ is equal to the scalar part of the $\Delta \boldsymbol{q}_{acc}$ quaternion, thus the final correction term becomes:
 \begin{equation}
 	{}^{E}_{W}\widehat{\Delta\boldsymbol{q}}_{acc} = \begin{cases}
 		\frac{\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, k_{acc})}{||\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, k_{acc})||} & , \Delta q_{0, acc} > 0.9    \\
@@ -220,7 +220,7 @@ The state transition function and its Jacobian can be defined using \eqref{eq:gy
 	\end{bmatrix}
 \end{equation}
 
-With IMU only attitude estimation, the observation $\boldsymbol{z}_k$ represent the accelerometer measurements in the body frame.
+With IMU only attitude estimation, the observation $\boldsymbol{z}_k$ represents the accelerometer measurements in the body frame.
 The measurement estimate can be computed by rotating the global gravity vector ${}^{W}\boldsymbol{g} = [0\ 0\ 1]^T$ into the body frame using the current orientation estimate $\hat{\boldsymbol{q}}_{k|k-1}$:
 \begin{equation}
 	\begin{aligned}
