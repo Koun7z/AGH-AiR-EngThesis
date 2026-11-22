@@ -1,8 +1,11 @@
+#!/usr/bin/env python3
+
+import json
 from pathlib import Path
 from typing import Tuple
 
 import stdatalog_utils
-from stdatalog_utils import prepare_folder, get_acc_data, get_ref_xyz_data, load_sync_selection, save_sync_selection
+from data_calib import CalibData
 
 import matplotlib.pyplot as plt
 from matplotlib.widgets import SpanSelector
@@ -104,7 +107,7 @@ def display_span_selector(x1, y1, x2, y2) -> Tuple[np.float64, np.float64, np.fl
         interactive=True,
     )
 
-    sel = load_sync_selection(prepared_path)
+    sel = stdatalog_utils.load_sync_selection(prepared_path)
     if (sel is not None):
         selection_acc = (sel[0], sel[1])
         selection_robot = (sel[2], sel[3])
@@ -118,7 +121,8 @@ def display_span_selector(x1, y1, x2, y2) -> Tuple[np.float64, np.float64, np.fl
     plt.show()
 
     if (selection_acc[0] != selection_acc[1] and selection_robot[0] != selection_robot[1]):
-        save_sync_selection(prepared_path, selection_acc[0], selection_acc[1], selection_robot[0], selection_robot[1])
+        stdatalog_utils.save_sync_selection(prepared_path, selection_acc[0], selection_acc[1], selection_robot[0],
+                                            selection_robot[1])
 
     return (selection_acc[0], selection_acc[1], selection_robot[0], selection_robot[1])
 
@@ -168,7 +172,10 @@ def check_xy_alignment(acc_data, robot_acc) -> np.ndarray:
     corr_len = min(len(acc_data), len(robot_acc))
 
     imu_xy = acc_data[:corr_len, :2]
+    imu_xy = (imu_xy - np.mean(imu_xy, axis=0)) / np.std(imu_xy, axis=0)
+
     robot_xy = robot_acc[:corr_len, :2]
+    robot_xy = (robot_xy - np.mean(robot_xy, axis=0)) / np.std(robot_xy, axis=0)
 
     for T in candidates:
 
@@ -231,31 +238,28 @@ def sync_process(acc_t, acc_data, acc_data_ac, robot_t, robot_acc, plot: bool, v
 
     # Resample IMU data to robot time points
     acc_resampled_t = robot_t[robot_t <= acc_t[-1]]  # only resample up to the last IMU time point
-    acc_resampled = sp.interpolate.interp1d(acc_t, acc_data_ac, axis=0, fill_value="extrapolate")(acc_resampled_t)
-
-    acc_resampled_normalized = acc_resampled / np.std(acc_resampled, axis=0)
+    acc_resampled = sp.interpolate.interp1d(acc_t, acc_data, axis=0, fill_value="extrapolate")(acc_resampled_t)
 
     # Get the selected IMU fragment for correlation
     acc_start_idx = np.searchsorted(acc_resampled_t, acc_start)
     acc_end_idx = np.searchsorted(acc_resampled_t, acc_end)
 
     acc_t_frag = acc_resampled_t[acc_start_idx:acc_end_idx]
-    acc_data_frag = acc_resampled_normalized[acc_start_idx:acc_end_idx, :]
-
-    # Get the selected robot data fragment for correlation
-    robot_acc_normalized = (robot_acc - np.mean(robot_acc, axis=0)) / np.std(robot_acc, axis=0)
+    acc_data_frag = acc_resampled[acc_start_idx:acc_end_idx, :]
+    acc_data_frag_Z = (acc_data_frag[:, 2] - np.mean(acc_data_frag[:, 2])) / np.std(acc_data_frag[:, 2])
 
     robot_start_idx = np.searchsorted(robot_t, robot_start)
     robot_end_idx = np.searchsorted(robot_t, robot_end)
 
     robot_t_frag = robot_t[robot_start_idx:robot_end_idx]
-    robot_data_frag = robot_acc_normalized[robot_start_idx:robot_end_idx, :]
+    robot_data_frag = robot_acc[robot_start_idx:robot_end_idx, :]
+    robot_data_frag_Z = (robot_data_frag[:, 2] - np.mean(robot_data_frag[:, 2])) / np.std(robot_data_frag[:, 2])
 
     # Compute cross-correlation between the selected fragments
-    corr = sp.signal.correlate(acc_data_frag[:, 2], robot_data_frag[:, 2], mode="full")
+    corr = sp.signal.correlate(acc_data_frag_Z, robot_data_frag_Z, mode="full")
 
     # Find sample lag corresponding to the maximum correlation
-    lags = sp.signal.correlation_lags(len(acc_data_frag[:, 2]), len(robot_data_frag[:, 2]), mode="full")
+    lags = sp.signal.correlation_lags(len(acc_data_frag_Z), len(robot_data_frag_Z), mode="full")
     best_lag = lags[np.argmax(corr)]
     robot_t_sample_offset = best_lag - robot_start_idx + acc_start_idx
 
@@ -266,9 +270,9 @@ def sync_process(acc_t, acc_data, acc_data_ac, robot_t, robot_acc, plot: bool, v
     if (plot):
         display_correlated_frag(
             acc_t_frag,
-            acc_data_frag[:, 2],
+            acc_data_frag_Z,
             robot_t_frag,
-            robot_data_frag[:, 2],
+            robot_data_frag_Z,
             corr,
             offset_global,
         )
@@ -291,7 +295,7 @@ def sync_process(acc_t, acc_data, acc_data_ac, robot_t, robot_acc, plot: bool, v
 
     transform = check_xy_alignment(acc_resampled_aligned, robot_acc_aligned)
 
-    acc_transformed = acc_data_ac_filtered.copy()
+    acc_transformed = acc_data.copy()
     acc_transformed[:, :2] = acc_transformed[:, :2] @ transform.T
 
     acc_resampled_aligned_transformed = acc_resampled_aligned.copy()
@@ -348,33 +352,65 @@ def sync_process(acc_t, acc_data, acc_data_ac, robot_t, robot_acc, plot: bool, v
         plt.show()
 
     corr_len = min(len(acc_resampled_aligned_transformed), len(robot_acc_aligned))
-    sync_corr_x = np.corrcoef(acc_resampled_aligned_transformed[:corr_len, 0], robot_acc_aligned[:corr_len, 0])[0, 1]
-    sync_corr_y = np.corrcoef(acc_resampled_aligned_transformed[:corr_len, 1], robot_acc_aligned[:corr_len, 1])[0, 1]
-    sync_corr_z = np.corrcoef(acc_resampled_aligned_transformed[:corr_len, 2], robot_acc_aligned[:corr_len, 2])[0, 1]
+
+    acc_corr_data = (acc_resampled_aligned_transformed[:corr_len, :] -
+                     np.mean(acc_resampled_aligned_transformed[:corr_len, :], axis=0)) / np.std(
+                         acc_resampled_aligned_transformed[:corr_len, :], axis=0)
+
+    robot_corr_data = (robot_acc_aligned[:corr_len, :] - np.mean(robot_acc_aligned[:corr_len, :], axis=0)) / np.std(
+        robot_acc_aligned[:corr_len, :], axis=0)
+
+    sync_corr_x = np.corrcoef(acc_corr_data[:, 0], robot_corr_data[:, 0])[0, 1]
+    sync_corr_y = np.corrcoef(acc_corr_data[:, 1], robot_corr_data[:, 1])[0, 1]
+    sync_corr_z = np.corrcoef(acc_corr_data[:, 2], robot_corr_data[:, 2])[0, 1]
 
     return SyncResult(offset_global, (sync_corr_x, sync_corr_y, sync_corr_z), transform)
 
 
-def prepare_synced_data_frame(sync_result: SyncResult, imu_t, raw_acc, raw_gyro, robot_t, robot_acc,
-                              robot_abc) -> pd.DataFrame:
+def try_load_robot_ts(path: str) -> float | None:
+    try:
+        with open(Path(path) / "sync_result.json", "r") as f:
+            data = json.load(f)
+            if "Ts_robot" in data:
+                return float(data["Ts_robot"])
+    except Exception as e:
+        return None
+
+
+def prepare_synced_data_frame(sync_result: SyncResult,
+                              imu_t,
+                              raw_acc,
+                              raw_gyro,
+                              robot_t,
+                              robot_acc,
+                              robot_abc,
+                              calib_data: CalibData | None = None,
+                              plot: bool = False) -> pd.DataFrame:
 
     # Remove IMU data that were recorded before the robot data started
     synced_imu_t = imu_t - sync_result.offset_t
     zero_offset = np.searchsorted(synced_imu_t, 0.0)
     print(f"Zero offset index: {zero_offset}, synced_imu_t[zero_offset]: {synced_imu_t[zero_offset]}")
 
-    synced_imu_t = synced_imu_t[zero_offset:]
-    raw_acc_sync = raw_acc.copy()[zero_offset:, :]
+    max_offset = min(len(synced_imu_t) - 1, np.searchsorted(synced_imu_t, robot_t[-1]))
+    print(f"Max offset index: {max_offset}, synced_imu_t[max_offset]: {synced_imu_t[max_offset]}")
+
+    synced_imu_t = synced_imu_t[zero_offset:max_offset]
+    raw_acc_sync = raw_acc.copy()[zero_offset:max_offset, :]
     raw_acc_sync[:, :2] = raw_acc_sync[:, :2] @ sync_result.xy_transform.T
-    raw_gyro_sync = raw_gyro.copy()[zero_offset:, :]
+    raw_gyro_sync = raw_gyro.copy()[zero_offset:max_offset, :]
     raw_gyro_sync[:, :2] = raw_gyro_sync[:, :2] @ sync_result.xy_transform.T
 
-    rot = sp.spatial.transform.Rotation.from_euler("zyx", robot_abc, degrees=True)
+    if (calib_data is not None):
+        raw_acc_sync = (raw_acc_sync - calib_data.acc_bias) * calib_data.acc_scale
+        raw_gyro_sync = raw_gyro_sync - calib_data.gyro_bias
+
+    rot = sp.spatial.transform.Rotation.from_euler("XYZ", robot_abc)
 
     robot_rot_slerp = sp.spatial.transform.Slerp(robot_t, rot)
 
-    ref_rot_imu_t = robot_rot_slerp(synced_imu_t)
-    ref_quat_imu_t = ref_rot_imu_t.as_quat()
+    ref_rot_at_imu_t = robot_rot_slerp(synced_imu_t)
+    ref_quat_imu_t = ref_rot_at_imu_t.as_quat()
 
     upsamp_robot_acc = sp.interpolate.interp1d(robot_t, robot_acc, axis=0, fill_value="extrapolate")(synced_imu_t)
 
@@ -382,27 +418,29 @@ def prepare_synced_data_frame(sync_result: SyncResult, imu_t, raw_acc, raw_gyro,
     synced_imu_t = synced_imu_t - synced_imu_t[0]
 
     # Plot synced data
-    fig, ax = plt.subplots(3, 1, figsize=(8.27, 11.69))
-    ax[0].set_title("X Axis")
-    ax[1].set_title("Y Axis")
-    ax[2].set_title("Z Axis")
-    ax[2].set_xlabel("Sample")
-    fig.suptitle("Final Raw IMU and Robot per-sample data alignement")
+    if plot:
+        fig, ax = plt.subplots(3, 1, figsize=(8.27, 11.69))
+        ax[0].set_title("X Axis")
+        ax[1].set_title("Y Axis")
+        ax[2].set_title("Z Axis")
+        ax[2].set_xlabel("Sample")
+        fig.suptitle("Final Raw IMU and Robot per-sample data alignement")
 
-    for i in range(3):
-        ax[i].plot(raw_acc_sync[:, i] - np.mean(raw_acc_sync[:, i]), label="IMU Acc")
-        ax[i].plot(
-            upsamp_robot_acc[:, i],
-            label="Robot Acc",
-            #label="\text{Robot Acc} (\frac{\text{dpos}}{\text{d}t^2})",
-            linestyle="--")
-        ax[i].set_ylabel("Acceleration [g]")
-        ax[i].legend()
-        ax[i].grid()
+        for i in range(3):
+            ax[i].plot(raw_acc_sync[:, i], label="IMU Acc")
+            ax[i].plot(
+                upsamp_robot_acc[:, i],
+                label="Robot Acc",
+                #label="\text{Robot Acc} (\frac{\text{dpos}}{\text{d}t^2})",
+                linestyle="--")
+            ax[i].set_ylabel("Acceleration [g]")
+            ax[i].legend()
+            ax[i].grid()
 
-    fig.tight_layout()
-    pdf.savefig(fig, bbox_inches="tight")
-    plt.show()
+        fig.tight_layout()
+        pdf.savefig(fig, bbox_inches="tight")
+
+        plt.show()
 
     df = pd.DataFrame()
     df["Time [s]"] = synced_imu_t
@@ -436,14 +474,20 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--silent", action="store_true", help="Suppress most plots")
     args = parser.parse_args()
 
-    prepared_path = prepare_folder(args.path)
+    prepared_path = stdatalog_utils.prepare_folder(args.path)
 
     pdf = PdfPages(Path(prepared_path) / "sync_plots.pdf")
 
-    acc_t, acc_data = get_acc_data(prepared_path)
+    acc_t, acc_data = stdatalog_utils.get_acc_data(prepared_path)
     acc_data_filtered, acc_data_ac_filtered = prepare_acc_data(acc_t, acc_data)
 
-    robot_t, robot_xyz = get_ref_xyz_data(prepared_path)
+    ts = try_load_robot_ts(prepared_path)
+    if ts is not None:
+        Ts_robot = ts
+        fs_robot = 1.0 / Ts_robot
+        print(f"Using robot Ts={Ts_robot} s, fs={fs_robot} Hz")
+
+    robot_t, robot_xyz = stdatalog_utils.get_ref_xyz_data(prepared_path, Ts=Ts_robot)
     robot_vel, robot_acc = prepare_robot_data(robot_t, robot_xyz)
 
     acc_start, acc_end, robot_start, robot_end = display_span_selector(acc_t, acc_data_filtered, robot_t, robot_acc)
@@ -459,19 +503,46 @@ if __name__ == "__main__":
             f"Sync Result:\nOffset: {result.offset_t:.6f} s\nCorrelation: X={result.fit_corr[0]:.4f}, Y={result.fit_corr[1]:.4f}, Z={result.fit_corr[2]:.4f}\nTransform:\n{result.xy_transform}"
         )
 
-        if (args.output):
-            out_path = Path(args.output)
+        out_path = args.output
+        if (out_path is None):
+            out_path = Path(prepared_path) / "synced_data.csv"
+
             if (out_path.is_dir()):
                 out_path = out_path / Path(Path(prepared_path).name.lower() + "_synced.csv")
 
             out_path.parent.mkdir(parents=True, exist_ok=True)
 
             _, gyro_data = stdatalog_utils.get_gyro_data(prepared_path)
-            _, robot_abc = stdatalog_utils.get_ref_abc_data(prepared_path)
+            _, robot_abc = stdatalog_utils.get_ref_abc_data(prepared_path, Ts=Ts_robot)
 
-            gyro_data_filtered, _ = prepare_gyro_data(acc_t, gyro_data)
+            plot = True
+            df_calibrated = None
+            try:
+                calib_data = CalibData.load_from_json(Path(prepared_path) / "biases.json")
+                print(
+                    f"Using biases from biases.json: gyro={calib_data.gyro_bias}, acc={calib_data.acc_bias}, scale={calib_data.acc_scale}"
+                )
 
-            df = prepare_synced_data_frame(result, acc_t, acc_data, gyro_data, robot_t, robot_acc, robot_abc)
+                df_calibrated = prepare_synced_data_frame(result, acc_t, acc_data, gyro_data, robot_t, robot_acc,
+                                                          robot_abc, calib_data, plot)
+                plot = False
+
+                with open(out_path.parent / "calibrated_data.csv", "w") as f:
+                    f.write("Time (s);Ref Orientation;;;;IMU Acceleration;;;;IMU Gyroscope;;;;IMU Magnetometer;;;\n")
+                    f.write(";W;X;Y;Z;X;Y;Z;X;Y;Z;X;Y;Z\n")
+
+                    df_calibrated.to_csv(
+                        f,
+                        sep=";",
+                        index=False,
+                        header=False,
+                        float_format="%.9g",
+                    )
+
+            except Exception as e:
+                pass
+
+            df = prepare_synced_data_frame(result, acc_t, acc_data, gyro_data, robot_t, robot_acc, robot_abc, plot=plot)
 
             with open(out_path, "w") as f:
                 f.write("Time (s);Ref Orientation;;;;IMU Acceleration;;;;IMU Gyroscope;;;;IMU Magnetometer;;;\n")
@@ -485,6 +556,37 @@ if __name__ == "__main__":
                     header=False,
                     float_format="%.9g",
                 )
+
+            if df_calibrated is not None:
+                fig, ax = plt.subplots(3, 1, figsize=(8.27, 11.69))
+
+                for i in range(3):
+                    ax[i].plot(df_calibrated["Time [s]"],
+                               df_calibrated[f"Acc_{['X', 'Y', 'Z'][i]} [g]"],
+                               label="Calibrated IMU Acc")
+                    ax[i].plot(df["Time [s]"], df[f"Acc_{['X', 'Y', 'Z'][i]} [g]"], label="Raw IMU Acc", linestyle="--")
+                    ax[i].set_ylabel("Acceleration [g]")
+                    ax[i].legend()
+                    ax[i].grid()
+
+                fig.suptitle("Raw vs Calibrated IMU Acceleration Data")
+
+                fig, ax = plt.subplots(3, 1, figsize=(8.27, 11.69))
+                for i in range(3):
+                    ax[i].plot(df_calibrated["Time [s]"],
+                               df_calibrated[f"Gyro_{['X', 'Y', 'Z'][i]} [rad/s]"],
+                               label="Calibrated IMU Gyro")
+                    ax[i].plot(df["Time [s]"],
+                               df[f"Gyro_{['X', 'Y', 'Z'][i]} [rad/s]"],
+                               label="Raw IMU Gyro",
+                               linestyle="--")
+                    ax[i].set_ylabel("Rotation speed [rad/s]")
+                    ax[i].legend()
+                    ax[i].grid()
+
+                fig.suptitle("Raw vs Calibrated IMU Gyroscope Data")
+
+                plt.show()
 
     else:
         k_scale_min = 0.95
@@ -520,5 +622,18 @@ if __name__ == "__main__":
             print("Warning: Scale factor is out of search bounds, adjust the initial value and try again.")
 
         print(f"Best scaling factor: {best_k}, Ts({Ts_robot}-->{Ts_robot * best_k})")
+
+        with open(Path(prepared_path) / "sync_result.json", "w") as f:
+            json.dump(
+                {
+                    "offset_t": best_result.offset_t,
+                    "fit_corr": best_result.fit_corr,
+                    "xy_transform": best_result.xy_transform.tolist(),
+                    "best_k": best_k,
+                    "Ts_robot": Ts_robot * best_k,
+                },
+                f,
+                indent=4,
+            )
 
     pdf.close()

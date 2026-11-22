@@ -61,23 +61,34 @@ class MDH_Matrix:
 
 # yapf: disable
 DH_Table: List[MDH_Param] = [
-    #              theta,      alpha,    d,     a
-    MDH_Param( np.pi / 2,          0,  0.2,     0),
-    MDH_Param(-np.pi / 2,  np.pi / 2,    0,     0),
-    MDH_Param(         0,          0,    0,  -0.3),
-    MDH_Param( np.pi / 2,          0, 0.25, -0.32),
-    MDH_Param(         0, -np.pi / 2,    0,     0),
-    MDH_Param( np.pi / 2,  np.pi / 2,    0,     0)
+    #                    theta,           alpha,     d,       a
+    MDH_Param(           0.000,            0.000,  0.295,  0.000), # 0
+    MDH_Param( np.deg2rad(-90),  np.deg2rad(-90),  0.000,  0.000), # 1
+    MDH_Param(           0.000,            0.000,  0.000,  0.230), # 2
+    MDH_Param(           0.000,  np.deg2rad(-90),  0.270,  0.050), # 3
+    MDH_Param(           0.000,  np.deg2rad( 90),  0.000,  0.000), # 4
+    MDH_Param( np.deg2rad(180),  np.deg2rad(-90),  0.070,  0.000), # 5
+    MDH_Param(           0.000,            0.000,  0.025,  0.000), # 6 (tool)
 ]
 # yapf: enable
 
 
 def forward_kinematics(joint_angles: List[np.float64], dh_table: List[MDH_Param] = DH_Table) -> MDH_Matrix:
-    assert len(joint_angles) <= len(dh_table), "Joint angles length must match DH table length"
 
     result = MDH_Matrix.eye()
-    for i, angle in enumerate(joint_angles):
-        result = result @ MDH_Matrix(angle, dh_table[i])
+    for i, dh_param in enumerate(dh_table):
+        angle = joint_angles[i] if i < len(joint_angles) else 0.0
+        result = result @ MDH_Matrix(angle, dh_param)
+
+        # debug_ans = MDH_Matrix.eye()
+        # debug_ans._matrix = np.round(result._matrix, decimals=6)  # Round the matrix for better readability
+        # print(f"==================================(Joint {i})==================================")
+        # print("Transformation Matrix:\n", debug_ans._matrix)
+        # print("Translation:", debug_ans.get_translation())
+        # print("Rotation Matrix:\n", debug_ans.get_rotation_matrix())
+        # print("Rotation (as quaternion):", debug_ans.get_rotation().as_quat())
+        # print("Rotation (as Euler angles):", debug_ans.get_rotation().as_euler('XYZ', degrees=True))
+        # print(f"===============================================================================")
 
     return result
 
@@ -90,3 +101,4 @@ if __name__ == "__main__":
     print("Translation:", result.get_translation())
     print("Rotation Matrix:\n", result.get_rotation_matrix())
     print("Rotation (as quaternion):", result.get_rotation().as_quat())
+    print("Rotation (as Euler angles):", result.get_rotation().as_euler('XYZ', degrees=True))

@@ -8,7 +8,24 @@ import json
 
 SELECTION_FILE = Path("sync_selection.json")
 
-ROBOT_TS = 0.00356020101010101  #(3.57 / 1000)
+ROBOT_TS = 0.0035551786167283142  #(3.57 / 1000)
+
+REF_COLUMNS = [
+    "Time_s",
+    "Vicon_W",
+    "Vicon_X",
+    "Vicon_Y",
+    "Vicon_Z",
+    "Acc_X",
+    "Acc_Y",
+    "Acc_Z",
+    "Gyro_X",
+    "Gyro_Y",
+    "Gyro_Z",
+    "Mag_X",
+    "Mag_Y",
+    "Mag_Z",
+]
 
 
 def prepare_folder(path: str) -> str:
@@ -89,7 +106,29 @@ def get_gyro_data(path: str, debug: bool = False) -> tuple[np.ndarray, np.ndarra
     return (gyro_t, gyro_data[:, 1:])
 
 
-def get_ref_xyz_data(path: str, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
+def load_acc_data_synced(path: str, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
+
+    file = Path(path)
+    if (Path(path).is_dir()):
+        file = Path(path) / "synced_data.csv"
+
+    df = pd.read_csv(file, skiprows=2, sep=";", names=REF_COLUMNS)
+
+    return (df["Time_s"].to_numpy(), df[["Acc_X", "Acc_Y", "Acc_Z"]].to_numpy())
+
+
+def load_gyro_data_synced(path: str, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
+
+    file = Path(path)
+    if (Path(path).is_dir()):
+        file = Path(path) / "synced_data.csv"
+
+    df = pd.read_csv(file, skiprows=2, sep=";", names=REF_COLUMNS)
+
+    return (df["Time_s"].to_numpy(), df[["Gyro_X", "Gyro_Y", "Gyro_Z"]].to_numpy())
+
+
+def get_ref_xyz_data(path: str, Ts: float = ROBOT_TS, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
     src_df = pd.read_csv(Path(path) / "ref_data.csv", skiprows=[0, 2])
 
     if (debug):
@@ -97,21 +136,21 @@ def get_ref_xyz_data(path: str, debug: bool = False) -> tuple[np.ndarray, np.nda
         print(src_df.head())
 
     # resample the data to Ts = 3.55 ms because Mitsubishi can't label their own data properly...
-    robot_t = np.arange(len(src_df["Time"])) * ROBOT_TS
+    robot_t = np.arange(len(src_df["Time"])) * Ts
     robot_xyz = src_df[["XYZ position(FB) X", "XYZ position(FB) Y", "XYZ position(FB) Z"]].to_numpy() / 1000
 
     return (robot_t, robot_xyz)
 
 
-def get_ref_abc_data(path: str, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
+def get_ref_abc_data(path: str, Ts: float = ROBOT_TS, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
     src_df = pd.read_csv(Path(path) / "ref_data.csv", skiprows=[0, 2])
 
     if (debug):
         print(src_df.describe())
         print(src_df.head())
 
-    robot_t = np.arange(len(src_df["Time"])) * ROBOT_TS
-    robot_xyz = src_df[["XYZ position(FB) A", "XYZ position(FB) B", "XYZ position(FB) C"]].to_numpy() / 1000
+    robot_t = np.arange(len(src_df["Time"])) * Ts
+    robot_xyz = np.deg2rad(src_df[["XYZ position(FB) A", "XYZ position(FB) B", "XYZ position(FB) C"]].to_numpy())
 
     return (robot_t, robot_xyz)
 
