@@ -14,6 +14,7 @@ import numpy as np
 import scipy as sp
 import pandas as pd
 from tqdm import tqdm
+import forward_kinematics
 
 Ts_imu = 1.0 / 833.0
 fs_imu = 833.0
@@ -153,7 +154,7 @@ def display_correlated_frag(t1, frag1, t2, frag2, corr, offset):
     plt.show()
 
 
-def check_xy_alignment(acc_data, robot_acc) -> np.ndarray:
+def check_xy_alignment(acc_data, robot_acc, debug: bool = False) -> np.ndarray:
     candidates = [
         np.array([[1, 0], [0, 1]]),
         np.array([[-1, 0], [0, 1]]),
@@ -187,42 +188,14 @@ def check_xy_alignment(acc_data, robot_acc) -> np.ndarray:
 
         score = score_x + score_y
 
-        # print(
-        #     f"Transform:\n{T}\nScore: {score:.4f} (X: {score_x:.4f}, Y: {score_y:.4f})"
-        # )
+        if (debug):
+            print(f"Transform:\n{T}\nScore: {score:.4f} (X: {score_x:.4f}, Y: {score_y:.4f})")
 
         if score > best_score:
             best_score = score
             best_transform = T
 
     return best_transform
-
-
-# def analyze_dtw_alignment(imu, robot, t):
-
-#     x_ds = sp.signal.decimate(imu, 4, axis=0)
-#     y_ds = sp.signal.decimate(robot, 4, axis=0)
-
-#     t_ds = t[::4]
-
-#     path = dtaidistance.dtw.warping_path_fast(x_ds, y_ds)
-#     path = np.asarray(path)
-
-#     print(f"DTW path length: {path}")
-
-#     imu_idx = path[:, 0]
-#     robot_idx = path[:, 1]
-
-#     delay_samples = robot_idx - imu_idx
-#     delay_time = delay_samples * Ts_robot
-
-#     plt.figure()
-#     plt.plot(t_ds[imu_idx], delay_time)
-#     plt.plot(t_ds[imu_idx], delay_samples, linestyle="--")
-#     plt.xlabel("Time [s]")
-#     plt.ylabel("Delay [s]")
-#     plt.grid()
-#     plt.title("DTW Alignment of IMU and Robot Data")
 
 
 class SyncResult:
@@ -405,7 +378,19 @@ def prepare_synced_data_frame(sync_result: SyncResult,
         raw_acc_sync = (raw_acc_sync - calib_data.acc_bias) * calib_data.acc_scale
         raw_gyro_sync = raw_gyro_sync - calib_data.gyro_bias
 
-    rot = sp.spatial.transform.Rotation.from_euler("XYZ", robot_abc)
+    _, joint_angles = stdatalog_utils.get_robot_joint_pos_data(prepared_path, Ts=Ts_robot)
+
+    tool_transform = np.ndarray(shape=(joint_angles.shape[0], 1), dtype=forward_kinematics.MDH_Matrix)
+    tool_rot_q = np.ndarray(shape=(joint_angles.shape[0], 4), dtype=np.float64)
+    for i in range(joint_angles.shape[0]):
+        angles = joint_angles[i, :]
+        result = forward_kinematics.forward_kinematics(angles)
+
+        tool_transform[i] = result
+        tool_rot_q[i, :] = result.get_rotation().as_quat()
+
+    rot = sp.spatial.transform.Rotation.from_euler("xyz", robot_abc)
+    #rot = sp.spatial.transform.Rotation.from_quat(tool_rot_q)
 
     robot_rot_slerp = sp.spatial.transform.Slerp(robot_t, rot)
 

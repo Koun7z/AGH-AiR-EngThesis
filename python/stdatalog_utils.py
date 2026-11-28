@@ -155,6 +155,22 @@ def get_ref_abc_data(path: str, Ts: float = ROBOT_TS, debug: bool = False) -> tu
     return (robot_t, robot_xyz)
 
 
+def get_robot_joint_pos_data(path: str, Ts: float = ROBOT_TS, debug: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    src_df = pd.read_csv(Path(path) / "ref_data.csv", skiprows=[0, 2])
+
+    if (debug):
+        print(src_df.describe())
+        print(src_df.head())
+
+    robot_t = np.arange(len(src_df["Time"])) * Ts
+    read_angles = np.deg2rad(src_df[[
+        "Joint position(FB) J1", "Joint position(FB) J2", "Joint position(FB) J3", "Joint position(FB) J4",
+        "Joint position(FB) J5", "Joint position(FB) J6"
+    ]].to_numpy(dtype=np.float64))
+
+    return (robot_t, read_angles)
+
+
 def save_sync_selection(path: str, acc_start: np.float64, acc_end: np.float64, robot_start: np.float64,
                         robot_end: np.float64) -> None:
 
