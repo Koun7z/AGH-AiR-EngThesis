@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import scipy as sp
+import argparse
 
 class MDH_Param:
 
@@ -91,8 +92,54 @@ def forward_kinematics(joint_angles: np.ndarray, dh_table: List[MDH_Param] = DH_
 
     return result
 
+def prepare_robot_example_figure(f: str):   
+
+    import stdatalog_utils
+
+    t, read_angles = stdatalog_utils.get_robot_joint_pos_data(f)
+
+    end_pos = np.ndarray(shape=(read_angles.shape[0], 3), dtype=np.float64)
+    end_orient = np.ndarray(shape=(read_angles.shape[0], 4), dtype=sp.spatial.transform.Rotation)
+    for i in range(read_angles.shape[0]):
+        joint_angles = read_angles[i, :]
+        result = forward_kinematics(joint_angles)
+
+        end_pos[i, :] = result.get_translation()
+        end_orient[i, :] = result.get_rotation()
+
+    fig_pos, ax = plt.subplots(3, 1, sharex=True)
+    for i in range(3):
+        ax[i].plot(t, end_pos[:, i] * 1000, label=f"FK tool position {['X', 'Y', 'Z'][i]}")
+        ax[i].set_ylabel(f"{['X', 'Y', 'Z'][i]} [mm]")
+        ax[i].grid()
+    ax[-1].set_xlabel("Time [s]")
+    fig_pos.align_ylabels(ax)
+
+    orient_euler = np.ndarray(shape=(end_orient.shape[0], 3), dtype=np.float64)
+    for i in range(end_orient.shape[0]):
+        orient_euler[i, :] = end_orient[i, 0].as_euler('xyz', degrees=True)
+
+    for i in range(3):
+        orient_euler[:, i] = np.rad2deg( np.unwrap(np.deg2rad(orient_euler[:, i])))
+
+    fig_rot, ax = plt.subplots(3, 1)
+    for i in range(3):
+        ax[i].plot(t, orient_euler[:, i], label=f"FK tool orientation {['A', 'B', 'C'][i]}")
+        ax[i].set_ylabel(f"Angle {['A', 'B', 'C'][i]} [deg]")
+        ax[i].grid()
+    ax[-1].set_xlabel("Time [s]")
+    fig_rot.align_ylabels(ax)
+
+    return fig_pos, fig_rot
 
 if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(description="Load and preview data from a CSV file.")
+
+    parser.add_argument("input_file", help="Path to the input CSV file.")
+    args = parser.parse_args()
+
+
     joint_angles: np.ndarray = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
     result = forward_kinematics(joint_angles)
     result._matrix = np.round(result._matrix, decimals=6)  # Round the matrix for better readability
@@ -102,7 +149,12 @@ if __name__ == "__main__":
     print("Rotation (as quaternion):", result.get_rotation().as_quat())
     print("Rotation (as Euler angles):", result.get_rotation().as_euler('xyz', degrees=True))
 
-    df = pd.read_csv("tmp/STBOX_00009/ref_data.csv", skiprows=[0, 2])
+    if(args.input_file):
+        file = args.input_file
+    else:
+        file = "tmp/STBOX_00009/ref_data.csv"
+
+    df = pd.read_csv(file, skiprows=[0, 2])
 
     read_angles = np.deg2rad(df[[
         "Joint position(FB) J1", "Joint position(FB) J2", "Joint position(FB) J3", "Joint position(FB) J4",
@@ -132,11 +184,22 @@ if __name__ == "__main__":
         orient_euler[i, :] = end_orient[i, 0].as_euler('xyz', degrees=True)
 
     orient_quat = np.ndarray(shape=(end_orient.shape[0], 4), dtype=np.float64)
+    orient_quat[0] = end_orient[0,0].as_quat()
+
+    for i in range(1, len(orient_quat)):
+        q = end_orient[i,0].as_quat()
+    
+        if np.dot(q, orient_quat[i-1]) < 0:
+            q = -q
+    
+        orient_quat[i] = q
+
+    
+    
     orient_quat_ref = np.ndarray(shape=(end_orient.shape[0], 4), dtype=np.float64)
     for i in range(end_orient.shape[0]):
         orient_quat[i, :] = end_orient[i, 0].as_quat()
         orient_quat_ref[i, :] = sp.spatial.transform.Rotation.from_euler('xyz', df[["XYZ position(FB) A", "XYZ position(FB) B", "XYZ position(FB) C"]].iloc[i, :], degrees=True).as_quat()
-    
 
     fig, ax = plt.subplots(3, 1)
     for i in range(3):
@@ -146,7 +209,6 @@ if __name__ == "__main__":
         ax[i].set_ylabel(f"Orientation {['A', 'B', 'C'][i]} (degrees)")
         ax[i].legend()
         ax[i].grid()
-
 
     fig, ax = plt.subplots(4, 1)
     for i in range(4):

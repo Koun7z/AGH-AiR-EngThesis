@@ -1,4 +1,114 @@
 \chapter{Experimentation}
+
+In this chapter, the test data acquisition and preparation process will be described in detail. The chapter will then present the results of the experiments and evaluation of the implemented algorithms.
+
+The evaluation of implemented algorithms will be performed on two different datasets. The first data set will consist of data collected from an IMU sensor mounter as a tool of 6 degrees of freedom robotic arm. The readings from robot motor encoders will be used as a reference for the orientation of the IMU sensor. For the second dataset, a publicly available dataset \textit{RepoIMU} \cite{repoimu} will be used, which contains IMU readings and reference orientation data from a motion capture system. No further processing of this dataset will be performed, as it is already prepared and ready to use.
+
 \section{Equipment}
+
+The first dataset was collected using a Mitsubishi RV-2F-D robotic arm, and a STMicroelectronics LSM6DSOX IMU sensor. The robot movement was programmed using RT ToolBox3 software in MELFA Basic V language. This setup allowed for precise and repeatable control of the robot's movements. The IMU sensor was part of the Sensor Tile.box development kit. The manufacturer provided high speed data log software was used for collecting the inertial data.
+
+\begin{figure}
+	\centering
+	%\includegraphics[width=0.8\textwidth]{figures/robot_arm.png}
+\end{figure}
+
+The publicly available \textit{RepoIMU} dataset contains multiple recordings of many IMU sensors mounted on a T shaped wand and a 3 joint pendulum. Reference data was collected using Vicon Nexus motion capture system.
+
+\section{Data Preparation}
+
+Data from the robot arm consists of joint angles of each rotation axis as well as end effector position and orientation. RV-2F-D robot paired with RT ToolBox3 allows for real time data collection with a frequency of around 240Hz and precision of around \num{0.001} degrees.
+
+\begin{table}[H]
+	\centering
+	\caption{Collected Mitsubishi RV-2F-D data description}
+	\begin{tabular}{c|cc}
+		\toprule
+		Data                     & format, unit                  & precision           \\
+		\midrule
+		Joint angles             & \SI{}{\degree}                & \SI{0.001}{\degree} \\
+		End effector position    & Base coordinates, \SI{}{\mm}  & \SI{0.001}{\meter}  \\
+		End effector orientation & Extrinsic xyz, \SI{}{\degree} & \num{0.0001}        \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Because the end effector orientation is given in Euler angles the orientation used as reference for the algorithms evaluation will be calculated directly from the joint angles using forward kinematics. This approach ensures that there will be no singularities or discontinuities in the reference data. The modified Denavit-Hartenberg parameters of the robot arm are presented in Tab. \ref{tab:mdh_params}.
+
+\begin{table}[H]
+	\centering
+	\caption{Modified Danevit-Hartenberg parameters of Mitsubishi RV-2F-D robot arm, including mounted tool (J7)}
+	\label{tab:mdh_params}
+	\begin{tabular}{c|rrrr}
+		\toprule
+		Joint & $\alpha_{n - 1}$  & $a_{n - 1}$   & $\theta_n$        & $d_n$         \\
+		\midrule
+		J1    & \SI{  0}{\degree} & \SI{  0}{\mm} & \SI{  0}{\degree} & \SI{295}{\mm} \\
+		J2    & \SI{-90}{\degree} & \SI{  0}{\mm} & \SI{-90}{\degree} & \SI{  0}{\mm} \\
+		J3    & \SI{  0}{\degree} & \SI{230}{\mm} & \SI{-90}{\degree} & \SI{  0}{\mm} \\
+		J4    & \SI{-90}{\degree} & \SI{ 50}{\mm} & \SI{  0}{\degree} & \SI{270}{\mm} \\
+		J5    & \SI{ 90}{\degree} & \SI{  0}{\mm} & \SI{  0}{\degree} & \SI{  0}{\mm} \\
+		J6    & \SI{-90}{\degree} & \SI{  0}{\mm} & \SI{180}{\degree} & \SI{ 70}{\mm} \\
+		J7    & \SI{  0}{\degree} & \SI{  0}{\mm} & \SI{  0}{\degree} & \SI{ 25}{\mm} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The end effector pose can be then calculated using the following formulas:
+
+\begin{equation}
+	\begin{aligned}
+		^{n-1}\boldsymbol{T}_n & = \boldsymbol{R}_{x-1}(\alpha_{n-1}) \cdot \textbf{Trans}_{x-1}(a_{n-1}) \cdot \boldsymbol{R}_z(\theta_n) \cdot \textbf{Trans}_z(d_n) \\
+		^{n-1}\boldsymbol{T}_n & = \begin{bmatrix}
+			                           \cos\theta_n                 & -\sin\theta_n                & 0                 & a_{n-1}              \\
+			                           \sin\theta_n\cos\alpha_{n-1} & \cos\theta_n\cos\alpha_{n-1} & -\sin\alpha_{n-1} & -d_n\sin\alpha_{n-1} \\
+			                           \sin\theta_n\sin\alpha_{n-1} & \cos\theta_n\sin\alpha_{n-1} & \cos\alpha_{n-1}  & d_n\cos\alpha_{n-1}  \\
+			                           0                            & 0                            & 0                 & 1
+		                           \end{bmatrix}
+	\end{aligned}
+	\label{eq:fk}
+\end{equation}
+
+\begin{equation}
+	^{0}\boldsymbol{T}_n = \prod_{i=1}^{n} {^{i-1}\boldsymbol{T}_i}
+	\label{eq:fk_prod}
+\end{equation}
+
+Example robot tool position and orientation, from one of the experiments calculated using eq. \eqref{eq:fk} and eq. \eqref{eq:fk_prod} are presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} respectively. Tool orientation has been presented in extrinsic xyz Euler angles and unrolled for easier visual interpretation. Euler angles were not used in any calculations, only for visualization purposes.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/robot_fk_position.pdf}
+	\caption{Example robot end effector position}
+	\label{fig:fk_eg_pos}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/robot_fk_orientation.pdf}
+	\caption{Example robot end effector orientation}
+	\label{fig:fk_eg_orient}
+\end{figure}
+
+Data from the LSM6DSOX IMU consists of 3-axis linear acceleration and 3-axis angular velocity readings. The IMU sensor was configured to collect data with a frequency of \SI{830}{\hertz} but the actual reading frequency was around \SI{810}{\hertz}. The IMU sensor was mounted on the end of the robot arm, and its orientation was aligned with the robot's end effector coordinate system. Resolution of the LSM6DSOX IMU is 16-bit.
+
+\begin{table}[H]
+	\centering
+	\caption{Collected LSM6DSOX data description}
+	\begin{tabular}{c|cccc}
+		\toprule
+		Data                & unit                   & range                         & resolution         \\
+		\midrule
+		Linear Acceleration & \SI{}{g}               & \SI{\pm4}{g}                  & \SI{0.122}{mg/LSB} \\
+		Angular Velocity    & \SI{}{\deg\per\second} & \SI{\pm1000}{\deg\per\second} & \SI{35}{mdps/LSB}  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{Synchronization of IMU and Robot Data}
+
+Both the robot joint angles and IMU data were collected independently and require synchronization.
+
 \section{Methodology}
+
 \section{Results}

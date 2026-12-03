@@ -380,17 +380,26 @@ def prepare_synced_data_frame(sync_result: SyncResult,
 
     _, joint_angles = stdatalog_utils.get_robot_joint_pos_data(prepared_path, Ts=Ts_robot)
 
-    tool_transform = np.ndarray(shape=(joint_angles.shape[0], 1), dtype=forward_kinematics.MDH_Matrix)
-    tool_rot_q = np.ndarray(shape=(joint_angles.shape[0], 4), dtype=np.float64)
+    tool_orient = np.ndarray(shape=(joint_angles.shape[0], 1), dtype=sp.spatial.transform.Rotation)
     for i in range(joint_angles.shape[0]):
         angles = joint_angles[i, :]
         result = forward_kinematics.forward_kinematics(angles)
 
-        tool_transform[i] = result
-        tool_rot_q[i, :] = result.get_rotation().as_quat()
+        tool_orient[i, 0] = result.get_rotation()
 
-    rot = sp.spatial.transform.Rotation.from_euler("xyz", robot_abc)
-    #rot = sp.spatial.transform.Rotation.from_quat(tool_rot_q)
+    tool_rot_q = np.ndarray(shape=(joint_angles.shape[0], 4), dtype=np.float64)
+    tool_rot_q[0] = tool_orient[0, 0].as_quat()
+
+    for i in range(1, len(tool_orient)):
+        q = tool_orient[i, 0].as_quat()
+
+        if np.dot(q, tool_rot_q[i - 1]) < 0:
+            q = -q
+
+        tool_rot_q[i] = q
+
+    #rot = sp.spatial.transform.Rotation.from_euler("xyz", robot_abc)
+    rot = sp.spatial.transform.Rotation.from_quat(tool_rot_q)
 
     robot_rot_slerp = sp.spatial.transform.Slerp(robot_t, rot)
 
