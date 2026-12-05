@@ -2,12 +2,14 @@
 
 import matplotlib.pyplot as plt
 import scipy as sp
+import numpy as np
 import argparse
 import subprocess
 from matplotlib.backends.backend_pdf import PdfPages
 from pathlib import Path
 
 import forward_kinematics
+import stdatalog_utils
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -82,6 +84,8 @@ def main():
         "figure.dpi": 300,
     })
 
+    prepared_path = stdatalog_utils.prepare_folder("../data/STBOX_00009")
+
     # robot data preview
     fig_pos, fig_rot = forward_kinematics.prepare_robot_example_figure("../data/STBOX_00009")
 
@@ -90,6 +94,46 @@ def main():
 
     fig_rot.tight_layout()
     save_latex_figure(fig_rot, output_dir / "robot_fk_orientation.pdf", width_fraction=FULL_WIDTH)
+
+    # IMU example data preview
+    acc_t, acc_data = stdatalog_utils.get_acc_data(prepared_path)
+    fig, ax = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
+    ax[0].plot(acc_t, acc_data[:, 0], label="Acc X)")
+    ax[0].set_ylabel("Acceleration (g)")
+    ax[0].legend(loc="lower right")
+
+    ax[1].plot(acc_t, acc_data[:, 1], label="Acc Y")
+    ax[1].set_ylabel("Acceleration (g)")
+    ax[1].legend(loc="lower right")
+
+    ax[2].plot(acc_t, acc_data[:, 2], label="Acc Z")
+    ax[2].set_ylabel("Acceleration (g)")
+    ax[2].legend(loc="lower right")
+
+    ax[0].grid(True)
+    ax[1].grid(True)
+    ax[2].grid(True)
+    ax[2].set_xlabel("Time (s)")
+
+    fig.align_labels(ax)
+    fig.tight_layout()
+
+    save_latex_figure(fig, output_dir / "acc_data.pdf", width_fraction=FULL_WIDTH)
+
+    gyro_t, gyro_data = stdatalog_utils.get_gyro_data(prepared_path)
+    fig, ax = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
+
+    for i in range(3):
+        ax[i].plot(gyro_t, np.rad2deg(gyro_data[:, i]), label=f"Gyro {['X', 'Y', 'Z'][i]}")
+        ax[i].legend(loc="lower right")
+        ax[i].grid(True)
+
+    ax[2].set_xlabel("Time (s)")
+    ax[1].set_ylabel("Angular Velocity (deg/s)")
+    fig.align_labels(ax)
+    fig.tight_layout()
+
+    save_latex_figure(fig, output_dir / "gyro_data.pdf", width_fraction=FULL_WIDTH)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 \chapter{Experimentation}
 
 In this chapter, the test data acquisition and preparation process will be described in detail. The chapter will then present the results of the experiments and evaluation of the implemented algorithms.
+Each experiment involving the robot consisted of 3 sections. Accelerometer calibration, sync 
 
 The evaluation of implemented algorithms will be performed on two different datasets. The first data set will consist of data collected from an IMU sensor mounter as a tool of 6 degrees of freedom robotic arm. The readings from robot motor encoders will be used as a reference for the orientation of the IMU sensor. For the second dataset, a publicly available dataset \textit{RepoIMU} \cite{repoimu} will be used, which contains IMU readings and reference orientation data from a motion capture system. No further processing of this dataset will be performed, as it is already prepared and ready to use.
 
@@ -8,9 +9,9 @@ The evaluation of implemented algorithms will be performed on two different data
 
 The first dataset was collected using a Mitsubishi RV-2F-D robotic arm, and a STMicroelectronics LSM6DSOX IMU sensor. The robot movement was programmed using RT ToolBox3 software in MELFA Basic V language. This setup allowed for precise and repeatable control of the robot's movements. The IMU sensor was part of the Sensor Tile.box development kit. The manufacturer provided high speed data log software was used for collecting the inertial data.
 
-\begin{figure}
+\begin{figure}[H]
 	\centering
-	%\includegraphics[width=0.8\textwidth]{figures/robot_arm.png}
+	\includegraphics[width=0.8\textwidth]{../img/robot.jpg}
 \end{figure}
 
 The publicly available \textit{RepoIMU} dataset contains multiple recordings of many IMU sensors mounted on a T shaped wand and a 3 joint pendulum. Reference data was collected using Vicon Nexus motion capture system.
@@ -104,6 +105,22 @@ Data from the LSM6DSOX IMU consists of 3-axis linear acceleration and 3-axis ang
 		\bottomrule
 	\end{tabular}
 \end{table}
+
+Example IMU data from the same experiment as the robot data presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} is presented in Fig. \ref{fig:acc_data} and Fig. \ref{fig:gyro_data}. The IMU data was not filtered or processed in any way, it is presented as it was collected from the sensor.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../python/fig/acc_data.pdf}
+	\caption{Example accelerometer data from the IMU sensor}
+	\label{fig:acc_data}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../python/fig/gyro_data.pdf}
+	\caption{Example gyroscope data from the IMU sensor}
+	\label{fig:gyro_data}
+\end{figure}
 
 \subsection{Synchronization of IMU and Robot Data}
 
