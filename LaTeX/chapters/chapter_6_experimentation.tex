@@ -243,7 +243,7 @@ All code used for evaluation compiles on both embedded Arm and desktop amd64 pla
 \subsection{Accuracy Evaluation}
 
 Every implemented algorithm will be evaluated using each of the datasets described in Tab. \ref{tab:datasets}.
-For accuracy evaluation, tests will run on a amd64 platform PC, processing single sample of IMU data at a time, simulating real time processing. Initial orientation will be set based on the first reference sample of each dataset. Each dataset will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
+For accuracy evaluation, tests will run on a amd64 platform PC, processing single sample of IMU data at a time, simulating real time processing. Initial orientation will be set based on the first reference sample of each dataset. Each set will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
 
 Reference orientation holds the full orientation information while the output represents the tilt part of the orientation only. Therefore, a metric unaffected by the yaw angle will be used to evaluate the accuracy of the algorithms. This can be achieved by, first calculating the predicted gravity vector $^B\boldsymbol{g}_{\text{pred}}$, in sensor frame from the estimated orientation and then calculating the angle between the predicted and reference gravity vectors $^B\boldsymbol{g}_{\text{ref}}$.
 
