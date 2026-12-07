@@ -1,24 +1,24 @@
 \chapter{Experimentation}
 
 In this chapter, the test data acquisition and preparation process will be described in detail. The chapter will then present the results of the experiments and evaluation of the implemented algorithms.
-Each experiment involving the robot consisted of 3 sections. Accelerometer calibration, sync 
 
-The evaluation of implemented algorithms will be performed on two different datasets. The first data set will consist of data collected from an IMU sensor mounter as a tool of 6 degrees of freedom robotic arm. The readings from robot motor encoders will be used as a reference for the orientation of the IMU sensor. For the second dataset, a publicly available dataset \textit{RepoIMU} \cite{repoimu} will be used, which contains IMU readings and reference orientation data from a motion capture system. No further processing of this dataset will be performed, as it is already prepared and ready to use.
+The evaluation of implemented algorithms was performed on two different datasets. The first set consists of data collected from an IMU sensor mounter as a tool of 6 degrees of freedom robotic arm. The readings from robot motor encoders serves as the reference for the orientation of the IMU sensor. To supplement the first dataset with data from different scenarios, a publicly available \textit{RepoIMU} \cite{repoimu} dataset was be used. It contains IMU readings and reference orientation data from a motion capture system. No further processing of this dataset will be performed, as it is already prepared and ready to use.
 
 \section{Equipment}
 
-The first dataset was collected using a Mitsubishi RV-2F-D robotic arm, and a STMicroelectronics LSM6DSOX IMU sensor. The robot movement was programmed using RT ToolBox3 software in MELFA Basic V language. This setup allowed for precise and repeatable control of the robot's movements. The IMU sensor was part of the Sensor Tile.box development kit. The manufacturer provided high speed data log software was used for collecting the inertial data.
-
+The first dataset was collected using a Mitsubishi RV-2F-D robotic arm, and a STMicroelectronics LSM6DSOX IMU sensor. The robot movement was programmed using RT ToolBox3 software in MELFA Basic V language. Test setup is presented on Fig. \ref{fig:robot}. This setup allowed for precise and repeatable control of the robot's movements. The IMU sensor was part of the \textit{Sensor Tile.box} development kit. The manufacturer provided \textit{High Speed Datalog} firmware was used for collecting the inertial data.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{../img/robot.jpg}
+	\caption{Mitsubishi RV-2F-D robot arm with mounted LSM6DSOX IMU sensor}
+	\label{fig:robot}
 \end{figure}
 
-The publicly available \textit{RepoIMU} dataset contains multiple recordings of many IMU sensors mounted on a T shaped wand and a 3 joint pendulum. Reference data was collected using Vicon Nexus motion capture system.
+The publicly available \textit{RepoIMU} dataset contains multiple recordings of IMU sensors mounted on a T shaped wand and or a 3 joint pendulum, from which the pendulum sets were used in experiments. Reference data was collected using a motion capture system.
 
 \section{Data Preparation}
 
-Data from the robot arm consists of joint angles of each rotation axis as well as end effector position and orientation. RV-2F-D robot paired with RT ToolBox3 allows for real time data collection with a frequency of around 240Hz and precision of around \num{0.001} degrees.
+Data from the robot arm consists of joint angles of each rotation axis as well as end effector position and orientation. RV-2F-D robot paired with RT ToolBox3 allows for real time data collection with a frequency of around \SI{280}{\Hz} and precision of \SI{0.001}{\degree}.
 
 \begin{table}[H]
 	\centering
@@ -29,12 +29,12 @@ Data from the robot arm consists of joint angles of each rotation axis as well a
 		\midrule
 		Joint angles             & \SI{}{\degree}                & \SI{0.001}{\degree} \\
 		End effector position    & Base coordinates, \SI{}{\mm}  & \SI{0.001}{\meter}  \\
-		End effector orientation & Extrinsic xyz, \SI{}{\degree} & \num{0.0001}        \\
+		End effector orientation & Extrinsic xyz, \SI{}{\degree} & \SI{0.001}{\degree} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-Because the end effector orientation is given in Euler angles the orientation used as reference for the algorithms evaluation will be calculated directly from the joint angles using forward kinematics. This approach ensures that there will be no singularities or discontinuities in the reference data. The modified Denavit-Hartenberg parameters of the robot arm are presented in Tab. \ref{tab:mdh_params}.
+Because the end effector orientation is given in Euler angles, its usefulness is limited by the potential for singularities in this representation. Therefore, the orientation used as reference for the algorithms evaluation was calculated directly from the joint angles using forward kinematics. This approach ensures that there will be no singularities or discontinuities in the reference data. Methods for calculating the forward kinematics are described in \cite{Denavit1955} and \cite{Craig1986}. The modified Denavit-Hartenberg parameters of the robot arm are shown in Tab. \ref{tab:mdh_params}.
 
 \begin{table}[H]
 	\centering
@@ -55,7 +55,7 @@ Because the end effector orientation is given in Euler angles the orientation us
 	\end{tabular}
 \end{table}
 
-The end effector pose can be then calculated using the following formulas:
+The end effector pose can be then calculated using the following formulas \cite{Craig1986}:
 
 \begin{equation}
 	\begin{aligned}
@@ -75,7 +75,7 @@ The end effector pose can be then calculated using the following formulas:
 	\label{eq:fk_prod}
 \end{equation}
 
-Example robot tool position and orientation, from one of the experiments calculated using eq. \eqref{eq:fk} and eq. \eqref{eq:fk_prod} are presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} respectively. Tool orientation has been presented in extrinsic xyz Euler angles and unrolled for easier visual interpretation. Euler angles were not used in any calculations, only for visualization purposes.
+Example robot tool position and orientation, from one of the experiments calculated using eq. \eqref{eq:fk} and eq. \eqref{eq:fk_prod} are presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} respectively. Tool orientation has been presented in extrinsic xyz Euler angles and unrolled for easier visual interpretation. Euler angle representation was not used in any calculations, only for visualization purposes.
 
 \begin{figure}[H]
 	\centering
@@ -91,41 +91,189 @@ Example robot tool position and orientation, from one of the experiments calcula
 	\label{fig:fk_eg_orient}
 \end{figure}
 
-Data from the LSM6DSOX IMU consists of 3-axis linear acceleration and 3-axis angular velocity readings. The IMU sensor was configured to collect data with a frequency of \SI{830}{\hertz} but the actual reading frequency was around \SI{810}{\hertz}. The IMU sensor was mounted on the end of the robot arm, and its orientation was aligned with the robot's end effector coordinate system. Resolution of the LSM6DSOX IMU is 16-bit.
+Data from the LSM6DSOX IMU consists of 3-axis linear acceleration and 3-axis angular velocity readings. The IMU sensor was configured to collect data with a frequency of \SI{833}{\hertz} but the actual reading frequency was around \SI{789}{\hertz}. The IMU sensor was mounted on the end of the robot arm, and its orientation was aligned with the robot's end effector coordinate system. Resolution of the LSM6DSOX IMU is 16-bit \cite{lsm6dsox}.
 
 \begin{table}[H]
 	\centering
 	\caption{Collected LSM6DSOX data description}
-	\begin{tabular}{c|cccc}
+	\begin{tabular}{c|ccccc}
 		\toprule
-		Data                & unit                   & range                         & resolution         \\
+		Data                & Unit                   & Range                         & Resolution         & Noise RMS     \\
 		\midrule
-		Linear Acceleration & \SI{}{g}               & \SI{\pm4}{g}                  & \SI{0.122}{mg/LSB} \\
-		Angular Velocity    & \SI{}{\deg\per\second} & \SI{\pm1000}{\deg\per\second} & \SI{35}{mdps/LSB}  \\
+		Linear Acceleration & \SI{}{g}               & \SI{\pm4}{g}                  & \SI{0.122}{mg/LSB} & \SI{2.0}{mg}  \\
+		Angular Velocity    & \SI{}{\deg\per\second} & \SI{\pm2000}{\deg\per\second} & \SI{70}{mdps/LSB}  & \SI{75}{mdps} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-Example IMU data from the same experiment as the robot data presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} is presented in Fig. \ref{fig:acc_data} and Fig. \ref{fig:gyro_data}. The IMU data was not filtered or processed in any way, it is presented as it was collected from the sensor.
+Example IMU data from the same experiment as the robot data presented on Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} is shown on Fig. \ref{fig:acc_data} and Fig. \ref{fig:gyro_data}. The presented data shows both raw and filtered readings to highlight the amount of noise introduced by the measurement environment and the sensor itself. The filtering was performed using a second order Butterworth low pass filter with a cutoff frequency of \SI{30}{\hertz} and applied to the data in forward and reverse directions. The same filtering was applied during data synchronization.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.8\textwidth]{../python/fig/acc_data.pdf}
+	\includegraphics[width=0.8\textwidth]{../img/gen/acc_data.pdf}
 	\caption{Example accelerometer data from the IMU sensor}
 	\label{fig:acc_data}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.8\textwidth]{../python/fig/gyro_data.pdf}
+	\includegraphics[width=0.8\textwidth]{../img/gen/gyro_data.pdf}
 	\caption{Example gyroscope data from the IMU sensor}
 	\label{fig:gyro_data}
 \end{figure}
 
+Each experiment performed with the robot consisted of 3 distinct sections. The first section was the accelerometer calibration, which was performed by placing the IMU sensor in 6 different orientations corresponding to each axis of the accelerometer being aligned with and against the up direction of the robot base coordinate frame. The second section was the synchronization sequence. Its marked with dashed vertical lines on the Fig. \ref{fig:fk_eg_pos} and fig. \ref{fig:acc_data}. The manipulator was programmed to perform a fast movement of the tool in the Z axis, back and forth. This movement should result in acceleration reading with large peak to peak values in only the Z axis of the IMU. Those peaks will later be used to synchronize both measurements to the same time base. The third section was the actual experiment, where the robot was programmed to perform a series of different movements.
+
+\subsection{Calibration of IMU data}
+
+To ensure the best performance of any estimation algorithm, the input data should reflect real object state as accurately as possible. Calibration is a basic way of improving the quality of the data.
+
+Accelerometer calibration was performed using a simple two point method. Acceleration readings corresponding to the up and down directions of reference coordinate frame were collected for each axis of the accelerometer.  The readings were then used to calculate the offset and scale factor for each axis. The calibration data has been gathered in the first section of each experiment, as described in the previous section. Data fragments where the IMU sensor was correctly aligned and stationary were manually selected and samples from those fragments were averaged to obtain the up and down acceleration readings for each axis.
+Scale and bias values for each axis of the accelerometer were calculated using the following formulas:
+
+\begin{equation}
+	\boldsymbol{a}_\text{cal} = \boldsymbol{S} \cdot (\boldsymbol{a}_\text{raw} - \boldsymbol{b})
+\end{equation}
+
+\begin{equation}
+	\boldsymbol{S} = \begin{bmatrix}
+		\frac{2}{a_{x,\text{up}} - a_{x,\text{down}}} & 0                                             & 0                                             \\
+		0                                             & \frac{2}{a_{y,\text{up}} - a_{y,\text{down}}} & 0                                             \\
+		0                                             & 0                                             & \frac{2}{a_{z,\text{up}} - a_{z,\text{down}}}
+	\end{bmatrix}, \quad \boldsymbol{b} = \frac{1}{2}\begin{bmatrix}
+		a_{x,\text{up}} + a_{x,\text{down}} \\
+		a_{y,\text{up}} + a_{y,\text{down}} \\
+		a_{z,\text{up}} + a_{z,\text{down}}
+	\end{bmatrix}
+\end{equation}
+
+For gyroscope data only initial bias was calculated from averaged reading of stationary sensor with the Z axis facing up. The scale factor was not calculated.
+
+\begin{equation}
+	\boldsymbol{\omega}_\text{cal} = \boldsymbol{\omega}_\text{raw} - \boldsymbol{b}
+\end{equation}
+
 \subsection{Synchronization of IMU and Robot Data}
 
 Both the robot joint angles and IMU data were collected independently and require synchronization.
+Additionally, the robot sample rate varied slightly between experiments, which is not reflected in the timestamps of the data collected using \textit{RT Toolbox3}. Because of this, synchronization of the data was performed as a recursive 2 step process.
 
-\section{Methodology}
+First, the global offset (lag) of the IMU data relative to the robot data is found. The global lag $\hat{k}_\text{lag}$ can be estimated as the  maximum of the cross-correlation function \cite{Knapp1976}.
+
+\begin{equation}
+	\hat{k}_\text{lag} = \arg\max_k \Phi_{xy}[k]
+\end{equation}
+
+To get the correct result, cross-correlated signals need to measure the same physical quantity. Acceleration measurement was used for this task. Estimation of the accelerometer readings can be obtained by calculating the second derivative of the end effector position. A common method for calculating derivatives of potentially noisy discrete data is to use the Savitzky-Golay filter \cite{Savitzky1964}. The real accelerometer readings were filtered and downsampled to the assumed sample rate of robot data (\SI{280}{\hertz} initially). Manually selected and normalized fragments of the IMU and estimated robot Z axis acceleration data were used to calculate the cross-correlation.
+
+Linear cross-correlation of two discrete signals $x[n]$ and $y[m]$ is defined as:
+\begin{equation}
+	\Phi_{xy}[k] = \sum_{n=0}^{N-1} x[n]\,y[n+k],
+\end{equation}
+for $k = -(M - 1),\ldots,(N - 1)$, where $N$ is the length of $x$, $M$ is the length of $y$, and $y[m] = 0$  when $m$ is outside the valid range $[0, M-1]$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/sync_process.pdf}
+	\caption{Example synchronization result of IMU and robot data}
+	\label{fig:synchronization_process}
+\end{figure}
+
+
+In the second step the sum of Pearson product-moment correlation coefficients is calculated from all axes of the IMU and estimated robot acceleration data. This coefficient will be a measure of similarity between the two datasets \cite{Benesty2009}.
+
+This process is repeated for a range of sample rates around the initial assumption of \SI{280}{\hertz}. A sample rate resulting in the highest correlation coefficient is selected as the final sample rate of the robot data and used for calculating the IMU signal lag.
+
+\begin{table}[H]
+	\centering
+	\caption{Estimated robot data sample time during experiments}
+	\begin{tabular}{c|r}
+		\toprule
+		Experiment & Robot $\hat{T}_s$            \\
+		\midrule
+		1          & \SI{3.554396}{\milli\second} \\
+		2          & \SI{3.562041}{\milli\second} \\
+		3          & \SI{3.555161}{\milli\second} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The final dataset consists of IMU data and reference orientation calculated using \eqref{eq:fk} and \eqref{eq:fk_prod} expressed in quaternion form. Reference orientation was upsampled using spherical linear interpolation \eqref{eq:slerp} to enable comparison of results on every IMU sample. IMU data in the final dataset was left unfiltered to simulate real time acquisition and processing.
+
+\section{Test Methodology}
+
+Evaluation of implemented algorithms was split into two parts. The first part focuses on accuracy of the orientation estimation, while the second part on performance of the algorithms in terms of processing time and memory usage.
+
+All code used for evaluation compiles on both embedded Arm and desktop amd64 platforms without any modifications or platform specific code. This makes it possible to perform accuracy evaluation on a desktop platform. Performance evaluation will focus on the embedded platform but a brief summary of amd64 platform performance will also be provided to highlight certain properties of modern compilers and their interactions with implementation details of selected algorithms.
+
+
+\begin{table}[H]
+	\centering
+	\caption{Description of datasets used for evaluation}
+	\label{tab:datasets}
+	\begin{tabular}{c|cp{8cm}}
+		\toprule
+		Dataset    & Source         & Comment                                                                                                      \\
+		\midrule
+		Robot 1    & self collected & Test with sensor motion consisting mostly of rotation, not exceeding 90 degrees with minimal linear movement \\
+		Robot 2    & self collected & Test with aggressive motion in both rotation and translation. Rotation up to 180 degrees                     \\
+		Robot 3    & self collected & Test with aggressive linear motion in plane tangent to gravity direction. Sensor facing up.                  \\
+		Pendulum 1 & RepoIMU        & TODO                                                                                                         \\
+		Pendulum 2 & RepoIMU        & TODO                                                                                                         \\
+		Pendulum 3 & RepoIMU        & TODO                                                                                                         \\
+	\end{tabular}
+\end{table}
+
+\section{Hardware and software setup}
+
+\begin{table}[H]
+	\centering
+	\caption{Hardware and software setup used for evaluation}
+	\label{tab:hardware}
+	\begin{tabular}{c|>{\raggedright}p{1.8cm}>{\raggedright}p{2cm}>{\raggedright}p{2cm}p{5cm}}
+		\toprule
+		CPU               & Architecture     & Details                & Software stack                       & Comments                                                                                                            \\
+		\midrule
+		STM32F411RE       & Arm v7 Cortex-M4 & 32-bit, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a 32-bit floating-point unit                                     \\
+		AMD Ryzen 5 9600X & amd64, Zen 5     & 64-bit, \SI{5.4}{\GHz} & GCC 16.2.1                           & Entry-level desktop platform with a modern architecture and high clock speed, with support for AVX-512 instructions \\
+	\end{tabular}
+\end{table}
+
+
+\subsection{Accuracy Evaluation}
+
+Every implemented algorithm will be evaluated using each of the datasets described in Tab. \ref{tab:datasets}.
+For accuracy evaluation, tests will run on a amd64 platform PC, processing single sample of IMU data at a time, simulating real time processing. Initial orientation will be set based on the first reference sample of each dataset. Each dataset will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
+
+Reference orientation holds the full orientation information while the output represents the tilt part of the orientation only. Therefore, a metric unaffected by the yaw angle will be used to evaluate the accuracy of the algorithms. This can be achieved by, first calculating the predicted gravity vector $^B\boldsymbol{g}_{\text{pred}}$, in sensor frame from the estimated orientation and then calculating the angle between the predicted and reference gravity vectors $^B\boldsymbol{g}_{\text{ref}}$.
+
+\begin{equation}
+	^B\boldsymbol{g} = \boldsymbol{R}^{-1}(\boldsymbol{q}) ^W\boldsymbol{g}, \quad ^W\boldsymbol{g} = \begin{bmatrix}
+		0 \\
+		0 \\
+		1
+	\end{bmatrix}
+\end{equation}
+
+Those vectors can be then used to calculate the error angle using the following formula:
+\begin{equation}
+	\theta_\text{err} = \arccos\left(\frac{^B\boldsymbol{g}_{\text{pred}} \cdot ^B\boldsymbol{g}_{\text{ref}}}{\| ^B\boldsymbol{g}_{\text{pred}} \| \cdot \| ^B\boldsymbol{g}_{\text{ref}} \|}\right)
+\end{equation}
+
+Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from the predicted and reference gravity vectors to evaluate the error in each axis separately.
+
+\begin{equation}
+	\begin{aligned}
+		\theta & = \operatorname{arctan2}(-^Bg_{x}, \sqrt{^Bg_{y}^2 + ^Bg_{z}^2}) \\
+		\phi   & = \operatorname{arctan2}(^Bg_{y}, ^Bg_{z})                       \\
+	\end{aligned}
+\end{equation}
+
+\subsection{Performance Evaluation}
+
+Embedded platform performance evaluation compared the processing time of algorithms with real time sample acquisition. The cpu instruction counter of the STM32F411RE microcontroller was used for measuring the processing time. This makes the results independent of the microcontroller clock frequency.
+The memory usage was evaluated by inspecting the sizes of the compiled code and specific symbols sizes listed in ELF file.
+
+On amd64 platform only execution time was evaluated. The execution time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on used hardware. Instead of processing single samples, the processing of a whole dataset was timed to reduce the effect of the clock resolution on the results.
 
 \section{Results}

@@ -107,13 +107,13 @@ def prepare_robot_example_figure(f: str):
         end_pos[i, :] = result.get_translation()
         end_orient[i, :] = result.get_rotation()
 
-    fig_pos, ax = plt.subplots(3, 1, sharex=True)
+    fig_pos, pos_ax = plt.subplots(3, 1, sharex=True)
     for i in range(3):
-        ax[i].plot(t, end_pos[:, i] * 1000, label=f"FK tool position {['X', 'Y', 'Z'][i]}")
-        ax[i].set_ylabel(f"{['X', 'Y', 'Z'][i]} [mm]")
-        ax[i].grid()
-    ax[-1].set_xlabel("Time [s]")
-    fig_pos.align_ylabels(ax)
+        pos_ax[i].plot(t, end_pos[:, i] * 1000, label=f"FK tool position {['X', 'Y', 'Z'][i]}")
+        pos_ax[i].set_ylabel(f"{['X', 'Y', 'Z'][i]} [mm]")
+        pos_ax[i].grid()
+    pos_ax[-1].set_xlabel("Time [s]")
+    fig_pos.align_ylabels(pos_ax)
 
     orient_euler = np.ndarray(shape=(end_orient.shape[0], 3), dtype=np.float64)
     for i in range(end_orient.shape[0]):
@@ -122,15 +122,15 @@ def prepare_robot_example_figure(f: str):
     for i in range(3):
         orient_euler[:, i] = np.rad2deg( np.unwrap(np.deg2rad(orient_euler[:, i])))
 
-    fig_rot, ax = plt.subplots(3, 1)
+    fig_rot, rot_ax = plt.subplots(3, 1)
     for i in range(3):
-        ax[i].plot(t, orient_euler[:, i], label=f"FK tool orientation {['A', 'B', 'C'][i]}")
-        ax[i].set_ylabel(f"Angle {['A', 'B', 'C'][i]} [deg]")
-        ax[i].grid()
-    ax[-1].set_xlabel("Time [s]")
-    fig_rot.align_ylabels(ax)
+        rot_ax[i].plot(t, orient_euler[:, i], label=f"FK tool orientation {['A', 'B', 'C'][i]}")
+        rot_ax[i].set_ylabel(f"Angle {['A', 'B', 'C'][i]} [deg]")
+        rot_ax[i].grid()
+    rot_ax[-1].set_xlabel("Time [s]")
+    fig_rot.align_ylabels(rot_ax)
 
-    return fig_pos, fig_rot
+    return fig_pos, pos_ax, fig_rot, rot_ax
 
 if __name__ == "__main__":
 
@@ -198,7 +198,6 @@ if __name__ == "__main__":
     
     orient_quat_ref = np.ndarray(shape=(end_orient.shape[0], 4), dtype=np.float64)
     for i in range(end_orient.shape[0]):
-        orient_quat[i, :] = end_orient[i, 0].as_quat()
         orient_quat_ref[i, :] = sp.spatial.transform.Rotation.from_euler('xyz', df[["XYZ position(FB) A", "XYZ position(FB) B", "XYZ position(FB) C"]].iloc[i, :], degrees=True).as_quat()
 
     fig, ax = plt.subplots(3, 1)

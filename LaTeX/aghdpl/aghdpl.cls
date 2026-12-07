@@ -21,6 +21,8 @@
 \DeclareBoolOption[true]{symmetric}
 \ProcessKeyvalOptions*
 
+\typeout{AGHDPL language option = \aghdpl@language}
+
 \DeclareOption{pdflatex}{\pdflatextrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{report}}
 \ProcessOptions
@@ -42,22 +44,28 @@
 	{pl}{\renewcommand{\ThesisLanguage}{pl}}%
 }[\PackageError{aghdpl}{Invalid thesis language.}{Available languages: Polish (pl), English (en)}]
 
+\RequirePackage{cmap}
 \RequirePackage{times}
+\input glyphtounicode.tex
+\pdfgentounicode=1
+
 \RequirePackage[T1]{fontenc}
 
 % Lista wszystkich języków stanowiących języki pozycji bibliograficznych użytych w pracy.
 % (Zgodnie z zasadami tworzenia bibliografii każda pozycja powinna zostać utworzona zgodnie z zasadami języka, w którym dana publikacja została napisana.)
 \IfStrEq{\ThesisLanguage}{en}
 {%
-    \RequirePackage[english,polish]{babel}
-    \selectlanguage{english}
+	\RequirePackage[polish, english]{babel}
+	\selectlanguage{english}
+	\typeout{*** USING ENGLISH ***}
 }
 
 \IfStrEq{\ThesisLanguage}{pl}
 {%
-    \RequirePackage[polish,english]{babel}
-    \selectlanguage{polish}
-    \RequirePackage{polski}
+	\RequirePackage[english, polish]{babel}
+	\selectlanguage{polish}
+	\RequirePackage{polski}
+	\typeout{*** USING POLISH ***}
 }
 
 % Użyj kodowania UTF-8.
@@ -68,9 +76,9 @@
 \RequirePackage{amsmath}
 \RequirePackage{amsthm}
 
+\RequirePackage[usenames]{xcolor}
 \RequirePackage[hidelinks]{hyperref}
 \RequirePackage{graphicx}
-\RequirePackage[usenames]{color}
 \RequirePackage{url}
 \RequirePackage{titlesec}
 \RequirePackage{tocloft}
@@ -173,13 +181,13 @@
 {
 	{pl}{%
 		\def\thesisheaders
-        {
+		{
 			\fancyfoot[LO,LE]{\small \textit{\@shorttitlePL}}
 			\fancyfoot[RO,RE]{\small \@shortauthor}
 		}
 
 		\def\thesistable
-        {
+		{
 			\begingroup
 			\setlength{\extrarowheight}{\aghdpl@tablerowsep}
 			\begin{tabular}{p{45mm}l}
@@ -192,13 +200,13 @@
 	}
 	{en}{%
 		\def\thesisheaders
-        {
+		{
 			\fancyfoot[LO,LE]{\small \textit{\@shorttitleEN}}
 			\fancyfoot[RO,RE]{\small \@shortauthor}
 		}
 
 		\def\thesistable
-        {
+		{
 			\begingroup
 			\setlength{\extrarowheight}{\aghdpl@tablerowsep}
 			\begin{tabular}{p{45mm}l}
@@ -222,14 +230,14 @@
 
 		\vspace*{2mm}
 		{
-            \IfStrEq{\ThesisLanguage}{en}
-            {% t
-                \scalebox{0.95}{\sffamily{\large{\bfseries{\scshape AGH University of Kraków}}}}
-            }
-            {% f
-                \scalebox{0.95}{\sffamily{\large{\bfseries{\scshape Akademia Górniczo-Hutnicza im. Stanisława Staszica w Krakowie}}}}
-            }
-            
+			\IfStrEq{\ThesisLanguage}{en}
+			{% t
+				\scalebox{0.95}{\sffamily{\large{\bfseries{\scshape AGH University of Kraków}}}}
+			}
+			{% f
+				\scalebox{0.95}{\sffamily{\large{\bfseries{\scshape Akademia Górniczo-Hutnicza im. Stanisława Staszica w Krakowie}}}}
+			}
+
 			\vspace*{1mm}
 
 			{\sffamily\small\bfseries \@faculty}
@@ -368,12 +376,12 @@
 
 \IfStrEq{\ThesisLanguage}{pl}
 {%
-    \sisetup{
-    	output-decimal-marker = {,},  % symbol dziesiętny
-    	%	round-mode=places,
-    	%	round-precision=4,
-    	group-separator={~},  % separator grupy 3 cyfr
-    }
+	\sisetup{
+		output-decimal-marker = {,},  % symbol dziesiętny
+		%	round-mode=places,
+		%	round-precision=4,
+		group-separator={~},  % separator grupy 3 cyfr
+	}
 }
 
 % =============================================================================
@@ -430,7 +438,7 @@
 \RequirePackage{csquotes}
 % Ponieważ `csquotes` nie posiada polskiego stylu, można skorzystać z mocno zbliżonego stylu chorwackiego.
 \IfStrEq{\ThesisLanguage}{pl}{% 
-    \DeclareQuoteAlias{croatian}{polish}
+	\DeclareQuoteAlias{croatian}{polish}
 }
 
 \addbibresource{bibliography.bib}
@@ -504,15 +512,15 @@
 }
 
 \AtBeginDocument{
-  \IfStrEq{\ThesisLanguage}{en}{
-    \renewcommand{\tablename}{Table}
-    \renewcommand{\figurename}{Fig.}
-    \renewcommand{\bibname}{Bibliography}
-  }{
-    \renewcommand{\tablename}{Tabela}
-    \renewcommand{\figurename}{Rys.}
-    \renewcommand{\bibname}{Bibliografia}
-  }
+	\IfStrEq{\ThesisLanguage}{en}{
+		\renewcommand{\tablename}{Table}
+		\renewcommand{\figurename}{Fig.}
+		\renewcommand{\bibname}{Bibliography}
+	}{
+		\renewcommand{\tablename}{Tabela}
+		\renewcommand{\figurename}{Rys.}
+		\renewcommand{\bibname}{Bibliografia}
+	}
 }
 
 % =============================================================================

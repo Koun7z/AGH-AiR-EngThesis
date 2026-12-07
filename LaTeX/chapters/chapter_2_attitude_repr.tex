@@ -2,7 +2,7 @@
 
 An attitude of a body is a description of the angular position of its body (senor) frame relative to the world (Earth) reference frame.
 
-The most commonly known method for expressing the attitude of a body is through the use of Euler angles. This method describes the attitude as a sequence of three rotations around three separate axes of reference. Although this method is simple and very intuitive, it is also arguably the most problematic of all the methods mentioned here. The biggest problem of Euler angles representation is the phenomenon of gimbal lock. It appears when two rotation axes become parallel, resulting in the loss of one degree of freedom. This can lead to singularities in the mathematical representation, which in turn causes difficulties and discontinuities in attitude representation. In addition, calculating the rotations of the vectors between two frames described with Euler angles involves the use of computationally expensive trigonometric functions.
+The most commonly known method for expressing the attitude of a body is through the use of Euler angles. This method describes the attitude as a sequence of three rotations around three separate axes of reference. Although this method is simple and very intuitive, it is also arguably the most problematic of all the methods mentioned here. The biggest problem of Euler angles representation is the gimbal lock. It appears when two rotation axes become parallel, resulting in the loss of one degree of freedom. This can lead to singularities in the mathematical representation, which in turn causes difficulties and discontinuities in attitude representation. In addition, calculating the rotations of the vectors between two frames described with Euler angles involves the use of computationally expensive trigonometric functions.
 Additionally, because rotations around each axis are calculated separately, the order of rotations matters and gives a different result based on chosen convention.
 
 Most of the problems of Euler angles can be solved by using rotation matrices. A rotation matrix is a 3x3 orthogonal matrix with it's determinant equal to 1, which represents a rotation in three-dimensional space. This method does not suffer from gimbal lock and provides a unique way of representing rotations, at a cost of reducing intuitiveness of the representation. Rotating a vector using a rotation matrix requires only matrix multiplication. The biggest issue with rotation matrices is their memory footprint. They require 9 parameters to represent a rotation, which is more than necessary and leads to additional numeric complexity and instability. The matrixes will also accumulate numerical errors during rotation concatenation and will require re-orthogonalization to maintain their properties.
@@ -14,13 +14,13 @@ Because of that, one more improvement can be made when it comes to attitude repr
 	\centering
 	\caption{Comparison of attitude representation methods}
 	\begin{tabular}{p{0.2\textwidth} | p{0.4\textwidth} p{0.4\textwidth}}
-	\toprule
-	Method & Advantage & Disadvantage \\
-	\midrule
-	Euler Angles & Intuitive, low memory footprint & Gimbal lock, computationally expensive \\
-	Rotation Matrices & No gimbal lock, unique representation, efficient rotation & Memory footprint, requires re-orthogonalization \\
-	Quaternions & No gimbal lock, almost unique representation, efficient concatenation and compared to matrix - reduced memory footprint, and almost as efficient rotation & Requires normalization, sign ambiguity, slightly higher memory footprint than Euler angles \\
-	\bottomrule
+		\toprule
+		Method            & Advantage                                                                                                                                                 & Disadvantage                                                                               \\
+		\midrule
+		Euler Angles      & Intuitive, low memory footprint                                                                                                                           & Gimbal lock, computationally expensive                                                     \\
+		Rotation Matrices & No gimbal lock, unique representation, efficient rotation                                                                                                 & Memory footprint, requires re-orthogonalization                                            \\
+		Quaternions       & No gimbal lock, almost unique representation, efficient concatenation and compared to matrix - reduced memory footprint, and almost as efficient rotation & Requires normalization, sign ambiguity, slightly higher memory footprint than Euler angles \\
+		\bottomrule
 	\end{tabular}
 \end{table}
 
@@ -87,9 +87,10 @@ Given two quaternions $\boldsymbol{p}$ and $\boldsymbol{q}$, the cosine of the a
 \begin{equation}
 	\cos{\Omega} = \langle{\boldsymbol{p}, \boldsymbol{q}}\rangle = s_1s_2 + \boldsymbol{v}_1^T\boldsymbol{v}_2
 \end{equation}
-Rotation quaternions can be interpolated using spherical linear interpolation (SLERP):
+Rotation quaternions can be interpolated using spherical linear interpolation (SLERP) \cite{Shoemake1985}:
 \begin{equation}
 	\text{SLERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  \frac{\sin(\alpha\Omega)}{\sin(\Omega)}\boldsymbol{p} + \frac{\sin([1-\alpha]\Omega)}{\sin(\Omega)}\boldsymbol{q}, \alpha \in [0, 1]
+	\label{eq:slerp}
 \end{equation}
 This interpolation can also be approximated with a simple linear interpolation (LERP), reducing the computational cost at the cost of the accuracy and loss of the unit norm.
 \begin{equation}

@@ -15,7 +15,7 @@ The filter dynamics, in quaternion form, is given by:
 \begin{equation}
 	\begin{aligned}
 		\dot{{\hat{\boldsymbol{q}}}} & = \frac{1}{2} \boldsymbol{\hat{q}} \otimes \boldsymbol{p}(\boldsymbol{\omega}_y - \hat{\boldsymbol{b}} + k_p \boldsymbol{\omega}) \\
-		\boldsymbol{\dot{\hat{b}}} & = -k_I \boldsymbol{\omega}
+		\boldsymbol{\dot{\hat{b}}}   & = -k_I \boldsymbol{\omega}
 	\end{aligned}
 \end{equation}
 
@@ -25,21 +25,21 @@ The goal of the estimator will be to find a term $\boldsymbol{\omega}$ that will
 \end{equation}
 
 Where:
- \begin{equation}
-		\boldsymbol{\omega}_\times = \begin{bmatrix}
-			0          & -\omega_z & \omega_y  \\
-			\omega_z   & 0         & -\omega_x \\
-			-\omega_y  & \omega_x  & 0	
-		\end{bmatrix}, \boldsymbol{\omega} \in \mathbb{R}^3 \\ 
- \end{equation}
+\begin{equation}
+	\boldsymbol{\omega}_\times = \begin{bmatrix}
+		0         & -\omega_z & \omega_y  \\
+		\omega_z  & 0         & -\omega_x \\
+		-\omega_y & \omega_x  & 0
+	\end{bmatrix}, \boldsymbol{\omega} \in \mathbb{R}^3 \\
+\end{equation}
 
- \begin{equation}
+\begin{equation}
 	vex(\boldsymbol{\omega}_\times) = \boldsymbol{\omega}
- \end{equation}
+\end{equation}
 
- \begin{equation}
+\begin{equation}
 	\mathbb{P}_a(\boldsymbol{A}) = \frac{1}{2}(\boldsymbol{A} - \boldsymbol{A}^T)
- \end{equation}
+\end{equation}
 
 With normalized accelerometer measurement $v$ and expected gravity vector $\hat{v} = \mathbf{R}(\mathbf{\hat{q}})^T\mathbf{g}$, $g = [0, 0, 1]^T$, the correction term can be expressed as:
 \begin{equation}
@@ -50,10 +50,12 @@ With the correction term defined, the full explicit complementary filter dynamic
 \begin{equation}
 	\begin{aligned}
 		\dot{\hat{\boldsymbol{q}}}   & = \frac{1}{2} \hat{\boldsymbol{q}} \otimes {\boldsymbol{p}}(\boldsymbol{\omega}_y - \hat{\boldsymbol{b}} + k_p \boldsymbol{\omega}) \\
-		{\dot{\hat{\boldsymbol{b}}}} & = -k_I \boldsymbol{\omega}                                                      \\
-		\boldsymbol{\omega}        & = k_I(\boldsymbol{v} \times \hat{\boldsymbol{v}})
+		{\dot{\hat{\boldsymbol{b}}}} & = -k_I \boldsymbol{\omega}                                                                                                          \\
+		\boldsymbol{\omega}          & = k_I(\boldsymbol{v} \times \hat{\boldsymbol{v}})
 	\end{aligned}
 \end{equation}
+
+In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, while the $z$ axis bias is set to 0.
 
 The estimator can be parameterized by two gains, $k_p$ and $k_I$. The parameter $k_p$ controls the instantaneous   filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope drift, or even diverge all together. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
 
@@ -87,7 +89,7 @@ The delta quaternion $\Delta \boldsymbol{q}_{acc}$satisfies the following system
 		\Delta q_{0, acc}^2 - \Delta q_{1, acc}^2 - \Delta q_{2, acc}^2    +  \Delta q_{3, acc}^2 & = G_z \\
 	\end{cases}
 \end{equation}
-Where $\boldsymbol{G} = \boldsymbol{R}({}^{B}_{W}\hat{\boldsymbol{q}})\boldsymbol{g} = [G_x, G_y, G_z]^T, g = [0, 0, 1]^T$, is the gravity vector predicted from the orientation estimate.
+Where $\boldsymbol{G} = \boldsymbol{R}({}^{B}_{W}\hat{\boldsymbol{q}})\boldsymbol{g}, \boldsymbol{g} = [0, 0, 1]^T$, is the normalized gravity vector predicted from the orientation estimate.
 After defining the component $\Delta q_{3, acc} = 0$ or $\Delta q_{2, acc} = 0$, the solution to this system of can be found, one for each case. Two solutions were given to avoid singularities in the solution, depending on the value of $G_z$:
 \begin{equation}
 	\Delta \boldsymbol{q}_{acc} = \begin{cases}
@@ -100,7 +102,28 @@ Applying the full correction term will instantaneously rotate the predicted orie
 \begin{equation}
 	{}^{E}_{W}\widehat{\Delta\boldsymbol{q}}_{acc} = \begin{cases}
 		\frac{\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, k_{acc})}{||\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, k_{acc})||} & , \Delta q_{0, acc} > 0.9    \\
-		\text{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, k_{acc})                                                                                   & , \Delta q_{0, acc} \leq 0.9 \\
+		\text{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, k_{acc})                                                                                 & , \Delta q_{0, acc} \leq 0.9 \\
+	\end{cases}
+\end{equation}
+
+Additionally, Valenti \textit{et. al.} proposes a simple method for further reduction of the effects of accelerometer noise, by adapting the gain $k_{acc}$ based on the magnitude of accelerometer measurements. Accelerometer measurement magnitude is used to define an error term $e_{acc}$, which increases as it deviates from the expected gravity vector length:
+
+\begin{equation}
+	e_{acc} = \frac{|||\boldsymbol{a}_y|| - g|}{g	}
+\end{equation}
+
+Where:
+\begin{eqwhere}[2cm]
+	\item[$g$] Local gravitation acceleration magnitude
+\end{eqwhere}
+
+This error term is then used to compute the final gain multiplier to adapt the gain $k_{acc}$ using a bounded linear function, which is parameterized with two thresholds $t_1$ and $t_2$:
+
+\begin{equation}
+	f(e_{acc}) = \begin{cases}
+		\hfill 1,                        & \hfill e_{acc} \leq t_1 \\
+		\frac{t_2 - e_{acc}}{t_2 - t_1}, & t_1 < e_{acc} < t_2     \\
+		\hfill 0,                        & \hfill e_{acc} \geq t_2
 	\end{cases}
 \end{equation}
 
@@ -154,7 +177,7 @@ The discrete observer state transition and observation models are defined as fol
 	\end{aligned}
 \end{equation}
 
-EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain.
+EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain \cite{TODO}.
 
 Prediction:
 \begin{equation}
@@ -175,11 +198,11 @@ Where:
 Innovation:
 \begin{equation}
 	\begin{aligned}
-		\tilde{\boldsymbol{y}}_k   & = \boldsymbol{z}_k - h(\hat{\boldsymbol{x}}_{k|k-1})                            \\
-		\boldsymbol{S}_k           & = \boldsymbol{H}_k \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T + \boldsymbol{R}_k \\
-		\boldsymbol{K}_k           & = \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T \boldsymbol{S}_k^{-1}               \\
-		\hat{\boldsymbol{x}}_{k|k} & = \hat{\boldsymbol{x}}_{k|k-1} + \boldsymbol{K}_k \tilde{\boldsymbol{y}}_k      \\
-		\boldsymbol{P}_{k|k}       & = (\mathbf{I} - \boldsymbol{K}_k\boldsymbol{H}_k)\boldsymbol{P}_{k|k-1}         \\
+		\tilde{\boldsymbol{y}}_k   & = \boldsymbol{z}_k - h(\hat{\boldsymbol{x}}_{k|k-1})                                  \\
+		\boldsymbol{S}_k           & = \boldsymbol{H}_k \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T + \boldsymbol{R}_k       \\
+		\boldsymbol{K}_k           & = \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T \boldsymbol{S}_k^{-1}                     \\
+		\hat{\boldsymbol{x}}_{k|k} & = \hat{\boldsymbol{x}}_{k|k-1} + \boldsymbol{K}_k \tilde{\boldsymbol{y}}_k            \\
+		\boldsymbol{P}_{k|k}       & = (\mathbf{I} - \boldsymbol{K}_k\boldsymbol{H}_k)\boldsymbol{P}_{k|k-1}               \\
 		\boldsymbol{H}_k           & = \frac{\mathrm{\partial} h}{\partial \boldsymbol{x}}|_{\hat{\boldsymbol{x}}_{k|k-1}}
 	\end{aligned}
 \end{equation}

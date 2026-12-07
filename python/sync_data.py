@@ -129,7 +129,7 @@ def display_span_selector(x1, y1, x2, y2) -> Tuple[np.float64, np.float64, np.fl
 
 
 def display_correlated_frag(t1, frag1, t2, frag2, corr, offset):
-    fig, ax = plt.subplots(3, 1, figsize=(8.27, 11.69))
+    fig, ax = plt.subplots(2, 1, figsize=(8.27, 11.69))
 
     ax[0].plot(t1, frag1)
     ax[0].plot(t2, frag2, linestyle="--")
@@ -144,11 +144,11 @@ def display_correlated_frag(t1, frag1, t2, frag2, corr, offset):
     ax[1].set_xlabel("Time [s]")
     ax[1].grid()
 
-    ax[2].plot(np.linspace(-1.0, 1.0, len(corr)), corr / np.std(corr), linestyle=":")
-    ax[2].set_title("Correlation of Selected Fragments")
-    ax[2].set_xlabel("Lag")
-    ax[2].set_ylabel("Normalized Correlation")
-    ax[2].grid()
+    # ax[2].plot(np.linspace(-1.0, 1.0, len(corr)), corr / np.std(corr), linestyle=":")
+    # ax[2].set_title("Correlation of Selected Fragments")
+    # ax[2].set_xlabel("Lag")
+    # ax[2].set_ylabel("Normalized Correlation")
+    # ax[2].grid()
     fig.subplots_adjust(hspace=0.4)
     pdf.savefig(fig, bbox_inches="tight")
     plt.show()
