@@ -2,15 +2,15 @@
 
 \section{Mahony filter}
 
-The Mahony filter is a name commonly used to refer to a group of complementary filters derived by Robert Mahony in \cite{mahony-comp-so3}. The main idea behind those algorithms is to provide a computationally inexpensive solution for estimating attitude from inexpensive MEMS IMU sensors. Mahony \textit{et. al.} expands on the idea of the classic complementary filter by introducing a feedback term to the gyroscope measurement, which is an integral of the error between the accelerometer measurement and the expected gravity vector in the sensor frame. This feedback term helps to correct the drift in the gyroscope based estimate, while still maintaining the computational simplicity of a complementary filter.
+The Mahony filter is a name commonly used to refer to a group of complementary filters derived by Robert Mahony \textit{et. al.} in \cite{mahony-comp-so3}. The main idea behind those algorithms is to provide a computationally inexpensive solution for estimating attitude from cheap MEMS IMU sensors. Mahony \textit{et. al.} expands on the idea of the classic complementary filter by introducing a feedback term to the gyroscope measurement, which is an integral of the error between the accelerometer measurement and the expected gravity vector in the sensor frame. This feedback term helps to correct the drift in the gyroscope based estimate, while still maintaining the computational simplicity of a complementary filter.
 In this work, the \textit{explicit complementary filter} version of the algorithm proposed in \cite{mahony-comp-so3} will be used.
 
-To derive the correction term for the filter, Madgwick uses an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $R_{y}$ is used.
+To derive the correction term for the filter, Mahony \textit{et. al.} uses an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $R_{y}$ is used.
 
 \begin{equation}
 	E_{tr} = \frac{1}{2} \text{tr}(\boldsymbol{I}_3 - \hat{\boldsymbol{R}}^T\boldsymbol{R_y}) = 1 - \cos(\theta)
 \end{equation}
-Where $\theta$ is the angle associated with the rotation between those frames.
+Where $\theta$ is the angle associated with the rotation between those frames and $\operatorname{tr}$ is the matrix trace.
 The filter dynamics, in quaternion form, is given by:
 \begin{equation}
 	\begin{aligned}
@@ -21,7 +21,7 @@ The filter dynamics, in quaternion form, is given by:
 
 The goal of the estimator will be to find a term $\boldsymbol{\omega}$ that will drive this error to 0. The correction term introduced by Mahony \textit{et. al.} is:
 \begin{equation}
-	\boldsymbol{\omega} = \text{vex}(\mathbb{P}_a(\hat{\mathbf{R}}^T\mathbf{R}_y)) = sin(\theta)\mathbf{u}
+	\boldsymbol{\omega} = \operatorname{vex}(\mathbb{P}_a(\hat{\mathbf{R}}^T\mathbf{R}_y)) = \sin(\theta)\mathbf{u}
 \end{equation}
 
 Where:
@@ -34,14 +34,14 @@ Where:
 \end{equation}
 
 \begin{equation}
-	vex(\boldsymbol{\omega}_\times) = \boldsymbol{\omega}
+	\operatorname{vex}(\boldsymbol{\omega}_\times) = \boldsymbol{\omega}
 \end{equation}
 
 \begin{equation}
 	\mathbb{P}_a(\boldsymbol{A}) = \frac{1}{2}(\boldsymbol{A} - \boldsymbol{A}^T)
 \end{equation}
 
-With normalized accelerometer measurement $v$ and expected gravity vector $\hat{v} = \mathbf{R}(\mathbf{\hat{q}})^T\mathbf{g}$, $g = [0, 0, 1]^T$, the correction term can be expressed as:
+With normalized accelerometer measurement $v$ and expected gravity vector $\hat{v} = \mathbf{R}(\mathbf{\hat{q}})^T\mathbf{g}$, $\boldsymbol{g} = [0, 0, 1]^T$, the correction term can be expressed as:
 \begin{equation}
 	\boldsymbol{\omega} = v \times \hat{v}
 \end{equation}
@@ -50,18 +50,18 @@ With the correction term defined, the full explicit complementary filter dynamic
 \begin{equation}
 	\begin{aligned}
 		\dot{\hat{\boldsymbol{q}}}   & = \frac{1}{2} \hat{\boldsymbol{q}} \otimes {\boldsymbol{p}}(\boldsymbol{\omega}_y - \hat{\boldsymbol{b}} + k_p \boldsymbol{\omega}) \\
-		{\dot{\hat{\boldsymbol{b}}}} & = -k_I \boldsymbol{\omega}                                                                                                          \\
-		\boldsymbol{\omega}          & = k_I(\boldsymbol{v} \times \hat{\boldsymbol{v}})
+		{\dot{\hat{\boldsymbol{b}}}} & = -k_I\boldsymbol{\omega}                                                                                                          \\
+		\boldsymbol{\omega}          & = (\boldsymbol{v} \times \hat{\boldsymbol{v}})
 	\end{aligned}
 \end{equation}
 
-In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, while the $z$ axis bias is set to 0.
+In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, the $z$ bias is set to 0.
 
 The estimator can be parameterized by two gains, $k_p$ and $k_I$. The parameter $k_p$ controls the instantaneous   filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope drift, or even diverge all together. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
 
 \section{AQUA Complementary filter}
 
-In \cite{Valenti-AQUA} Roberto G. Valenti \textit{et. al.} describe an orientation estimation algorithm, which is an interesting variation on a standard complementary filter algorithm. The main idea behind his approach is to provide an estimation as the algebraic solution of a system from inertial and optionally magnetic observations. % Napisać bardziej po swojemu?
+In \cite{Valenti-AQUA} Roberto G. Valenti \textit{et. al.} describe an orientation estimation algorithm, which is an interesting variation on a standard complementary filter algorithm. The main idea behind this approach is to provide an estimation as the algebraic solution of a system from inertial and optionally magnetic observations. % Napisać bardziej po swojemu?
 During the correction step, the algorithm finds the tilt quaternion from the accelerometer and the heading quaternion from the magnetometer observations separately. This allows to avoid the problem of corrections originating from the magnetometer measurements affecting the attitude estimation.
 
 % TODO: Uzgodnić konwencje w notacji
@@ -129,7 +129,7 @@ This error term is then used to compute the final gain multiplier to adapt the g
 
 \section{Madgwick filter}
 
-In \cite{Madgwick2010AnEO} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design, and threats the problem of attitude estimation, directly as an optimization problem. The algorithm uses the accelerometer and magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
+In \cite{Madgwick2010AnEO} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design, and treats the problem of attitude estimation, directly as an optimization problem. The algorithm uses accelerometer and magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
 
 The optimization problem from IMU observations is defined as follows:
 \begin{equation}
