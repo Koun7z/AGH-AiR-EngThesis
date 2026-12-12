@@ -60,8 +60,8 @@ def prepare_gyro_data(t, data) -> tuple[np.ndarray, np.ndarray]:
 
 def prepare_robot_data(t, data) -> tuple[np.ndarray, np.ndarray]:
 
-    vel = sp.signal.savgol_filter(data, 11, 3, deriv=1, delta=Ts_robot, axis=0)
-    acc = (sp.signal.savgol_filter(data, 11, 3, deriv=2, delta=Ts_robot, axis=0) / 9.8105)
+    vel = sp.signal.savgol_filter(data, 12, 5, deriv=1, delta=Ts_robot, axis=0)
+    acc = (sp.signal.savgol_filter(data, 21, 5, deriv=2, delta=Ts_robot, axis=0) / 9.8105)
 
     return (vel, acc)
 
@@ -200,10 +200,11 @@ def check_xy_alignment(acc_data, robot_acc, debug: bool = False) -> np.ndarray:
 
 class SyncResult:
 
-    def __init__(self, offset_t: np.float64, fit_corr: Tuple[np.float64, np.float64, np.float64],
-                 xy_transform: np.ndarray):
+    def __init__(self, offset_t: np.float64, frag_corr: np.float64,
+                 full_fit_corr: Tuple[np.float64, np.float64, np.float64], xy_transform: np.ndarray):
         self.offset_t: np.float64 = offset_t
-        self.fit_corr: Tuple[np.float64, np.float64, np.float64] = fit_corr
+        self.frag_corr: np.float64 = frag_corr
+        self.fit_corr: Tuple[np.float64, np.float64, np.float64] = full_fit_corr
         self.xy_transform: np.ndarray = xy_transform
 
 
@@ -337,7 +338,9 @@ def sync_process(acc_t, acc_data, acc_data_ac, robot_t, robot_acc, plot: bool, v
     sync_corr_y = np.corrcoef(acc_corr_data[:, 1], robot_corr_data[:, 1])[0, 1]
     sync_corr_z = np.corrcoef(acc_corr_data[:, 2], robot_corr_data[:, 2])[0, 1]
 
-    return SyncResult(offset_global, (sync_corr_x, sync_corr_y, sync_corr_z), transform)
+    frag_corr = np.max(corr) / (len(acc_data_frag_Z) * np.std(acc_data_frag_Z) * np.std(robot_data_frag_Z))
+
+    return SyncResult(offset_global, frag_corr, (sync_corr_x, sync_corr_y, sync_corr_z), transform)
 
 
 def try_load_robot_ts(path: str) -> float | None:
@@ -455,6 +458,40 @@ def prepare_synced_data_frame(sync_result: SyncResult,
     return df
 
 
+def decimate_dataframe(df: pd.DataFrame, factor: int) -> pd.DataFrame:
+
+    if factor < 1:
+        raise ValueError("Decimation factor must be >= 1")
+
+    if factor == 1:
+        return df.copy()
+
+    result = df.iloc[::factor].copy().reset_index(drop=True)
+
+    sensor_cols = [
+        "Acc_X [g]",
+        "Acc_Y [g]",
+        "Acc_Z [g]",
+        "Gyro_X [rad/s]",
+        "Gyro_Y [rad/s]",
+        "Gyro_Z [rad/s]",
+        "Mag_X [uT]",
+        "Mag_Y [uT]",
+        "Mag_Z [uT]",
+    ]
+
+    # Apply anti-aliasing filter before downsampling
+    for col in sensor_cols:
+        result[col] = sp.signal.decimate(
+            df[col].to_numpy(),
+            factor,
+            ftype="fir",
+            zero_phase=True,
+        )[:len(result)]
+
+    return result
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -533,6 +570,30 @@ if __name__ == "__main__":
                         float_format="%.9g",
                     )
 
+                decimate_rates = [2, 4, 8, 16, 32]
+                for dec in decimate_rates:
+                    df_decimated = decimate_dataframe(df_calibrated, dec)
+
+                    fs = 1.0 / np.median(np.diff(df_decimated["Time [s]"]))
+
+                    output_file = out_path.parent / f"calibrated_data_dec_{dec}.csv"
+
+                    with open(output_file, "w") as f:
+                        f.write("Time (s);Ref Orientation;;;;"
+                                "IMU Acceleration;;;;IMU Gyroscope;;;;"
+                                "IMU Magnetometer;;;\n")
+                        f.write(";W;X;Y;Z;X;Y;Z;X;Y;Z;X;Y;Z\n")
+
+                        df_decimated.to_csv(
+                            f,
+                            sep=";",
+                            index=False,
+                            header=False,
+                            float_format="%.9g",
+                        )
+
+                    print(f"Saved {output_file} ({fs:.2f} Hz)")
+
             except Exception as e:
                 pass
 
@@ -583,8 +644,8 @@ if __name__ == "__main__":
                 plt.show()
 
     else:
-        k_scale_min = 0.95
-        k_scale_max = 1.05
+        k_scale_min = 0.98
+        k_scale_max = 1.02
         k_iter = 10000
 
         k_range = np.linspace(k_scale_min, k_scale_max, k_iter)
@@ -598,7 +659,7 @@ if __name__ == "__main__":
 
             result = sync_process(acc_t, acc_data_filtered, acc_data_ac_filtered, robot_t_scaled, robot_acc, False)
 
-            corr = np.sum(result.fit_corr)
+            corr = result.frag_corr  #np.sum(result.fit_corr)
             if corr > best_corr:
                 best_corr = corr
                 best_result = result
@@ -609,7 +670,7 @@ if __name__ == "__main__":
             exit(1)
 
         print(
-            f"Best Sync Result:\nOffset: {best_result.offset_t:.6f} s\nCorrelation: X={best_result.fit_corr[0]:.4f}, Y={best_result.fit_corr[1]:.4f}, Z={best_result.fit_corr[2]:.4f}\nTransform:\n{best_result.xy_transform}"
+            f"Best Sync Result:\nOffset: {best_result.offset_t:.6f} s\n Sync Frag Correlation: {best_result.frag_corr:.4f}\n Correlation: X={best_result.fit_corr[0]:.4f}, Y={best_result.fit_corr[1]:.4f}, Z={best_result.fit_corr[2]:.4f}\nTransform:\n{best_result.xy_transform}"
         )
 
         if (abs(best_k - k_scale_min) < 1e-6 or abs(best_k - k_scale_max) < 1e-6):

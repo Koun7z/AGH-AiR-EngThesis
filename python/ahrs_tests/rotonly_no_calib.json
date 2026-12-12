@@ -1,0 +1,47 @@
+{
+    "name": "rotonly_no_calib",
+    "input": "../python/tmp/STBOX_00009/synced_data.csv",
+    "skip": 30,
+    "filters": {
+        "aqua": {
+            "output": "aqua.csv",
+            "alpha": 0.2,
+            "acc_cutoff_low": 0.1,
+            "acc_cutoff_high": 0.2
+        },
+        "mahony": {
+            "output": "mahony.csv",
+            "kp": 1.0,
+            "ki": 0.3
+        },
+        "madgwick": {
+            "output": "madgwick.csv",
+            "beta": 0.1
+        },
+        "ekf": {
+            "output": "ekf.csv",
+            "gyro_noise": [
+                0.01,
+                0,
+                0,
+                0,
+                0.01,
+                0,
+                0,
+                0,
+                0.01
+            ],
+            "acc_noise": [
+                0.15,
+                0,
+                0,
+                0,
+                0.15,
+                0,
+                0,
+                0,
+                0.15
+            ]
+        }
+    }
+}

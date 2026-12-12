@@ -1,9 +1,6 @@
 from typing import List
 import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
 import scipy as sp
-import argparse
 
 class MDH_Param:
 
@@ -93,7 +90,7 @@ def forward_kinematics(joint_angles: np.ndarray, dh_table: List[MDH_Param] = DH_
     return result
 
 def prepare_robot_example_figure(f: str):   
-
+    import matplotlib.pyplot as plt
     import stdatalog_utils
 
     t, read_angles = stdatalog_utils.get_robot_joint_pos_data(f)
@@ -133,6 +130,9 @@ def prepare_robot_example_figure(f: str):
     return fig_pos, pos_ax, fig_rot, rot_ax
 
 if __name__ == "__main__":
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    import argparse
 
     parser = argparse.ArgumentParser(description="Load and preview data from a CSV file.")
 

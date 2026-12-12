@@ -20,12 +20,12 @@ fc = 30.0
 
 
 def save_latex_figure(
-    fig,
-    filename,
-    width_fraction=1.0,
-    textwidth_pt=469.755,  # IEEE: 516, article/report: ~470
-    height_ratio=0.618,
-):
+        fig,
+        filename,
+        width_fraction=1.0,
+        textwidth_pt=469.755,  # IEEE: 516, article/report: ~470
+        height_ratio=0.618,
+        close: bool = True):
     """
     Save a matplotlib figure for LaTeX inclusion.
 
@@ -57,6 +57,9 @@ def save_latex_figure(
         pad_inches=0.02,
         metadata={"Creator": "Matplotlib"},
     )
+
+    if (close):
+        plt.close(fig)  # Close the figure to free memory
 
 
 def prepare_acc_data(t, data) -> tuple[np.ndarray, np.ndarray]:
@@ -167,6 +170,21 @@ def prepare_robot_data(t, data) -> tuple[np.ndarray, np.ndarray]:
     return (vel, acc)
 
 
+def figure_config_init():
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.size": 9,
+        "axes.labelsize": 9,
+        "axes.titlesize": 10,
+        "legend.fontsize": 7,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "lines.linewidth": 0.75,
+        "grid.alpha": 0.3,
+        "figure.dpi": 300,
+    })
+
+
 def main():
     parser = argparse.ArgumentParser(description="Load and preview data from a CSV file.")
 
@@ -180,18 +198,7 @@ def main():
     output_dir = Path(args.input_file)
     output_dir.mkdir(exist_ok=True)
 
-    plt.rcParams.update({
-        "font.family": "serif",
-        "font.size": 9,
-        "axes.labelsize": 9,
-        "axes.titlesize": 10,
-        "legend.fontsize": 7,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
-        "lines.linewidth": 0.75,
-        "grid.alpha": 0.3,
-        "figure.dpi": 300,
-    })
+    figure_config_init()
 
     prepared_path = stdatalog_utils.prepare_folder("../data/STBOX_00009")
 
