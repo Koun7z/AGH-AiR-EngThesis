@@ -30,25 +30,28 @@ def main():
             "filters": {
                 "aqua": {
                     "output": "aqua.csv",
-                    "alpha": 0.2,
+                    "alpha": 0.511984758530495,
                     "acc_cutoff_low": 0.1,
                     "acc_cutoff_high": 0.2
                 },
                 "mahony": {
                     "output": "mahony.csv",
-                    "kp": 1.0,
-                    "ki": 0.3
+                    "kp": 0.47604781190077566,
+                    "ki": 0.1  #1.4569091577686903e-05
                 },
-                "madgwick": {
-                    "output": "madgwick.csv",
-                    "beta": 0.1
+                'madgwick': {
+                    'output': 'madgwick.csv',
+                    'beta': 0.0640521022488762
                 },
-                "ekf": {
-                    "output": "ekf.csv",
-                    "gyro_noise": [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01],
-                    "acc_noise": [0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15]
+                'ekf': {
+                    'output':
+                    'ekf.csv',
+                    'gyro_noise':
+                    [0.07694070178394309, 0.0, 0.0, 0.0, 0.07694070178394309, 0.0, 0.0, 0.0, 0.07694070178394309],
+                    'acc_noise':
+                    [0.30995690897271416, 0.0, 0.0, 0.0, 0.30995690897271416, 0.0, 0.0, 0.0, 0.30995690897271416]
                 }
-            },
+            }
         }
 
         with open(output_dir / f"{test.name}.json", "w") as f:

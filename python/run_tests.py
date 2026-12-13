@@ -4,6 +4,7 @@ import argparse
 import os
 import subprocess
 import json
+import tempfile
 import pandas as pd
 import scipy as sp
 from scipy.spatial.transform import Rotation
@@ -54,19 +55,25 @@ REF_COLUMNS = [
     "Mag_Z",
 ]
 
+# sampling_time_comparison_groups = [
+#     [
+#         "jerkxy", "jerkxy_calibrated_data_dec_2", "jerkxy_calibrated_data_dec_4", "jerkxy_calibrated_data_dec_8",
+#         "jerkxy_calibrated_data_dec_16", "jerkxy_calibrated_data_dec_32"
+#     ],
+#     [
+#         "krad", "krad_calibrated_data_dec_2", "krad_calibrated_data_dec_4", "krad_calibrated_data_dec_8",
+#         "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"
+#     ],
+#     [
+#         "rotonly", "rotonly_calibrated_data_dec_2", "rotonly_calibrated_data_dec_4", "rotonly_calibrated_data_dec_8",
+#         "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"
+#     ],
+# ]
+
 sampling_time_comparison_groups = [
-    [
-        "jerkxy", "jerkxy_calibrated_data_dec_2", "jerkxy_calibrated_data_dec_4", "jerkxy_calibrated_data_dec_8",
-        "jerkxy_calibrated_data_dec_16", "jerkxy_calibrated_data_dec_32"
-    ],
-    [
-        "krad", "krad_calibrated_data_dec_2", "krad_calibrated_data_dec_4", "krad_calibrated_data_dec_8",
-        "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"
-    ],
-    [
-        "rotonly", "rotonly_calibrated_data_dec_2", "rotonly_calibrated_data_dec_4", "rotonly_calibrated_data_dec_8",
-        "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"
-    ],
+    ["jerkxy", "jerkxy_calibrated_data_dec_4", "jerkxy_calibrated_data_dec_16", "jerkxy_calibrated_data_dec_32"],
+    ["krad", "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"],
+    ["rotonly", "rotonly_calibrated_data_dec_4", "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"],
 ]
 
 optimization_data_set = ["jerkxy", "krad", "rotonly"]
@@ -319,8 +326,157 @@ def generate_grouped_results():
                               width_fraction=1.0)
 
 
-def optimize_filter_parameters():
-    pass
+OPTIMIZATION_CONFIG = {
+    "madgwick": {
+        "beta": (-4, 0),
+    },
+    "mahony": {
+        "kp": (-4, 1),
+        "ki": (-5, 0),
+    },
+    "aqua": {
+        "alpha": (-4, 1),
+    },
+    "ekf": {
+        "gyro_noise": (-5, 0),
+        "acc_noise": (-5, 0),
+    }
+}
+
+
+def get_filter_params(filter, x):
+    match filter:
+        case "madgwick":
+            return {"madgwick": {"output": "madgwick.csv", "beta": 10.0**x[0]}}
+
+        case "aqua":
+            return {"aqua": {"output": "aqua.csv", "alpha": 10.0**x[0], "acc_cutoff_low": 0.1, "acc_cutoff_high": 0.2}}
+
+        case "mahony":
+            return {"mahony": {"output": "mahony.csv", "kp": 10.0**x[0], "ki": 10.0**x[1]}}
+
+        case "ekf":
+
+            w = 10.0**x[0]
+            v = 10.0**x[1]
+
+            return {
+                "ekf": {
+                    "output": "ekf.csv",
+                    "gyro_noise": (np.eye(3) * w).reshape(-1).tolist(),
+                    "acc_noise": (np.eye(3) * v).reshape(-1).tolist()
+                }
+            }
+
+
+def evaluate_filter(x, filter_name, test_cfg, df_ref, runner):
+    cfg = json.loads(json.dumps(test_cfg))
+
+    # Run only the filter being optimized
+    cfg["filters"] = get_filter_params(filter_name, x)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg_path = Path(tmp) / "test.json"
+
+        # Use a unique output directory for this evaluation
+        cfg["name"] = f"optimization_{filter_name}"
+        cfg["print"] = True
+
+        with open(cfg_path, "w") as f:
+            json.dump(cfg, f)
+
+        subprocess.run(
+            [str(runner), str(cfg_path)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+
+        result_file = (Path("./python/ahrs_tests/output/") / cfg["name"] / cfg["filters"][filter_name]["output"])
+
+        df_ahrs = pd.read_csv(
+            result_file,
+            names=["W", "X", "Y", "Z"],
+        )
+
+        return calculate_error_summary(df_ahrs, df_ref)["rms_deg"]
+
+
+def optimize_filter_parameters(filter: str):
+
+    filters_lower = [f.lower() for f in filters]
+
+    filter = filter.lower()
+    if filter not in filters_lower:
+        print(f"Filter {filter} is not recognized. Available filters: {filters}")
+        exit(1)
+
+    param_bounds = OPTIMIZATION_CONFIG[filter]
+
+    names = list(param_bounds.keys())
+    bounds = list(param_bounds.values())
+
+    test_cfg = {"name": "optimization_test", "input": "", "filters": {}}
+
+    maxiter = 100
+    popsize = 15
+
+    # Maximum evaluations, assuming no early convergence
+    max_evals = (maxiter + 1) * popsize * len(bounds)
+
+    with tqdm(
+            total=max_evals,
+            desc=f"Optimizing {filter}",
+            unit="eval",
+            dynamic_ncols=True,
+    ) as pbar:
+
+        best_error = float("inf")
+
+        def objective(x):
+            nonlocal best_error
+            data_sets = [
+                "./tmp/STBOX_00009/calibrated_data.csv", "./tmp/STBOX_00011/calibrated_data.csv",
+                "./tmp/STBOX_00012/calibrated_data.csv"
+            ]
+
+            err = []
+            for ds in data_sets:
+                test_cfg["input"] = ds
+                df_ref = pd.read_csv(ds, sep=";", skiprows=2, names=REF_COLUMNS)
+
+                err.append(
+                    evaluate_filter(
+                        x,
+                        filter,
+                        test_cfg,
+                        df_ref,
+                        runner=Path("../DSP-lib/build/Release/ahrs-run"),
+                    ))
+
+            error = np.sqrt(np.mean(np.square(err)))
+            best_error = min(best_error, error)
+
+            pbar.update(1)
+            pbar.set_postfix(
+                best=f"{best_error:.4f}°",
+                current=f"{error:.4f}°",
+            )
+
+            return error
+
+        result = sp.optimize.differential_evolution(
+            objective,
+            bounds=bounds,
+            maxiter=max_evals,
+            tol=1e-4,
+            polish=True,
+            workers=1,
+        )
+
+    optimal_params = get_filter_params(filter, result.x)
+    print(f"Optimal parameters:\n {optimal_params}")
+
+    return optimal_params, result.fun
 
 
 if __name__ == "__main__":
@@ -328,7 +484,7 @@ if __name__ == "__main__":
     parser.add_argument("--run", action="store_true", help="Run the tests")
     parser.add_argument("--single", action="store_true", help="Generate single results for a specific test")
     parser.add_argument("--gr", action="store_true", help="Generate grouped results")
-    parser.add_argument("--optimize", action="store_true", help="Optimize filter parameters")
+    parser.add_argument("--optimize", action="store", help="Optimize filter parameters")
 
     figure_config_init()
 
@@ -340,3 +496,6 @@ if __name__ == "__main__":
 
     if (parser.parse_args().gr):
         generate_grouped_results()
+
+    if (parser.parse_args().optimize):
+        optimize_filter_parameters(parser.parse_args().optimize)

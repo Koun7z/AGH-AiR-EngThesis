@@ -383,6 +383,7 @@
 		group-separator={~},  % separator grupy 3 cyfr
 	}
 }
+\sisetup{per-mode = symbol}
 
 % =============================================================================
 % SEC:   Ustawienia wyświetlania URL-i
@@ -406,6 +407,19 @@
 	singlelinecheck=on,
 }
 
+% =============================================================================
+%    SEC:   Konfiguracja tikz
+% =============================================================================
+
+
+\RequirePackage{tikz}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% =============================================================================
+%    SEC:   Konfiguracja akronimów
+% =============================================================================
+\RequirePackage[]{acro}
 
 % =============================================================================
 %    SEC:   Konfiguracja bibliografii
