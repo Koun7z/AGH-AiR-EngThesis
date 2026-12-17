@@ -1,8 +1,7 @@
 {
-    "name": "Pendulum_Test05_Trial2_Segment_3",
-    "input": "./Test//RepoIMU/Pendulum/Pendulum_Test05_Trial2_Segment_3.csv",
-    "skip": 0,
-    "acc_scale": 0.10193679918,
+    "name": "rotonly_aqua_acc_cutoff",
+    "input": "../python/tmp/STBOX_00009/calibrated_data.csv",
+    "skip": 30,
     "filters": {
         "aqua": {
             "output": "aqua.csv",
@@ -12,7 +11,7 @@
         },
         "mahony": {
             "output": "mahony.csv",
-            "kp": 0.47604781190077566,
+            "kp": 0.6014012727791814,
             "ki": 0.1
         },
         "madgwick": {

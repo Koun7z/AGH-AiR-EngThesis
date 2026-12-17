@@ -37,7 +37,7 @@ def main():
                 },
                 "mahony": {
                     "output": "mahony.csv",
-                    "kp": 0.47604781190077566,
+                    "kp": 0.6014012727791814,
                     "ki": 0.1  #1.4569091577686903e-05
                 },
                 'madgwick': {
@@ -61,7 +61,8 @@ def main():
         test_no_calib_cfg = main_test_cfg.copy()
         test_no_calib_cfg["name"] = f"{test.name}_no_calib"
         test_no_calib_cfg["input"] = str(Path("../python") / test.folder / "synced_data.csv")
-
+        test_no_calib_cfg["print"] = True
+        test_no_calib_cfg["filters"]["mahony"]["ki"] = 0.3
         if (test.no_calib):
             with open(output_dir / f"{test.name}_no_calib.json", "w") as f:
                 json.dump(test_no_calib_cfg, f, indent=4)
@@ -74,6 +75,24 @@ def main():
 
             with open(output_dir / f"{test.name}_{dec_file.stem}.json", "w") as f:
                 json.dump(dec_test_cfg, f, indent=4)
+
+        aqua_bonus_test = main_test_cfg.copy()
+        aqua_bonus_test["name"] = f"{test.name}_aqua_acc_cutoff"
+        aqua_bonus_test["filters"]["aqua"]["acc_cutoff_low"] = 0.1
+        aqua_bonus_test["filters"]["aqua"]["acc_cutoff_high"] = 0.2
+        aqua_bonus_test["filters"]["aqua"]["alpha"] = 0.511984758530495
+
+        with open(output_dir / f"{test.name}_aqua_acc_cutoff.json", "w") as f:
+            json.dump(aqua_bonus_test, f, indent=4)
+
+        aqua_low_conv = main_test_cfg.copy()
+        aqua_low_conv["name"] = f"{test.name}_aqua_low_conv"
+        aqua_low_conv["filters"]["aqua"]["acc_cutoff_low"] = 0.0
+        aqua_low_conv["filters"]["aqua"]["acc_cutoff_high"] = 0.0
+        aqua_low_conv["filters"]["aqua"]["alpha"] = 0.06
+
+        with open(output_dir / f"{test.name}_aqua_low_conv.json", "w") as f:
+            json.dump(aqua_low_conv, f, indent=4)
 
 
 def prepare_repoimu(path):

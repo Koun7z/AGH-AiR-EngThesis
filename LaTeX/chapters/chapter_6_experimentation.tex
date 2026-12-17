@@ -211,16 +211,17 @@ All code used for evaluation compiles on both embedded Arm and desktop amd64 pla
 	\centering
 	\caption{Description of datasets used for evaluation}
 	\label{tab:datasets}
-	\begin{tabular}{c|cp{8cm}}
+	\begin{tabular}{ll>{\raggedright\arraybackslash}p{2cm}p{6cm}}
 		\toprule
-		Dataset    & Source         & Comment                                                                                                      \\
+		Dataset    & Source         & Samples     & Comment                                                                                                       \\
 		\midrule
-		Robot 1    & self collected & Test with sensor motion consisting mostly of rotation, not exceeding 90 degrees with minimal linear movement \\
-		Robot 2    & self collected & Test with aggressive motion in both rotation and translation. Rotation up to 180 degrees                     \\
-		Robot 3    & self collected & Test with aggressive linear motion in plane tangent to gravity direction. Sensor facing up.                  \\
-		Pendulum 1 & RepoIMU        & TODO                                                                                                         \\
-		Pendulum 2 & RepoIMU        & TODO                                                                                                         \\
-		Pendulum 3 & RepoIMU        & TODO                                                                                                         \\
+		Robot 1    & self collected & \num{63443} & Test with sensor motion consisting mostly of rotation, not exceeding 90 degrees with minimal linear movement. \\
+		Robot 2    & self collected & \num{45999} & Test with aggressive motion in both rotation and translation. Full orientation range.                         \\
+		Robot 3    & self collected & \num{49552} & Test with aggressive linear motion in plane tangent to gravity direction. Sensor facing up.                   \\
+		Pendulum 1 & RepoIMU        &             & TODO                                                                                                          \\
+		Pendulum 2 & RepoIMU        &             & TODO                                                                                                          \\
+		Pendulum 3 & RepoIMU        &             & TODO                                                                                                          \\
+		\bottomrule
 	\end{tabular}
 \end{table}
 
@@ -236,9 +237,9 @@ All code used for evaluation compiles on both embedded Arm and desktop amd64 pla
 		\midrule
 		STM32F411RE       & Arm v7 Cortex-M4 & 32-bit, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a 32-bit floating-point unit                                     \\
 		AMD Ryzen 5 9600X & amd64, Zen 5     & 64-bit, \SI{5.4}{\GHz} & GCC 16.2.1                           & Entry-level desktop platform with a modern architecture and high clock speed, with support for AVX-512 instructions \\
+		\bottomrule
 	\end{tabular}
 \end{table}
-
 
 \subsection{Accuracy Evaluation}
 
@@ -258,6 +259,7 @@ Reference orientation holds the full orientation information while the output re
 Those vectors can be then used to calculate the error angle using the following formula:
 \begin{equation}
 	\theta_\text{err} = \arccos\left(\frac{^B\boldsymbol{g}_{\text{pred}} \cdot ^B\boldsymbol{g}_{\text{ref}}}{\| ^B\boldsymbol{g}_{\text{pred}} \| \cdot \| ^B\boldsymbol{g}_{\text{ref}} \|}\right)
+	\label{eq:theta_err}
 \end{equation}
 
 Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from the predicted and reference gravity vectors to evaluate the error in each axis separately.
@@ -269,6 +271,51 @@ Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from t
 	\end{aligned}
 \end{equation}
 
+\subsubsection{Filter parameter selection}
+
+Filter parameters were selected using an optimization process, by minimizing the mean RMS of error defined in \eqref{eq:theta_err} across the 3 self collected datasets.
+\begin{equation}
+	\min_{\boldsymbol{p_\text{log}}} \frac{1}{N} \sum_{i=1}^{N} \sqrt{\frac{1}{M} \sum_{j=1}^{M} \theta_{\text{err}, i, j}^2}
+\end{equation}
+Where $\boldsymbol{p_\text{log}}$ is a vector of filter parameters factors, $N$ is the number of datasets used for optimization and $M$ is the number of samples in each dataset.
+Final filter parameters can be calculated from the optimized factors using the following formula:
+\begin{equation}
+	\boldsymbol{p} = 10^{\boldsymbol{p_\text{log}}}
+\end{equation}
+Optimization was performed using the evolutionary differences algorithm from the \texttt{scipy} library performing a logarithmic search in defined parameters space.
+
+For Mahony filter the $K_i$ gain was manually set to \num{0.1} and only $K_p$ gain was optimized. This was done because the integral term had a minimally negative effect on the accuracy of this error metric and was always driven to \num{0} by the solver. Because used data sets were calibrated and relatively short in duration, the gyroscope bias estimation was't able to improve the accuracy of the filter. While setting $K_i$ to a non-zero value negatively impacts the momentary accuracy of the filter, it represents a real use case scenario of the algorithm, where the estimation runs for a long enough time to observe the gyroscope bias drift or proper calibration cannot be performed.
+
+For \ac{ekf} optimization covariance of noise was assumed to be uncorrelated and equal for all axes of the same sensor. The initial state covariance was initialized to identity matrix. This way solver needs to find only 2 parameter and the process and innovation covariance matrices can be constructed using the following formulas:
+\begin{equation}
+	\boldsymbol{Q} = p_1\boldsymbol{I} \quad \boldsymbol{R} = p_2\boldsymbol{I}
+\end{equation}
+
+In optimization of AQUA filter parameters, the accelerometer cutoff terms $t_1$ and $t_2$ were set to \num{0.1} and \num{0.2} respectively, as suggested in \cite{Valenti-AQUA}. The remaining parameter $\alpha$ was optimized. When optimizing with the adaptive gain turned off, the resulting $\alpha$ was too small to provide a satisfactory convergence rate of the filter. The same $\alpha$ was used for all tests of this algorithm.
+
+\begin{figure}[H]
+	\centering
+	\caption{Plot showing slow convergence of incorrectly optimized AQUA filter}
+	\includegraphics[width=0.8\textwidth]{../img/gen/AQUA_trimmed_comparison.pdf}
+\end{figure}
+
+Final parameters of all evaluated algorithms are listed in Tab. \ref{tab:filter_params}.
+\begin{table}[H]
+	\centering
+	\caption{Optimized parameters used for evaluation}
+	\label{tab:filter_params}
+	\begin{tabular}{l|r}
+		\toprule
+		Algorithm & Parameters                                                                                             \\
+		\midrule
+		Mahony    & \makecell[tr]{$K_p = 0.601401$ \\ $K_i = 0.1$ }                                                        \\
+		Madgwick  & $\beta = 0.1$                                                                                          \\
+		AQUA      & $\alpha = 0.064052$                                                                                    \\
+		EKF       & \makecell[tr]{$\boldsymbol{Q} = 0.076940\boldsymbol{I}$ \\ $\boldsymbol{R} = 0.309957\boldsymbol{I}$ } \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
 \subsection{Performance Evaluation}
 
 Embedded platform performance evaluation compared the processing time of algorithms with real time sample acquisition. The cpu instruction counter of the STM32F411RE microcontroller was used for measuring the processing time. This makes the results independent of the microcontroller clock frequency.
@@ -279,6 +326,265 @@ On amd64 platform only execution time was evaluated. The execution time was meas
 \section{Results}
 
 \section{Accuracy evaluation}
+
+Accuracy of algorithms running on full sample rate, calibrated IMU data is presented on Fig. \ref{fig:robot1_full}, Fig. \ref{fig:robot2_full} and Fig. \ref{fig:robot3_full}. The results show the error angle $\theta_\text{err}$ calculated using eq. \eqref{eq:theta_err} for each sample of the datasets. Calibration sections of each test were not included in the evaluation. Average experiment results are provided in Tab. \ref{tab:robot_results_full}. RMS row is the average root mean square error of the $\theta_\text{err}$ angle, STD is the standard deviation, P95 is the 95th percentile and Max is the maximum value of the error.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/rotonly_grouped_filters.pdf}
+	\caption{Comparison of filter accuracy on Robot 1 dataset}
+	\label{fig:robot1_full}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/krad_grouped_filters.pdf}
+	\caption{Comparison of filter accuracy on Robot 2 dataset}
+	\label{fig:robot2_full}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/jerkxy_grouped_filters.pdf}
+	\caption{Comparison of filter accuracy on Robot 3 dataset}
+	\label{fig:robot3_full}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Comparison of average filter accuracy on all three robot datasets.}
+	\label{tab:robot_results_full}
+	\begin{tabular}{l|rrrr}
+		\toprule
+		Algorithm      & RMS ($^\circ$) & STD ($^\circ$) &
+		P95 ($^\circ$) & Max ($^\circ$)                                    \\
+
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 1}}                               \\
+		\midrule
+		AQUA           & 1.439          & 0.922          & 2.876  & 5.960  \\
+		Mahony         & 1.280          & 0.721          & 2.405  & 3.278  \\
+		EKF            & 0.972          & 0.537          & 1.917  & 2.810  \\
+		Madgwick       & 0.753          & 0.513          & 1.745  & 2.524  \\
+
+
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 2}}                               \\
+		\midrule
+		AQUA           & 4.718          & 3.680          & 10.711 & 16.517 \\
+		Mahony         & 1.747          & 1.118          & 3.665  & 5.928  \\
+		EKF            & 1.670          & 1.090          & 3.583  & 5.206  \\
+		Madgwick       & 1.356          & 0.986          & 3.103  & 4.829  \\
+
+
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 3}}                               \\
+		\midrule
+		AQUA           & 0.636          & 0.400          & 1.206  & 2.383  \\
+		Mahony         & 0.695          & 0.432          & 1.421  & 2.755  \\
+		EKF            & 0.565          & 0.374          & 1.184  & 2.274  \\
+		Madgwick       & 0.546          & 0.339          & 1.276  & 1.583  \\
+
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The same data was evaluated with no calibration and full sample rate to show the effect of proper data preprocessing on the accuracy of the algorithms. Average experiment results are provided in Tab. \ref{tab:robot_results_uncalibrated}.Comparison shows how data calibration can affect the accuracy of the algorithms. EKF and AQUA filters are particularly sensitive to the absence of calibration. Madgwick experiences moderate to substantial performance degradation in both RMS and P95 metrics. Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering least performance degradation out of all filters, with only a slight increase in RMS error. 
+In some cases the Mahony filter shows slightly improved performance compared to manually calibrated data. This can be attributed to the fact that the gyroscope bias can change over time or with changes in sensor orientation and temperature. The Mahony filter is able to adapt to those changes, while the manually calibrated data is static and does not reflect the current state of the sensor.
+
+
+\begin{table}[H]
+	\centering
+	\caption{Comparison of filter accuracy on three robot datasets
+		using uncalibrated IMU measurements. Percentage changes are
+		relative to calibrated measurements.}
+	\label{tab:robot_results_uncalibrated}
+	\renewcommand{\arraystretch}{1.3}
+	\setlength{\tabcolsep}{9pt}
+
+	\newcommand{\errcell}[2]{%
+		\shortstack{#1\\{\scriptsize (#2)}}%
+	}
+
+	\begin{tabular}{l|rrrr}
+		\toprule
+		Algorithm      & RMS ($^\circ$)            & STD ($^\circ$) &
+		P95 ($^\circ$) & Max ($^\circ$)                               \\
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 1}}                          \\
+		\midrule
+		AQUA
+		               & \errcell{2.733}{+89.9\%}
+		               & \errcell{0.598}{-35.1\%}
+		               & \errcell{3.724}{+29.5\%}
+		               & \errcell{4.930}{-17.3\%}                     \\
+		Mahony
+		               & \errcell{1.544}{+20.6\%}
+		               & \errcell{0.869}{+20.5\%}
+		               & \errcell{2.854}{+18.7\%}
+		               & \errcell{3.850}{+17.4\%}                     \\
+		EKF
+		               & \errcell{2.867}{+195.0\%}
+		               & \errcell{0.518}{-3.5\%}
+		               & \errcell{3.626}{+89.1\%}
+		               & \errcell{4.314}{+53.5\%}                     \\
+		Madgwick
+		               & \errcell{1.429}{+89.8\%}
+		               & \errcell{0.855}{+66.7\%}
+		               & \errcell{3.116}{+78.6\%}
+		               & \errcell{3.757}{+48.9\%}                     \\
+
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 2}}                          \\
+		\midrule
+		AQUA
+		               & \errcell{5.474}{+16.0\%}
+		               & \errcell{3.530}{-4.1\%}
+		               & \errcell{11.952}{+11.6\%}
+		               & \errcell{16.723}{+1.2\%}                     \\
+		Mahony
+		               & \errcell{1.763}{+0.9\%}
+		               & \errcell{1.067}{-4.6\%}
+		               & \errcell{3.463}{-5.5\%}
+		               & \errcell{4.753}{-19.8\%}                     \\
+		EKF
+		               & \errcell{2.805}{+68.0\%}
+		               & \errcell{1.025}{-6.0\%}
+		               & \errcell{4.587}{+28.0\%}
+		               & \errcell{5.716}{+9.8\%}                      \\
+		Madgwick
+		               & \errcell{1.707}{+25.9\%}
+		               & \errcell{0.989}{+0.3\%}
+		               & \errcell{3.359}{+8.3\%}
+		               & \errcell{5.453}{+12.9\%}                     \\
+
+		\midrule
+		\multicolumn{5}{l}{\textbf{Robot 3}}                          \\
+		\midrule
+		AQUA
+		               & \errcell{2.445}{+284.4\%}
+		               & \errcell{0.363}{-9.3\%}
+		               & \errcell{2.878}{+138.6\%}
+		               & \errcell{3.853}{+61.7\%}                     \\
+		Mahony
+		               & \errcell{0.665}{-4.3\%}
+		               & \errcell{0.429}{-0.7\%}
+		               & \errcell{1.505}{+5.9\%}
+		               & \errcell{2.335}{-15.2\%}                     \\
+		EKF
+		               & \errcell{2.617}{+363.2\%}
+		               & \errcell{0.367}{-1.9\%}
+		               & \errcell{3.002}{+153.5\%}
+		               & \errcell{3.892}{+71.2\%}                     \\
+		Madgwick
+		               & \errcell{0.680}{+24.5\%}
+		               & \errcell{0.342}{+0.9\%}
+		               & \errcell{1.328}{+4.1\%}
+		               & \errcell{1.801}{+13.8\%}                     \\
+
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+Fig. \ref{fig:robot1_full_uncal} shows how the estimation error of the algorithms changes when using uncalibrated IMU data. The results show clearly that both the EKF and AQUA can't converge to the real orientation with uncalibrated gyroscope bias constantly drifting the estimation. Both filters converge around 2.5 degrees away from the real orientation. Madgwick filter shows a similar behavior, but with greatly reduced effect. The Mahony filter remains mostly unaffected by the gyro bias and all increase in error can be attributed to the uncalibrated accelerometer readings. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/rotonly_no_calib_grouped_filters.pdf}
+	\caption{Comparison of filter accuracy on Robot 1 dataset with uncalibrated IMU data}
+	\label{fig:robot1_full_uncal}
+\end{figure}
+
+
+This test will also provide a showcase of the gyroscope bias estimation in Mahony filter implementation, presented in Tab. \ref{tab:mahony_bias}. Presented numbers are the final bias value after processing the whole dataset. The reference bias values were calculated from the initial stationary readings of the IMU sensor, with the Z axis facing up.
+Estimated values roughly resemble the reference, but they are not exact, and vary between datasets. For IMU only estimation the exact rotation error cannot be calculated, as the yaw angle is not observable. Therefore, at each step only part of the real bias vector can be corrected. Because of this, the estimation varies based on initial orientation and motion during the experiment.
+The most accurate estimation was achieved on Robot 3 data. In this dataset the sensor was facing up for over half of the experiment and the final orientation of the sensor was the same as the initial one used to calibrate the sensor.
+
+Percentage error was calculated using the following formula:
+\begin{equation}
+e_{\%} = \frac{\|\hat{\boldsymbol{b}}-\boldsymbol{b}\|_2}{\|\boldsymbol{b}\|_2}\cdot 100\%
+\end{equation}
+
+\begin{table}[H]
+    \centering
+    \caption{Estimated gyroscope bias in the Mahony filter implementation}
+    \label{tab:mahony_bias}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{
+        l
+        *{6}{S[table-format=-1.4]}
+        S[table-format=2.2]
+    }
+        \toprule
+        & \multicolumn{3}{c}{Estimated bias (\si{\degree\per\second})}
+        & \multicolumn{3}{c}{Reference bias (\si{\degree\per\second})}
+        & \multicolumn{1}{c}{Error} \\
+        \cmidrule(lr){2-4}
+        \cmidrule(lr){5-7}
+        \cmidrule(l){8-8}
+        {Dataset} & {X} & {Y} & {Z}
+                  & {X} & {Y} & {Z} & {(\%)} \\
+        \midrule
+        Robot 1 & 1.2481 &  0.0116 & -1.3517
+                & 1.1097 & -0.3243 & -0.7144 & 53.98 \\
+        Robot 2 & 0.9812 & -0.6667 & -0.8536
+                & 1.1097 & -0.3243 & -0.7144 & 28.79 \\
+        Robot 3 & 1.1193 & -0.3261 & -0.9550
+                & 1.0503 & -0.2920 & -0.7304 & 18.09 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Filter performance can be increased by using adaptive gain instead of a static value. Fig. \ref{fig:aqua_adaptive} shows the effect of using adaptive gain in AQUA filter implementation defined in \eqref{eq:acc_error} and \eqref{eq:gain_multiplier}. Adaptive gain thresholds were set to \num{0.1} and \num{0.2} as suggested in \cite{Valenti-AQUA}, $\alpha$ was set to the same value from Tab. \ref{tab:filter_params} keeping it consistent with other experiments.
+Averaged experiment results are provided in Tab. \ref{tab:aqua_adaptive}.The results show that using adaptive gain can significantly improve the accuracy of the filter in all considered metrics. Average errors decreased by around \SI{50}{\percent} in all metrics.
+
+While adaptive gain in this form can improve the accuracy of the filter it's important to note that this addition can cause the filter to diverge in certain situations. If the sensor is under high acceleration for a prolonged period of time, the filter will not be able to converge to the correct orientation and stability of that solution cannot be guaranteed.
+Therefore, the use of adaptive gain should be carefully considered based on the expected motion of the sensor and the application requirements.
+
+The same adaptive gain solution can be applied to other filters. It could be applied directly to Mahony abnd Madgwick estimators and indirectly to EKF by dynamically adjusting the measurement covariance. However, this would require modification of the original algorithm and is outside the scope of this work.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{../img/gen/grouped_acc_cutoff.pdf}
+	\caption{Comparison of AQUA filter accuracy with and without adaptive gain on Robot datasets}
+	\label{fig:aqua_adaptive}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Comparison of AQUA filter accuracy with and without
+    adaptive gain on three robot datasets.}
+    \label{tab:aqua_adaptive}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llrrrr}
+        \toprule
+        Dataset & Configuration & RMS ($^\circ$) &
+        STD ($^\circ$) & P95 ($^\circ$) & Max ($^\circ$) \\
+        \midrule
+
+        \multirow{3}{*}{Robot 1}
+        & Baseline  & 1.439 & 0.922 & 2.876 & 5.960 \\
+        & Adaptive  & 0.923 & 0.552 & 1.879 & 2.583 \\
+        & Change (\%) & -35.8 & -40.1 & -34.7 & -56.7 \\
+
+        \midrule
+
+        \multirow{3}{*}{Robot 2}
+        & Baseline  & 4.718 & 3.680 & 10.711 & 16.517 \\
+        & Adaptive  & 2.194 & 1.629 & 5.042 & 7.438 \\
+        & Change (\%) & -53.5 & -55.7 & -52.9 & -55.0 \\
+
+        \midrule
+
+        \multirow{3}{*}{Robot 3}
+        & Baseline  & 0.636 & 0.400 & 1.206 & 2.383 \\
+        & Adaptive  & 0.332 & 0.218 & 0.806 & 1.085 \\
+        & Change (\%) & -47.9 & -45.4 & -33.2 & -54.5 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \section{Computation time and memory evaluation}
 

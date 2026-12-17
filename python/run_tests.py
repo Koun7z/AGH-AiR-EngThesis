@@ -81,6 +81,8 @@ sampling_time_comparison_groups = [
     ["rotonly", "rotonly_calibrated_data_dec_4", "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"],
 ]
 
+filter_comparison_groups = ["jerkxy", "krad", "rotonly", "jerkxy_no_calib", "krad_no_calib", "rotonly_no_calib"]
+
 optimization_data_set = ["jerkxy", "krad", "rotonly"]
 
 
@@ -184,27 +186,27 @@ def make_figures(name, df_ahrs, df_ref, output_dir):
     # -------------------------------
     # Plot
     # -------------------------------
-    fig, ax = plt.subplots(3, 1, sharex=True)
+    fig, ax = plt.subplots(2, 1, sharex=True)
 
-    ax[2].set_prop_cycle(color=PALETTE["main"])
-    ax[2].plot(
-        df_ref["Time_s"],
-        df_ahrs[["W", "X", "Y", "Z"]],
-    )
-    ax[2].set_prop_cycle(color=PALETTE["ref"])
-    ax[2].plot(
-        df_ref["Time_s"],
-        df_ref[["q_W", "q_X", "q_Y", "q_Z"]],
-        "--",
-    )
-    ax[2].set_ylabel("Quaternion Components")
-    ax[2].legend(["W", "X", "Y", "Z"])
-    ax[2].grid(True)
+    # ax[2].set_prop_cycle(color=PALETTE["main"])
+    # ax[2].plot(
+    #     df_ref["Time_s"],
+    #     df_ahrs[["W", "X", "Y", "Z"]],
+    # )
+    # ax[2].set_prop_cycle(color=PALETTE["ref"])
+    # ax[2].plot(
+    #     df_ref["Time_s"],
+    #     df_ref[["q_W", "q_X", "q_Y", "q_Z"]],
+    #     "--",
+    # )
+    # ax[2].set_ylabel("Quaternion Components")
+    # ax[2].legend(["W", "X", "Y", "Z"])
+    # ax[2].grid(True)
 
     ax[0].plot(df_ref["Time_s"], err_angle)
     ax[0].set_title(f"Error norm")
-    props = dict(boxstyle='round', facecolor='lightgray', alpha=0.5)
-    ax[0].text(0.85, 0.95, err_text_str, transform=ax[0].transAxes, verticalalignment="top", bbox=props)
+    # props = dict(boxstyle='round', facecolor='lightgray', alpha=0.5)
+    # ax[0].text(0.85, 0.95, err_text_str, transform=ax[0].transAxes, verticalalignment="top", bbox=props)
     ax[0].grid(True)
 
     ax[1].plot(df_ref["Time_s"], err_pitch, label="Y error", color=PALETTE["main"][0])
@@ -394,6 +396,115 @@ def generate_grouped_results():
                               Path("../python/ahrs_results") / Path(f"{group[0]}") / f"grouped_{key}.pdf",
                               width_fraction=1.0)
 
+    for test in filter_comparison_groups:
+
+        fig, ax = plt.subplots()
+
+        fig2, ax2 = plt.subplots(4, 1, sharex=True)
+
+        test_cfg_path = (Path("./ahrs_tests") / f"{test}.json").resolve()
+        test_cfg = json.load(open(test_cfg_path, "r"))
+
+        result_dir = Path("../DSP-lib/python/ahrs_tests/output") / test_cfg["name"]
+
+        for filter_name in filters:
+            result_file = (result_dir / f"{filter_name.lower()}.csv").resolve()
+
+            ref_file = Path(test_cfg["input"]).resolve()
+
+            df_ahrs = pd.read_csv(result_file, sep=",", names=["W", "X", "Y", "Z"])
+
+            df_ref = pd.read_csv(ref_file, sep=";", skiprows=2, names=REF_COLUMNS)
+
+            skip = test_cfg["skip"]
+            start_idx = df_ref["Time_s"].searchsorted(skip, side="left")
+
+            df_ref_trimmed = df_ref.iloc[start_idx:].reset_index(drop=True)
+            df_ahrs_trimmed = df_ahrs.iloc[start_idx:].reset_index(drop=True)
+
+            g_ref = gravity_from_quat(df_ref_trimmed[["q_W", "q_X", "q_Y", "q_Z"]].to_numpy())
+            g_ahrs = gravity_from_quat(df_ahrs_trimmed[["W", "X", "Y", "Z"]].to_numpy())
+
+            err_vec = gravity_error_components(g_ref, g_ahrs)
+
+            dot = np.sum(g_ref * g_ahrs, axis=1)
+            err_angle = np.rad2deg(np.arccos(np.clip(dot, -1.0, 1.0)))
+
+            ax.plot(df_ref_trimmed["Time_s"], err_angle, label=f"{filter_name}")
+            ax2[filters.index(filter_name)].plot(df_ref_trimmed["Time_s"], err_angle, label=f"{filter_name}")
+            ax2[filters.index(filter_name)].grid(True)
+            ax2[filters.index(filter_name)].legend()
+
+        fig.tight_layout()
+        ax.set_xlabel("Time (s)")
+        ax.set_ylabel("Angle error (deg)")
+        ax.legend()
+        ax.grid(True)
+        save_latex_figure(fig, Path("../python/ahrs_results") / Path(f"{test}") / f"{test}_grouped_filters.pdf")
+
+        ax2[-1].set_xlabel("Time (s)")
+        fig2.supylabel("Angle error (deg)")
+        fig2.tight_layout()
+        fig2.tight_layout()
+        save_latex_figure(fig2, Path("../python/ahrs_results") / Path(f"{test}") / f"{test}_grouped_filters_sub.pdf")
+
+    fig, ax = plt.subplots(3, 1)
+
+    result_dir = Path("../DSP-lib/python/ahrs_tests/output")
+
+    rotonly_ahrs = pd.read_csv(result_dir / "rotonly" / "aqua.csv", sep=",", names=["W", "X", "Y", "Z"])
+    rotonly_ahrs_acc_cutoff = pd.read_csv(result_dir / "rotonly_aqua_acc_cutoff" / "aqua.csv",
+                                          sep=",",
+                                          names=["W", "X", "Y", "Z"])
+    rotonly_ref = pd.read_csv(Path("../python/tmp/STBOX_00009/synced_data.csv"), sep=";", skiprows=2, names=REF_COLUMNS)
+
+    krad_ahrs = pd.read_csv(result_dir / "krad" / "aqua.csv", sep=",", names=["W", "X", "Y", "Z"])
+    krad_ahrs_acc_cutoff = pd.read_csv(result_dir / "krad_aqua_acc_cutoff" / "aqua.csv",
+                                       sep=",",
+                                       names=["W", "X", "Y", "Z"])
+    krad_ref = pd.read_csv(Path("../python/tmp/STBOX_00011/synced_data.csv"), sep=";", skiprows=2, names=REF_COLUMNS)
+
+    jerkxy_ahrs = pd.read_csv(result_dir / "jerkxy" / "aqua.csv", sep=",", names=["W", "X", "Y", "Z"])
+    jerkxy_ahrs_acc_cutoff = pd.read_csv(result_dir / "jerkxy_aqua_acc_cutoff" / "aqua.csv",
+                                         sep=",",
+                                         names=["W", "X", "Y", "Z"])
+    jerkxy_ref = pd.read_csv(Path("../python/tmp/STBOX_00012/synced_data.csv"), sep=";", skiprows=2, names=REF_COLUMNS)
+
+    data = [rotonly_ahrs, krad_ahrs, jerkxy_ahrs]
+    data_acc_cutoff = [rotonly_ahrs_acc_cutoff, krad_ahrs_acc_cutoff, jerkxy_ahrs_acc_cutoff]
+    data_ref = [rotonly_ref, krad_ref, jerkxy_ref]
+
+    for i in range(3):
+
+        skip = 30
+        start_idx = data_ref[i]["Time_s"].searchsorted(skip, side="left")
+
+        df_ref = data_ref[i].iloc[start_idx:].reset_index(drop=True)
+        df_ahrs = data[i].iloc[start_idx:].reset_index(drop=True)
+        df_acc_cutoff = data_acc_cutoff[i].iloc[start_idx:].reset_index(drop=True)
+
+        g_ref = gravity_from_quat(df_ref[["q_W", "q_X", "q_Y", "q_Z"]].to_numpy())
+        g_ahrs = gravity_from_quat(df_ahrs[["W", "X", "Y", "Z"]].to_numpy())
+        g_acc_cutoff = gravity_from_quat(df_acc_cutoff[["W", "X", "Y", "Z"]].to_numpy())
+
+        err_vec = gravity_error_components(g_ref, g_ahrs)
+        err_vec_acc_cutoff = gravity_error_components(g_ref, g_acc_cutoff)
+
+        err_angle = np.linalg.norm(err_vec, axis=1)
+        err_angle_acc_cutoff = np.linalg.norm(err_vec_acc_cutoff, axis=1)
+
+        ax[i].plot(df_ref["Time_s"], err_angle, label=f"Dynamic gain off")
+        ax[i].plot(df_ref["Time_s"], err_angle_acc_cutoff, label=f"Dynamic gain on")
+        ax[i].grid(True)
+        ax[i].legend(loc="upper left")
+        ax[i].set_ylabel(f"Robot {i}")
+
+    ax[2].set_xlabel("Time (s)")
+    fig.align_labels(ax)
+    fig.supylabel("Angle error (deg)")
+    fig.tight_layout()
+    save_latex_figure(fig, Path("../python/ahrs_results") / Path(f"grouped_acc_cutoff.pdf"), width_fraction=1.0)
+
 
 OPTIMIZATION_CONFIG = {
     "madgwick": {
@@ -401,10 +512,9 @@ OPTIMIZATION_CONFIG = {
     },
     "mahony": {
         "kp": (-4, 1),
-        "ki": (-5, 0),
     },
     "aqua": {
-        "alpha": (-4, 1),
+        "alpha": (-1, 1),
     },
     "ekf": {
         "gyro_noise": (-5, 0),
@@ -419,10 +529,10 @@ def get_filter_params(filter, x):
             return {"madgwick": {"output": "madgwick.csv", "beta": 10.0**x[0]}}
 
         case "aqua":
-            return {"aqua": {"output": "aqua.csv", "alpha": 10.0**x[0], "acc_cutoff_low": 0.1, "acc_cutoff_high": 0.2}}
+            return {"aqua": {"output": "aqua.csv", "alpha": 10.0**x[0], "acc_cutoff_low": 0.0, "acc_cutoff_high": 0.0}}
 
         case "mahony":
-            return {"mahony": {"output": "mahony.csv", "kp": 10.0**x[0], "ki": 10.0**x[1]}}
+            return {"mahony": {"output": "mahony.csv", "kp": 10.0**x[0], "ki": 0.1}}
 
         case "ekf":
 

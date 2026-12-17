@@ -50,12 +50,13 @@ With the correction term defined, the full explicit complementary filter dynamic
 \begin{equation}
 	\begin{aligned}
 		\dot{\hat{\boldsymbol{q}}}   & = \frac{1}{2} \hat{\boldsymbol{q}} \otimes {\boldsymbol{p}}(\boldsymbol{\omega}_y - \hat{\boldsymbol{b}} + k_p \boldsymbol{\omega}) \\
-		{\dot{\hat{\boldsymbol{b}}}} & = -k_I\boldsymbol{\omega}                                                                                                          \\
+		{\dot{\hat{\boldsymbol{b}}}} & = -k_I\boldsymbol{\omega}                                                                                                           \\
 		\boldsymbol{\omega}          & = (\boldsymbol{v} \times \hat{\boldsymbol{v}})
 	\end{aligned}
 \end{equation}
 
-In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, the $z$ bias is set to 0.
+% Nie prawda, oś żyroskopu z nie jest powiązana z odchyleniem (Yaw). Miałem zły znak w kodzie i temu nie działało...
+% In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, the $z$ bias is set to 0.
 
 The estimator can be parameterized by two gains, $k_p$ and $k_I$. The parameter $k_p$ controls the instantaneous   filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope drift, or even diverge all together. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
 
@@ -110,6 +111,7 @@ Additionally, Valenti \textit{et. al.} proposes a simple method for further redu
 
 \begin{equation}
 	e_{acc} = \frac{|||\boldsymbol{a}_y|| - g|}{g	}
+	\label{eq:acc_error}
 \end{equation}
 
 Where:
@@ -125,6 +127,7 @@ This error term is then used to compute the final gain multiplier to adapt the g
 		\frac{t_2 - e_{acc}}{t_2 - t_1}, & t_1 < e_{acc} < t_2     \\
 		\hfill 0,                        & \hfill e_{acc} \geq t_2
 	\end{cases}
+	\label{eq:gain_multiplier}
 \end{equation}
 
 \section{Madgwick filter}
