@@ -242,8 +242,8 @@ All code used for evaluation compiles on both embedded Arm and desktop amd64 pla
 
 \subsection{Accuracy Evaluation}
 
-Every implemented algorithm will be evaluated using each of the datasets described in Tab. \ref{tab:datasets}.
-For accuracy evaluation, tests will run on a amd64 platform PC, processing single sample of IMU data at a time, simulating real time processing. Initial orientation will be set based on the first reference sample of each dataset. Each set will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
+Every implemented algorithm was evaluated using each of the datasets described in Tab. \ref{tab:datasets}.
+For accuracy evaluation, tests run on a amd64 platform PC, processing single sample of IMU data at a time, simulating real time processing. Initial orientation will be set based on the first reference sample of each dataset. Each set will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
 
 Reference orientation holds the full orientation information while the output represents the tilt part of the orientation only. Therefore, a metric unaffected by the yaw angle will be used to evaluate the accuracy of the algorithms. This can be achieved by, first calculating the predicted gravity vector $^B\boldsymbol{g}_{\text{pred}}$, in sensor frame from the estimated orientation and then calculating the angle between the predicted and reference gravity vectors $^B\boldsymbol{g}_{\text{ref}}$.
 
@@ -274,6 +274,126 @@ Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from t
 Embedded platform performance evaluation compared the processing time of algorithms with real time sample acquisition. The cpu instruction counter of the STM32F411RE microcontroller was used for measuring the processing time. This makes the results independent of the microcontroller clock frequency.
 The memory usage was evaluated by inspecting the sizes of the compiled code and specific symbols sizes listed in ELF file.
 
-On amd64 platform only execution time was evaluated. The execution time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on used hardware. Instead of processing single samples, the processing of a whole dataset was timed to reduce the effect of the clock resolution on the results.
+On amd64 platform only execution time was evaluated. The execution time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on used hardware. Instead of processing single samples, the processing of a whole dataset was timed to reduce the effect of clock resolution on the results.
 
 \section{Results}
+
+\section{Accuracy evaluation}
+
+\section{Computation time and memory evaluation}
+
+\subsection{Embedded platform}
+
+All implemented algorithms were running in parallel using the same input data. The processing time was measured for each algorithm separately. The only timed part was the update step of each algorithm. Data acquisition, filter initialization and other tasks not directly related to the algorithm update function were not included in the timing. System interrupts were disabled in timed sections. All used variables were statically allocated. All shown results are the average of \num{1000} measurements.
+Implemented algorithms were a part of a library compiled separately and linked statically to the benchmarking application. The main benchmarking application was compiled with default optimization level defined by CubeMX CMAKE project. The DSP-lib library was compiled with more aggressive optimization level to ensure the best possible performance of the algorithms. Builds with \ac{lto} both disabled and enabled were tested. Exact list of relevant compiler and linker options are listed in Tab. \ref{tab:uc_compiler}. Project setup like this allows for finer control over final binary size by allowing the compiler to use more resources for optimizing only the performance critical parts of the code. It also reduces the area of codebase affected by aggressive optimization, which can increase the chance of introducing bugs or unexpected behavior.
+
+\begin{table}[H]
+	\centering
+	\caption{Benchmarking embedded application compiler options}
+	\label{tab:uc_compiler}
+	\begin{tabularx}{\textwidth}{l|>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+		\toprule
+		Module             & Compiler Options                                                                                        & Linker Options                                                           \\
+		\midrule
+		Main app           & \texttt{-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -fdata-sections -ffunction-sections -Os -g0} & \texttt{--specs=nano.spec -Wl,--gc-sections}                             \\
+		DSP-lib (no LTO)   & \texttt{-fdata-sections -ffunction-sections -O3 -g0 -DNDEBUG}                                           & \texttt{--specs=nano.spec -Wl,--gc-sections}                             \\
+		DSP-lib (with LTO) & \texttt{-fdata-sections -ffunction-sections -O3 -g0 -DNDEBUG -flto}                                     & \textit{Compiler options} + \texttt{--specs=nano.spec -Wl,--gc-sections} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Processing cost of implemented algorithms running on STM32F411RE microcontroller is presented in Tab. \ref {tab:mcu_ticks} and Tab. \ref{tab:mcu_ticks_lto}. The Tab. \ref{tab:mcu_ticks_lto} shows the result of the same test but with \ac{lto} compiler option enabled for the library containing evaluated algorithms. Results from the \ac{lto} build should better reflect the raw cost of the algorithms by striping away most abstractions in implementations. Performance of AQUA algorithm is presented for both linear and spherical interpolation methods as it can enter either branch depending on currently processed data.
+
+Out of all tested algorithms, Mahony filter has the lowest processing cost. It's an expected result, as it uses only one vector cross product to calculate the correction term. Madgwick filter runs only slightly slower, while giving much better accuracy. AQUA filter is significantly slower than both Mahony and Madgwick filters, without any significant improvement in accuracy. The \ac{ekf} is the slowest of all tested algorithms. It's execution time is more than an order of magnitude higher than other algorithms.
+
+\begin{table}[H]
+	\centering
+	\caption{CPU cycles required for single step of implemented algorithms on STM32F411RE MCU}
+	\label{tab:mcu_ticks}
+	\begin{tabular}{l|rrrr}
+		\toprule
+		Algorithm                     & Average        & Max         & Min         & Cost increase to best  \\
+		\midrule
+		Mahony                        & \num{458.17}   & \num{495}   & \num{458}   & $-$                    \\
+		Madgwick                      & \num{460.21 }  & \num{502}   & \num{460}   & \SI{0.45}{\percent}    \\
+		AQUA ($\operatorname{LERP}$)  & \num{573.23}   & \num{613}   & \num{573}   & \SI{25.11}{\percent}   \\
+		AQUA ($\operatorname{SLERP}$) & \num{980.97}   & \num{1326}  & \num{773}   & \SI{292.67}{\percent}  \\
+		EKF                           & \num{12286.47} & \num{12322} & \num{12281} & \SI{2681.64}{\percent} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{CPU cycles required for single step of implemented algorithms on STM32F411RE MCU (lto enabled)}
+	\label{tab:mcu_ticks_lto}
+	\begin{tabular}{l|rrrr}
+		\toprule
+		Algorithm                     & Average       & Max        & Min        & Cost increase to best  \\
+		\midrule
+		Mahony                        & \num{335.18}  & \num{372}  & \num{335}  & $-$                    \\
+		Madgwick                      & \num{384.22}  & \num{422}  & \num{384}  & \SI{14.63}{\percent}   \\
+		AQUA ($\operatorname{LERP}$)  & \num{493.16}  & \num{529}  & \num{493}  & \SI{47.13}{\percent}   \\
+		AQUA ($\operatorname{SLERP}$) & \num{916.08}  & \num{1227} & \num{493}  & \SI{273.30}{\percent}  \\
+		EKF                           & \num{3464.64} & \num{3503} & \num{3463} & \SI{1033.66}{\percent} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Memory footprint of implemented algorithms on STM32F411RE microcontroller is presented in Tab. \ref{tab:mcu_mem}. For this measurement the code was compiled with the same options listed in Tab. \ref{tab:uc_compiler}. Code size was measured by comparing the \texttt{.text} sections of binaries running each of the algorithms and one that does not contain any. The ram size was measured by comparing the \texttt{.bss} and \texttt{.data} sections of all binaries.
+The large flash size of the AQUA filter is caused by the fact that the SLERP interpolation method requires the calculation of trigonometric functions, which are included from the standard math library. None of the other algorithms require those functions making the total flash size of the AQUA filter significantly larger than other algorithms, not in terms of code size but required dependencies. The EKF filter has a larger RAM footprint than other algorithms due to the need to store the noise and state covariance matrices.
+
+% Add dynamic stack usage measurement.
+% Add memory usage of aqua with no slerp. And accuracy const of removal. 
+\begin{table}[H]
+	\centering
+	\caption{Memory usage of implemented algorithms on STM32F411RE MCU}
+	\label{tab:mcu_mem}
+	\begin{tabular}{l|rrr}
+		\toprule
+		Algorithm & Flash size       & Flash size (lto) & RAM size        \\
+		\midrule
+		Mahony    & \SI{1484}{\byte} & \SI{1288}{\byte} & \SI{152}{\byte} \\
+		Madgwick  & \SI{1324}{\byte} & \SI{1260}{\byte} & \SI{144}{\byte} \\
+		AQUA      & \SI{6644}{\byte} & \SI{6660}{\byte} & \SI{144}{\byte} \\
+		EKF       & \SI{3884}{\byte} & \SI{6756}{\byte} & \SI{296}{\byte} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{PC platform}
+
+\begin{table}[H]
+	\centering
+	\caption{Benchmarking PC application compiler options}
+	\label{tab:pc_compiler}
+	\begin{tabularx}{\textwidth}{l|>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+		\toprule
+		Module   & Compiler Options                                   & Linker Options   \\
+		\midrule
+		Main app & \texttt{-O3 -march=x86-64-v2 -mtune=generic}       &                  \\
+		DSP-lib  & \texttt{-O3 -march=x86-64-v2 -mtune=generic -flto} & Compiler options \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+The runtime of implemented algorithms on amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process the \textit{TStick\_Test02\_Trial1.csv} \cite{repoimu} dataset, which contains \num{8993} samples.
+
+This test shows an interesting property of modern compilers. They can change the specifics of certain implementations to the point where the performance of one algorithm can be significantly improved, making it faster in practice despite being theoretically more expensive to compute. This results in the Mahony filter being the fastest algorithm on the embedded platform, while on amd64 platform it is the Madgwick filter that has the lowest execution time. The difference in execution time of the EKF filter compared to other algorithms is also greatly reduced on the amd64 platform.
+This performance improvement of more computationally expensive algorithms can be attributed, in large part to the ability of modern compilers to automatically vectorize operations using \ac{simd} instructions, performing multiple multiplication and addition operations in single instructions.
+
+\begin{table}[H]
+	\centering
+	\caption{Execution time of implemented algorithms on AMD64 platform}
+	\label{tab:pc_runtime}
+	\begin{tabular}{l|rrrr}
+		\toprule
+		Algorithm & Average          & Max               & Min              & Cost increase to best \\
+		\midrule
+		Madgwick  & \SI{235.46}{\us} & \SI{556.76}{\us}  & \SI{231.55}{\us} & $-$                   \\
+		Mahony    & \SI{268.18}{\us} & \SI{569.76}{\us}  & \SI{264.87}{\us} & \SI{13.90}{\percent}  \\
+		AQUA      & \SI{330.44}{\us} & \SI{487.66}{\us}  & \SI{324.53}{\us} & \SI{40.34}{\percent}  \\
+		EKF       & \SI{777.34}{\us} & \SI{1077.91}{\us} & \SI{762.05}{\us} & \SI{230.13}{\percent} \\
+		\bottomrule
+	\end{tabular}
+\end{table}

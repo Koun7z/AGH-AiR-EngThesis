@@ -6,8 +6,8 @@
         "aqua": {
             "output": "aqua.csv",
             "alpha": 0.511984758530495,
-            "acc_cutoff_low": 0.1,
-            "acc_cutoff_high": 0.2
+            "acc_cutoff_low": 0.0,
+            "acc_cutoff_high": 0.0
         },
         "mahony": {
             "output": "mahony.csv",

@@ -17,6 +17,6 @@
 #define IMU_Z_DIR         (1)
 #define IMU_FROM_DEG(deg) (IMU_USE_RADIAN ? ((deg) * DEG_TO_RAD_F32) : (deg))
 
-#define AHRS_UPDATE_INTERVAL_MS 50
+#define AHRS_UPDATE_INTERVAL_MS 10
 
 #endif /* CONFIG_H__ */

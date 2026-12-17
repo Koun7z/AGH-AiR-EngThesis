@@ -71,6 +71,21 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
 )
 
+set(DSP_LIB_OPTS
+    -Wall -Wextra -fdiagnostics-color=always
+    $<$<CONFIG:Debug>:-O0 -g>
+    $<$<CONFIG:Release>:-O3 -DNDEBUG >)
+
+target_compile_options(DSP-lib PRIVATE
+    ${DSP_LIB_OPTS}
+)
+
+target_link_options(DSP-lib PRIVATE
+    ${DSP_LIB_OPTS}
+)
+
+add_compile_options(-fstack-usage)
+
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 

@@ -21,7 +21,12 @@ g_world = np.array([0, 0, 1])
 
 
 def gravity_from_quat(q_wxyz):
-    q_xyzw = q_wxyz[:, [1, 2, 3, 0]]  # scipy wants x,y,z,w
+    q_xyzw = np.asarray(q_wxyz, dtype=np.float64)[:, [1, 2, 3, 0]]
+
+    # Replace invalid zero quaternions with identity
+    invalid = np.linalg.norm(q_xyzw, axis=1) < 1e-6
+    q_xyzw[invalid] = [0.0, 0.0, 0.0, 1.0]
+
     R = Rotation.from_quat(q_xyzw)
     return R.inv().apply(g_world)
 
@@ -102,6 +107,7 @@ def calculate_error_summary(df_ahrs, df_ref) -> dict:
         "rms_deg": float(np.sqrt(np.mean(err_angle**2))),
         "median_deg": float(np.median(err_angle)),
         "p95_deg": float(np.percentile(err_angle, 95)),
+        "p99_deg": float(np.percentile(err_angle, 99)),
     }
 
 
@@ -178,22 +184,22 @@ def make_figures(name, df_ahrs, df_ref, output_dir):
     # -------------------------------
     # Plot
     # -------------------------------
-    fig, ax = plt.subplots(2, 1, sharex=True)
+    fig, ax = plt.subplots(3, 1, sharex=True)
 
-    # ax[0].set_prop_cycle(color=PALETTE["main"])
-    # ax[0].plot(
-    #     df_ref["Time_s"],
-    #     df_ahrs[["W", "X", "Y", "Z"]],
-    # )
-    # ax[0].set_prop_cycle(color=PALETTE["ref"])
-    # ax[0].plot(
-    #     df_ref["Time_s"],
-    #     df_ref[["q_W", "q_X", "q_Y", "q_Z"]],
-    #     "--",
-    # )
-    # ax[0].set_ylabel("Quaternion Components")
-    # ax[0].legend(["W", "X", "Y", "Z"])
-    # ax[0].grid(True)
+    ax[2].set_prop_cycle(color=PALETTE["main"])
+    ax[2].plot(
+        df_ref["Time_s"],
+        df_ahrs[["W", "X", "Y", "Z"]],
+    )
+    ax[2].set_prop_cycle(color=PALETTE["ref"])
+    ax[2].plot(
+        df_ref["Time_s"],
+        df_ref[["q_W", "q_X", "q_Y", "q_Z"]],
+        "--",
+    )
+    ax[2].set_ylabel("Quaternion Components")
+    ax[2].legend(["W", "X", "Y", "Z"])
+    ax[2].grid(True)
 
     ax[0].plot(df_ref["Time_s"], err_angle)
     ax[0].set_title(f"Error norm")
@@ -213,6 +219,18 @@ def make_figures(name, df_ahrs, df_ref, output_dir):
     fig.tight_layout()
     save_latex_figure(fig, output_dir / f"{name}_comparison.pdf", width_fraction=1.0)
 
+    fig, ax = plt.subplots()
+    ax.set_prop_cycle(color=PALETTE["main"])
+    ax.plot(df_ref["Time_s"], g_ahrs, label="AHRS")
+
+    ax.set_prop_cycle(color=PALETTE["ref"])
+    ax.plot(df_ref["Time_s"], g_ref, label="Reference", linestyle="--")
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("Gravity vector components")
+    ax.legend(["AHRS X", "AHRS Y", "AHRS Z", "Ref X", "Ref Y", "Ref Z"])
+    ax.grid(True)
+    save_latex_figure(fig, output_dir / f"{name}_gravity.pdf", width_fraction=1.0)
+
 
 def run_test():
     tests_files = [f.resolve() for f in Path("./ahrs_tests").glob("*.json")]
@@ -226,7 +244,38 @@ def run_test():
         subprocess.run(RUN_CMD + str(tf), shell=True, check=True)
 
 
-def generate_single_results():
+def estimate_gravity_alignment(acc_static):
+    # Average static acceleration
+    a = np.mean(acc_static, axis=0)
+    a /= np.linalg.norm(a)
+
+    # Expected acceleration direction
+    target = np.array([0.0, 0.0, 1.0])
+
+    # Minimum-angle alignment
+    alignment, _ = sp.spatial.transform.Rotation.align_vectors(target.reshape(1, 3), a.reshape(1, 3))
+
+    return alignment
+
+
+def apply_alignment(q, alignment):
+    q_xyzw = np.asarray(q, dtype=np.float64)[:, [1, 2, 3, 0]]
+
+    rotations = sp.spatial.transform.Rotation.from_quat(q_xyzw)
+
+    corrected = rotations * alignment
+
+    return corrected.as_quat()[:, [1, 2, 3, 0]]
+
+
+repoimu_alignement_map = {
+    "Segment_1": None,
+    "Segment_2": None,
+    "Segment_3": None,
+}
+
+
+def generate_single_results(plot: bool = True):
     tests_files = [f.resolve() for f in Path("./ahrs_tests").glob("*.json")]
     print(f"Found {len(tests_files)} test files.")
 
@@ -257,9 +306,29 @@ def generate_single_results():
             df_ref_trimmed = df_ref[keep].reset_index(drop=True)
             df_ahrs_trimmed = df_ahrs[keep].reset_index(drop=True)
 
-            make_figures(filter_name, df_ahrs, df_ref, output_dir)
+            alignement_key = "Segment_1"
+            for key in repoimu_alignement_map.keys():
+                if test_cfg["input"].find(key) != -1:
+                    alignement_key = key
+                    break
 
-            make_figures(filter_name + "_trimmed", df_ahrs_trimmed, df_ref_trimmed, output_dir)
+            alignement = repoimu_alignement_map[alignement_key]
+
+            if alignement is None and test_cfg["input"].find("Static") != -1:
+                g = df_ref[["Acc_X", "Acc_Y", "Acc_Z"]].to_numpy()
+
+                alignement = estimate_gravity_alignment(g)
+                repoimu_alignement_map[alignement_key] = alignement
+                #print(f"Estimated alignment for {filter_name}: {alignement.as_quat(scalar_first=True)}")
+
+            if alignement and test_cfg["input"].find("Pendulum") != -1:
+                df_ahrs_trimmed[["W", "X", "Y",
+                                 "Z"]] = apply_alignment(df_ahrs_trimmed[["W", "X", "Y", "Z"]].to_numpy(), alignement)
+                df_ahrs[["W", "X", "Y", "Z"]] = apply_alignment(df_ahrs[["W", "X", "Y", "Z"]].to_numpy(), alignement)
+
+            if plot:
+                make_figures(filter_name, df_ahrs, df_ref, output_dir)
+                make_figures(filter_name + "_trimmed", df_ahrs_trimmed, df_ref_trimmed, output_dir)
 
             results[filter_name] = {
                 "full": calculate_error_summary(df_ahrs, df_ref),
@@ -482,20 +551,23 @@ def optimize_filter_parameters(filter: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run AHRS tests")
     parser.add_argument("--run", action="store_true", help="Run the tests")
-    parser.add_argument("--single", action="store_true", help="Generate single results for a specific test")
+    parser.add_argument("--plot", action="store_true", help="Generate single results for a specific test")
     parser.add_argument("--gr", action="store_true", help="Generate grouped results")
     parser.add_argument("--optimize", action="store", help="Optimize filter parameters")
 
     figure_config_init()
 
-    if (parser.parse_args().run):
+    args = parser.parse_args()
+
+    if (args.run):
         run_test()
+        os.chdir(Path(__file__).parent)
 
-    if (parser.parse_args().single):
-        generate_single_results()
+    if (args.plot or args.run):
+        generate_single_results(args.plot)
 
-    if (parser.parse_args().gr):
+    if (args.gr):
         generate_grouped_results()
 
-    if (parser.parse_args().optimize):
-        optimize_filter_parameters(parser.parse_args().optimize)
+    if (args.optimize):
+        optimize_filter_parameters(args.optimize)
