@@ -371,16 +371,16 @@ The large flash size of the AQUA filter is caused by the fact that the SLERP int
 		\toprule
 		Module   & Compiler Options                                   & Linker Options   \\
 		\midrule
-		Main app & \texttt{-O3 -march=x86-64-v2 -mtune=generic}       &                  \\
-		DSP-lib  & \texttt{-O3 -march=x86-64-v2 -mtune=generic -flto} & Compiler options \\
+		Main app & \texttt{-O3 -DNDEBUG -march=x86-64-v2 -mtune=generic}       &                  \\
+		DSP-lib  & \texttt{-O3 -DNDEBUG -march=x86-64-v2 -mtune=generic -flto} & Compiler options \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
 The runtime of implemented algorithms on amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process the \textit{TStick\_Test02\_Trial1.csv} \cite{repoimu} dataset, which contains \num{8993} samples.
 
-This test shows an interesting property of modern compilers. They can change the specifics of certain implementations to the point where the performance of one algorithm can be significantly improved, making it faster in practice despite being theoretically more expensive to compute. This results in the Mahony filter being the fastest algorithm on the embedded platform, while on amd64 platform it is the Madgwick filter that has the lowest execution time. The difference in execution time of the EKF filter compared to other algorithms is also greatly reduced on the amd64 platform.
-This performance improvement of more computationally expensive algorithms can be attributed, in large part to the ability of modern compilers to automatically vectorize operations using \ac{simd} instructions, performing multiple multiplication and addition operations in single instructions.
+This test shows an interesting property of modern compilers. They can change the specifics of certain implementations to the point where the performance of one algorithm can be significantly improved, making it faster in practice despite being theoretically more expensive to compute. This results in the Mahony filter being the fastest algorithm on the embedded platform, while on amd64 it is the Madgwick filter that has the lowest execution time. The difference in execution time of the EKF filter compared to other algorithms is also greatly reduced on the amd64 platform.
+This performance improvement of more computationally expensive algorithms can be attributed, in large part, to the ability of modern compilers to automatically vectorize operations using \ac{simd} instructions, performing multiple multiplication and addition operations in single instructions.
 
 \begin{table}[H]
 	\centering

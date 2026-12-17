@@ -89,12 +89,12 @@ Given two quaternions $\boldsymbol{p}$ and $\boldsymbol{q}$, the cosine of the a
 \end{equation}
 Rotation quaternions can be interpolated using spherical linear interpolation (SLERP) \cite{Shoemake1985}:
 \begin{equation}
-	\text{SLERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  \frac{\sin(\alpha\Omega)}{\sin(\Omega)}\boldsymbol{p} + \frac{\sin([1-\alpha]\Omega)}{\sin(\Omega)}\boldsymbol{q}, \alpha \in [0, 1]
+	\operatorname{SLERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  \frac{\sin(\alpha\Omega)}{\sin(\Omega)}\boldsymbol{p} + \frac{\sin([1-\alpha]\Omega)}{\sin(\Omega)}\boldsymbol{q}, \alpha \in [0, 1]
 	\label{eq:slerp}
 \end{equation}
 This interpolation can also be approximated with a simple linear interpolation (LERP), reducing the computational cost at the cost of the accuracy and loss of the unit norm.
 \begin{equation}
-	\text{LERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  (1-\alpha)\boldsymbol{q} + \alpha\boldsymbol{p}, \alpha \in [0, 1]
+	\operatorname{LERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  (1-\alpha)\boldsymbol{q} + \alpha\boldsymbol{p}, \alpha \in [0, 1]
 \end{equation}
 
 To perform any mathematical operation between a vector and a quaternion, it is common practice to first convert the vector into a pure quaternion $\boldsymbol{p}$, i.e., a quaternion with a zero scalar part. The transformed vector can be later extracted from the pure quaternion by taking its vector part.
@@ -133,7 +133,7 @@ Or alternatively, after enforcing the unit norm of the quaternion, as:
 
 The global frame of reference will be represented using NED (North-East-Down) coordinate system. The NED system is a right-handed local tangent plane coordinate system. The x-axis of this system points towards the north, the y-axis points towards the east, and the z-axis points downward, aligning with the local gravity vector.
 
-Because of common quaternion conventions, every quaternion representing a rotation will describe an orientation of the world frame relative to the body frame. The body frame will be denoted as $\{B\}$, the world frame as $\{W\}$. Additionally, any estimator will provide only an approximation of the real world frame rotation, this can be fought of as a separate estimator frame $\{E\}$.
+Because of common quaternion conventions, every quaternion representing a rotation will describe an orientation of the world frame relative to the body frame. The body frame will be denoted as $\{B\}$, the world frame as $\{W\}$. Additionally, any estimator will provide only an approximation of the real world frame rotation, this can be thought of as a separate estimator frame $\{E\}$.
 
 \begin{figure}[htbp]
 \centering
