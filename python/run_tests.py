@@ -77,7 +77,7 @@ REF_COLUMNS = [
 
 sampling_time_comparison_groups = [
     ["jerkxy", "jerkxy_calibrated_data_dec_4", "jerkxy_calibrated_data_dec_16", "jerkxy_calibrated_data_dec_32"],
-    ["krad", "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"],
+    ["krad", "krad_calibrated_data_dec_4", "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"],
     ["rotonly", "rotonly_calibrated_data_dec_4", "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"],
 ]
 
@@ -211,12 +211,12 @@ def make_figures(name, df_ahrs, df_ref, output_dir):
 
     ax[1].plot(df_ref["Time_s"], err_pitch, label="Y error", color=PALETTE["main"][0])
     ax[1].plot(df_ref["Time_s"], err_roll, label="X error", color=PALETTE["main"][1])
-    ax[1].set_xlabel("Time (s)")
+    ax[1].set_xlabel("Time [s]")
     ax[1].set_title(f"X and Y error components")
     ax[1].legend()
     ax[1].grid(True)
 
-    fig.supylabel("Angle error (deg)")
+    fig.supylabel("Angle error [deg]")
     fig.align_labels(ax)
     fig.tight_layout()
     save_latex_figure(fig, output_dir / f"{name}_comparison.pdf", width_fraction=1.0)
@@ -227,7 +227,7 @@ def make_figures(name, df_ahrs, df_ref, output_dir):
 
     ax.set_prop_cycle(color=PALETTE["ref"])
     ax.plot(df_ref["Time_s"], g_ref, label="Reference", linestyle="--")
-    ax.set_xlabel("Time (s)")
+    ax.set_xlabel("Time [s]")
     ax.set_ylabel("Gravity vector components")
     ax.legend(["AHRS X", "AHRS Y", "AHRS Z", "Ref X", "Ref Y", "Ref Z"])
     ax.grid(True)
@@ -387,8 +387,8 @@ def generate_grouped_results():
                 ax.plot(df_ref_trimmed["Time_s"], err_angle, label=f"Fs={Fs:.2f} Hz")
 
         for key, (fig, ax) in figures.items():
-            ax.set_xlabel("Time (s)")
-            ax.set_ylabel("Angle error (deg)")
+            ax.set_xlabel("Time [s]")
+            ax.set_ylabel("Angle error [deg]")
             ax.legend()
             ax.grid(True)
 
@@ -436,14 +436,14 @@ def generate_grouped_results():
             ax2[filters.index(filter_name)].legend()
 
         fig.tight_layout()
-        ax.set_xlabel("Time (s)")
-        ax.set_ylabel("Angle error (deg)")
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Angle error [deg]")
         ax.legend()
         ax.grid(True)
         save_latex_figure(fig, Path("../python/ahrs_results") / Path(f"{test}") / f"{test}_grouped_filters.pdf")
 
-        ax2[-1].set_xlabel("Time (s)")
-        fig2.supylabel("Angle error (deg)")
+        ax2[-1].set_xlabel("Time [s]")
+        fig2.supylabel("Angle error [deg]")
         fig2.tight_layout()
         fig2.tight_layout()
         save_latex_figure(fig2, Path("../python/ahrs_results") / Path(f"{test}") / f"{test}_grouped_filters_sub.pdf")
@@ -499,11 +499,37 @@ def generate_grouped_results():
         ax[i].legend(loc="upper left")
         ax[i].set_ylabel(f"Robot {i}")
 
-    ax[2].set_xlabel("Time (s)")
+    ax[2].set_xlabel("Time [s]")
     fig.align_labels(ax)
-    fig.supylabel("Angle error (deg)")
+    fig.supylabel("Angle error [deg]")
     fig.tight_layout()
     save_latex_figure(fig, Path("../python/ahrs_results") / Path(f"grouped_acc_cutoff.pdf"), width_fraction=1.0)
+
+    dec_summaries = {
+        "robot3": [
+            "jerkxy", "jerkxy_calibrated_data_dec_2", "jerkxy_calibrated_data_dec_4", "jerkxy_calibrated_data_dec_8",
+            "jerkxy_calibrated_data_dec_16", "jerkxy_calibrated_data_dec_32"
+        ],
+        "robot2": [
+            "krad", "krad_calibrated_data_dec_2", "krad_calibrated_data_dec_4", "krad_calibrated_data_dec_8",
+            "krad_calibrated_data_dec_16", "krad_calibrated_data_dec_32"
+        ],
+        "robot1": [
+            "rotonly", "rotonly_calibrated_data_dec_2", "rotonly_calibrated_data_dec_4",
+            "rotonly_calibrated_data_dec_8", "rotonly_calibrated_data_dec_16", "rotonly_calibrated_data_dec_32"
+        ],
+    }
+
+    for key, tests in dec_summaries.items():
+        dec_jsons = []
+
+        for test in tests:
+            test_cfg_path = (Path("./ahrs_results") / f"{test}" / f"summary.json").resolve()
+
+            dec_jsons.append(json.load(open(test_cfg_path, "r")))
+
+        with open(Path("./ahrs_results") / f"{key}_dec_summary.json", "w") as f:
+            json.dump({"tests": dec_jsons}, f, indent=4)
 
 
 OPTIMIZATION_CONFIG = {
