@@ -542,7 +542,7 @@ Averaged experiment results are provided in Tab. \ref{tab:aqua_adaptive}.The res
 While adaptive gain in this form can improve the accuracy of the filter it's important to note that this addition can cause the filter to diverge in certain situations. If the sensor is under high acceleration for a prolonged period of time, the filter will not be able to converge to the correct orientation and stability of that solution cannot be guaranteed.
 Therefore, the use of adaptive gain should be carefully considered based on the expected motion of the sensor and the application requirements.
 
-The same adaptive gain solution can be applied to other filters. It could be applied directly to Mahony abnd Madgwick estimators and indirectly to EKF by dynamically adjusting the measurement covariance. However, this would require modification of the original algorithm and is outside the scope of this work.
+The same adaptive gain solution can be applied to other filters. It could be applied directly to Mahony and Madgwick estimators and indirectly to EKF by dynamically adjusting the measurement covariance. However, this would require modification of the original algorithm and is outside the scope of this work.
 
 \begin{figure}[H]
 	\centering
@@ -557,7 +557,7 @@ The same adaptive gain solution can be applied to other filters. It could be app
     adaptive gain on three robot datasets.}
     \label{tab:aqua_adaptive}
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{llrrrr}
+    \begin{tabular}{l|lrrrr}
         \toprule
         Dataset & Configuration & RMS ($^\circ$) &
         STD ($^\circ$) & P95 ($^\circ$) & Max ($^\circ$) \\
