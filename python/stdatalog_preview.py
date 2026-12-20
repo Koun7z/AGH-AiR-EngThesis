@@ -68,6 +68,30 @@ def preview_datalog(path: str):
 
     plt.show()
 
+    skips = {
+        "STBOX_00009": 48,
+        "STBOX_00011": 43,
+        "STBOX_00012": 42,
+    }
+
+    if (Path(work_path).stem in skips):
+        skip_idx = gyro_t.searchsorted(skips[Path(work_path).stem])
+    else:
+        exit(0)
+
+    print(f"skip: {skip_idx} samples, ")
+
+    gyro_data = gyro_data[skip_idx:]
+    acc_data = acc_data[skip_idx:]
+
+    gyro_rms = np.sqrt(np.mean(gyro_data**2, axis=0))
+    print(f"RMS Angular Velocity: {gyro_rms}")
+
+    acc_rms = np.sqrt(np.mean(acc_data**2, axis=0))
+    print(f"RMS Acceleration: {acc_rms}")
+
+    print(Path(work_path).stem)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Preview HSDatalog data.")

@@ -7,6 +7,7 @@ import argparse
 import subprocess
 from matplotlib.backends.backend_pdf import PdfPages
 from pathlib import Path
+import os
 
 import forward_kinematics
 import stdatalog_utils
@@ -17,6 +18,18 @@ import matplotlib.pyplot as plt
 FULL_WIDTH = 1.0  # entire text width
 HALF_WIDTH = 0.49  # two figures per row
 fc = 30.0
+
+copy_list = [
+    ("./ahrs_results/jerkxy_aqua_low_conv/AQUA_trimmed_comparison.pdf", "AQUA_trimmed_comparison.pdf"),
+    ("./ahrs_results/grouped_acc_cutoff.pdf", "grouped_acc_cutoff.pdf"),
+    ("./ahrs_results/jerkxy/grouped_filters.pdf", "jerkxy_grouped_filters.pdf"),
+    ("./ahrs_results/krad/grouped_madgwick.pdf", "krad_dec_madgwick.pdf"),
+    ("./ahrs_results/krad/grouped_filters.pdf", "krad_grouped_filters.pdf"),
+    ("./ahrs_results/krad_no_calib/krad_no_calib_grouped_filters.pdf", "krad_no_calib_grouped_filters.pdf"),
+    ("./ahrs_results/rotonly/grouped_madgwick.pdf", "rotonly_dec_madgwick.pdf"),
+    ("./ahrs_results/rotonly/grouped_filters.pdf", "rotonly_grouped_filters.pdf"),
+    ("./ahrs_results/rotonly_no_calib/rotonly_no_calib_grouped_filters.pdf", "rotonly_no_calib_grouped_filters.pdf"),
+]
 
 
 def save_latex_figure(
@@ -263,6 +276,13 @@ def main():
     fig.tight_layout()
     fig.supylabel("Normalized Acceleration [g]", x=0.001)
     save_latex_figure(fig, output_dir / "sync_process.pdf", width_fraction=FULL_WIDTH)
+
+    for src, dst in copy_list:
+        if os.path.exists(src):
+            print(f"Copying {src} to {output_dir / dst}")
+            subprocess.run(["cp", src, output_dir / dst])
+        else:
+            print(f"Warning: Source file {src} does not exist. Skipping copy.")
 
 
 if __name__ == "__main__":
