@@ -62,7 +62,7 @@ def main():
         test_no_calib_cfg["name"] = f"{test.name}_no_calib"
         test_no_calib_cfg["input"] = str(Path("../python") / test.folder / "synced_data.csv")
         test_no_calib_cfg["print"] = True
-        test_no_calib_cfg["filters"]["mahony"]["ki"] = 0.3
+        test_no_calib_cfg["filters"]["mahony"]["ki"] = 0.1
         if (test.no_calib):
             with open(output_dir / f"{test.name}_no_calib.json", "w") as f:
                 json.dump(test_no_calib_cfg, f, indent=4)
@@ -94,6 +94,15 @@ def main():
         with open(output_dir / f"{test.name}_aqua_low_conv.json", "w") as f:
             json.dump(aqua_low_conv, f, indent=4)
 
+        aqua_with_mahony = main_test_cfg.copy()
+        aqua_with_mahony["name"] = f"{test.name}_aqua_with_mahony"
+        aqua_with_mahony["filters"]["aqua"]["acc_cutoff_low"] = 0.0
+        aqua_with_mahony["filters"]["aqua"]["acc_cutoff_high"] = 0.0
+        aqua_with_mahony["filters"]["aqua"]["alpha"] = aqua_with_mahony["filters"]["mahony"]["kp"]
+        aqua_with_mahony["filters"]["mahony"]["ki"] = 0.0
+        with open(output_dir / f"{test.name}_aqua_with_mahony.json", "w") as f:
+            json.dump(aqua_with_mahony, f, indent=4)
+
 
 def prepare_repoimu(path):
     files = list(Path(path).glob("Pendulum/*.csv"))
@@ -118,17 +127,13 @@ def prepare_repoimu(path):
                 "aqua": {
                     "output": "aqua.csv",
                     "alpha": 0.511984758530495,
-                    "acc_cutoff_low": 0.1,
-                    "acc_cutoff_high": 0.2
+                    "acc_cutoff_low": 0.0,
+                    "acc_cutoff_high": 0.0
                 },
                 "mahony": {
                     "output": "mahony.csv",
-                    "kp": 0.47604781190077566,
-                    "ki": 0.3  #1.4569091577686903e-05
-                },
-                'madgwick': {
-                    'output': 'madgwick.csv',
-                    "kp": 0.47604781190077566,
+                    "kp": 0.6014012727791814,
+                    "ki": 0.1  #1.4569091577686903e-05
                 },
                 'madgwick': {
                     'output': 'madgwick.csv',

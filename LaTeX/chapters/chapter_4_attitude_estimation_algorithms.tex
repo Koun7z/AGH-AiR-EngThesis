@@ -262,3 +262,146 @@ The Jacobian of the observation model is:
 		2q_0  & -2q_1 & -2q_2 & 2q_3
 	\end{bmatrix}
 \end{equation}
+
+% Wiem są dwa opisy, drugi wygenerowany przez clauda, trzeba przeredagować, poprawić
+\section{Extended Kalman Filter}
+
+The Extended Kalman Filter is a generalization of the classic linear Kalman observer \cite{Kalman1960ANeA}, that allows it to be applied to nonlinear systems. It is achieved by linearizing the system dynamics and measurement equations around the current state estimate, and then applying the standard Kalman filter equations to the linearized system.
+
+The discrete observer state transition and observation models are defined as follows:
+\begin{equation}
+	\begin{aligned}
+		\boldsymbol{x}_{k} & = f(\boldsymbol{x}_{k-1}, \boldsymbol{u}_{k-1}) + \boldsymbol{w}_{k-1} \\
+		\boldsymbol{z}_{k} & = h(\boldsymbol{x}_{k}) + \boldsymbol{v}_{k}                           \\
+	\end{aligned}
+\end{equation}
+
+EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain \cite{TODO}.
+
+Prediction:
+\begin{equation}
+	\begin{aligned}
+		\hat{\boldsymbol{x}}_{k|k-1} & = f(\hat{\boldsymbol{x}}_{k-1|k-1}, \boldsymbol{u}_{k-1})                                            \\
+		\boldsymbol{P}_{k|k-1}       & = \boldsymbol{F}_k \boldsymbol{P}_{k-1|k-1} \boldsymbol{F}_k^T + \boldsymbol{Q}_{k -1}               \\
+		\boldsymbol{F}_k             & = \frac{\partial f}{\partial \boldsymbol{x}}|_{\hat{\boldsymbol{x}}_{k-1|k-1}, \boldsymbol{u}_{k-1}}
+	\end{aligned}
+\end{equation}
+
+Where:
+\begin{eqwhere}[3cm]
+	\item[$\boldsymbol{P}_{k|k-1}  $] Predicted covariance of the state estimate
+	\item[$\boldsymbol{F}_k$] State transition Jacobian
+	\item[$\boldsymbol{Q}_{k-1}$] Process noise covariance matrix
+\end{eqwhere}
+
+Innovation:
+\begin{equation}
+	\begin{aligned}
+		\tilde{\boldsymbol{y}}_k   & = \boldsymbol{z}_k - h(\hat{\boldsymbol{x}}_{k|k-1})                                  \\
+		\boldsymbol{S}_k           & = \boldsymbol{H}_k \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T + \boldsymbol{R}_k       \\
+		\boldsymbol{K}_k           & = \boldsymbol{P}_{k|k-1} \boldsymbol{H}_k^T \boldsymbol{S}_k^{-1}                     \\
+		\hat{\boldsymbol{x}}_{k|k} & = \hat{\boldsymbol{x}}_{k|k-1} + \boldsymbol{K}_k \tilde{\boldsymbol{y}}_k            \\
+		\boldsymbol{P}_{k|k}       & = (\mathbf{I} - \boldsymbol{K}_k\boldsymbol{H}_k)\boldsymbol{P}_{k|k-1}               \\
+		\boldsymbol{H}_k           & = \frac{\mathrm{\partial} h}{\partial \boldsymbol{x}}|_{\hat{\boldsymbol{x}}_{k|k-1}}
+	\end{aligned}
+\end{equation}
+
+Where:
+\begin{eqwhere}[3cm]
+	\item[$\tilde{\boldsymbol{y}}_k$] Measurement innovation
+	\item[$\boldsymbol{S}_k$] Innovation covariance
+	\item[$\boldsymbol{H}_k$] Observation model Jacobian
+	\item[$\boldsymbol{R}_k$] Measurement noise covariance matrix
+	\item[$\boldsymbol{K}_k$] Near-optimal Kalman gain
+\end{eqwhere}
+
+\newpage
+
+When applying the EKF to the problem of attitude estimation, the gyroscope measurements are used as the model input, while the accelerometer and optionally magnetometer measurements are used for innovation.
+The state of the implemented filter is the orientation quaternion only.
+Gyroscope bias is not a part of the state and is assumed to be removed beforehand by calibration.
+The state vector $\boldsymbol{x}$ and the input vector $\boldsymbol{u}$ are defined as follows:
+%
+\begin{equation}
+	\boldsymbol{x} = \boldsymbol{q} = \left[ q_0\ q_1\ q_2\ q_3 \right]^T
+\end{equation}
+%
+\begin{equation}
+	\boldsymbol{u} = \boldsymbol{\omega}_{y} = \left[ \omega_{x}, \omega_{y}, \omega_{z} \right]^T
+\end{equation}
+%
+\subsubsection*{Prediction}
+
+The state transition function is the first order integration of \eqref{eq:gyro_q_dot}, followed by normalization, which keeps the estimate a unit quaternion:
+\begin{equation}
+	f(\boldsymbol{q}_{k-1}, \boldsymbol{u}_{k-1}) =
+	\frac{\boldsymbol{q}_{k-1} + \frac{1}{2}\boldsymbol{q}_{k-1} \otimes \boldsymbol{p}(\boldsymbol{\omega}_{y,k-1})\Delta t}
+	{\left\| \boldsymbol{q}_{k-1} + \frac{1}{2}\boldsymbol{q}_{k-1} \otimes \boldsymbol{p}(\boldsymbol{\omega}_{y,k-1})\Delta t \right\|}
+\end{equation}
+where $\boldsymbol{p}(\boldsymbol{\omega}) = [0,\ \omega_x,\ \omega_y,\ \omega_z]^T$ is the angular velocity written as a pure quaternion.
+The normalization is not included in the Jacobian, which is computed for the unnormalized update only:
+\begin{equation}
+	\boldsymbol{F}_k = \begin{bmatrix}
+		1                               & -\frac{1}{2}\omega_{x}\Delta t & -\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t \\
+		\frac{1}{2}\omega_{x}\Delta t & 1                                & \frac{1}{2}\omega_{z}\Delta t  & -\frac{1}{2}\omega_{y}\Delta t \\
+		\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t & 1                                & \frac{1}{2}\omega_{x}\Delta t  \\
+		\frac{1}{2}\omega_{z}\Delta t & \frac{1}{2}\omega_{y}\Delta t  & -\frac{1}{2}\omega_{x}\Delta t & 1
+	\end{bmatrix}
+\end{equation}
+
+In this implementation the process noise is not modeled as an independent disturbance of the state.
+It originates from the gyroscope measurement noise $\boldsymbol{w}_{k-1} \sim \mathcal{N}(\boldsymbol{0}, \boldsymbol{\Sigma}_\omega)$, which enters the model through the input, so the transition becomes $f(\boldsymbol{x}_{k-1}, \boldsymbol{u}_{k-1} + \boldsymbol{w}_{k-1})$.
+The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\omega$ through the input Jacobian $\boldsymbol{W}_k$:
+\begin{equation}
+	\boldsymbol{Q}_{k-1} = \boldsymbol{W}_k \boldsymbol{\Sigma}_\omega \boldsymbol{W}_k^T, \qquad
+	\boldsymbol{W}_k = \frac{\mathrm{\partial} f}{\partial \boldsymbol{u}}\Big|_{\hat{\boldsymbol{x}}_{k-1|k-1}} =
+	\frac{\Delta t}{2}\begin{bmatrix}
+		-q_1 & -q_2 & -q_3 \\
+		q_0  & -q_3 & q_2  \\
+		q_3  & q_0  & -q_1 \\
+		-q_2 & q_1  & q_0
+	\end{bmatrix}
+\end{equation}
+The gyroscope noise is assumed to be uncorrelated and equal on all axes, $\boldsymbol{\Sigma}_\omega = \sigma_\omega^2\boldsymbol{I}$.
+For a unit quaternion this gives
+\begin{equation}
+	\boldsymbol{Q}_{k-1} = \frac{\Delta t^2 \sigma_\omega^2}{4}\left(\boldsymbol{I} - \hat{\boldsymbol{q}}_{k-1|k-1}\hat{\boldsymbol{q}}_{k-1|k-1}^T\right)
+\end{equation}
+which is a rank-3 matrix with no uncertainty added along the direction of $\boldsymbol{q}$, consistent with the unit norm constraint.
+Because $\boldsymbol{Q}$ scales with $\Delta t^2$ while the measurement noise covariance below is defined per sample, the effective correction rate of the filter is approximately independent of the sample rate.
+
+\subsubsection*{Innovation}
+
+With IMU only attitude estimation, the observation $\boldsymbol{z}_k$ is the accelerometer measurement in the body frame.
+Only its direction is used, so the measurement is normalized to a unit vector:
+\begin{equation}
+	\boldsymbol{z}_k = \frac{\boldsymbol{a}_{y,k}}{\|\boldsymbol{a}_{y,k}\|}
+\end{equation}
+The predicted measurement is computed by rotating the global gravity vector ${}^{W}\boldsymbol{g} = [0\ 0\ 1]^T$ into the body frame using the predicted orientation:
+\begin{equation}
+	\begin{aligned}
+		\tilde{\boldsymbol{y}}_k & = \boldsymbol{z}_k - h(\hat{\boldsymbol{q}}_{k|k-1})                                                         \\
+		h(\boldsymbol{q})        & = \mathbf{R}^T(\boldsymbol{q})\ {}^{W}\boldsymbol{g} =
+		\begin{bmatrix}
+			2(q_1 q_3 - q_0 q_2)          \\
+			2(q_0 q_1 + q_2 q_3)          \\
+			q_0^2 - q_1^2 - q_2^2 + q_3^2
+		\end{bmatrix}
+	\end{aligned}
+\end{equation}
+The Jacobian of the observation model, evaluated at $\hat{\boldsymbol{q}}_{k|k-1}$, is:
+\begin{equation}
+	\boldsymbol{H}_k = \begin{bmatrix}
+		-2q_2 & 2q_3  & -2q_0 & 2q_1 \\
+		2q_1  & 2q_0  & 2q_3  & 2q_2 \\
+		2q_0  & -2q_1 & -2q_2 & 2q_3
+	\end{bmatrix}
+\end{equation}
+The measurement noise covariance is assumed to be uncorrelated and equal on all axes, $\boldsymbol{R} = \sigma_a^2\boldsymbol{I}$, and is constant.
+It is expressed in units of the normalized accelerometer vector.
+Since the magnitude of the measured acceleration is discarded by the normalization, the filter does not reduce the weight of the accelerometer during linear acceleration.
+
+The Kalman gain is calculated without explicitly inverting $\boldsymbol{S}_k$.
+Instead, the $3\times3$ system $\boldsymbol{K}_k\boldsymbol{S}_k = \boldsymbol{P}_{k|k-1}\boldsymbol{H}_k^T$ is solved using LU decomposition with partial pivoting.
+The corrected quaternion is normalized again after the update.
+The covariance is updated using the simple form from the equations above, and it is not projected back onto the unit quaternion constraint after normalization.
