@@ -1,5 +1,5 @@
 $out_dir = 'latex-build';
-$aux_dir = 'latex-build';
+$aux_dir = 'latex-build/aux';
 
 $pdf_mode = 1;           # Build PDF
 $interaction = 'nonstopmode';

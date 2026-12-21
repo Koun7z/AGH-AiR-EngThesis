@@ -180,7 +180,7 @@ The discrete observer state transition and observation models are defined as fol
 	\end{aligned}
 \end{equation}
 
-EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain \cite{TODO}.
+EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain \cite{Simon2006}.
 
 Prediction:
 \begin{equation}
@@ -317,7 +317,7 @@ Where:
 
 \newpage
 
-When applying the EKF to the problem of attitude estimation, the gyroscope measurements are used as the model input, while the accelerometer and optionally magnetometer measurements are used for innovation.
+When applying the EKF to the problem of attitude estimation, the gyroscope measurements are used as the model input, while the accelerometer and optionally magnetometer measurements are used for innovation \cite{Sabatini2011}.
 The state of the implemented filter is the orientation quaternion only.
 Gyroscope bias is not a part of the state and is assumed to be removed beforehand by calibration.
 The state vector $\boldsymbol{x}$ and the input vector $\boldsymbol{u}$ are defined as follows:
@@ -351,7 +351,7 @@ The normalization is not included in the Jacobian, which is computed for the unn
 
 In this implementation the process noise is not modeled as an independent disturbance of the state.
 It originates from the gyroscope measurement noise $\boldsymbol{w}_{k-1} \sim \mathcal{N}(\boldsymbol{0}, \boldsymbol{\Sigma}_\omega)$, which enters the model through the input, so the transition becomes $f(\boldsymbol{x}_{k-1}, \boldsymbol{u}_{k-1} + \boldsymbol{w}_{k-1})$.
-The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\omega$ through the input Jacobian $\boldsymbol{W}_k$:
+The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\omega$ through the input Jacobian $\boldsymbol{W}_k$, which is the standard treatment of noise that does not enter the state additively \cite{Simon2006}:
 \begin{equation}
 	\boldsymbol{Q}_{k-1} = \boldsymbol{W}_k \boldsymbol{\Sigma}_\omega \boldsymbol{W}_k^T, \qquad
 	\boldsymbol{W}_k = \frac{\mathrm{\partial} f}{\partial \boldsymbol{u}}\Big|_{\hat{\boldsymbol{x}}_{k-1|k-1}} =
