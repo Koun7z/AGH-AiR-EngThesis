@@ -2,7 +2,7 @@
 
 A typical MEMS \ac{imu} consists of 2 separate sensors.
 The first is a rate gyroscope, measuring angular velocity along the 3 sensor frame axes, in \SI{}{\radian\per\second}.
-The second is a 3-axis accelerometer, measuring linear acceleration along the same three axes, in \SI{}{\meter/\second\squared}.
+The second is a 3-axis accelerometer, measuring linear acceleration along the same three axes, in \SI{}{g}.
 Both of those sensors can be used alone to estimate the attitude of the body, but neither one can provide a truly reliable estimate which works in most real use cases. % <- Zastanawiam się nad tymi stwierdzeniami typu 'most real use cases', 'commonly used' etc. Bo to takie ogólniki i niby wiadomo o co chodzi ale ktoś może się przyczepić, że jakie to 'pradziwe przypadki'. Tutaj na razie zostawiam bo kolejne sekcje mówią o słabościach obu rozwiązań.
 
 \section{Inertial measurement units}
@@ -10,7 +10,7 @@ Both of those sensors can be used alone to estimate the attitude of the body, bu
 The following section will provide a brief overview of the available inertial measurement unit (IMU) technologies.
 
 \section{Attitude from Accelerometer}
-The measurement model for accelerometer observations $a_y$ can be represented as:
+The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be represented as:
 
 \begin{equation}
 	\boldsymbol{a}_y = {}^{W}_{B}\boldsymbol{R}(\boldsymbol{\dot{v}} + \boldsymbol{g}) + \boldsymbol{b}_a + \boldsymbol{\mu}_a
@@ -32,7 +32,7 @@ In most common cases, the sensor will be subject to additional and often unpredi
 
 \section{Attitude from Gyroscope}
 
-Gyroscope measurements $\Omega_y$ can be represented as:
+Gyroscope measurements $\boldsymbol{\omega}_y$ can be represented as:
 
 \begin{equation}
 	\begin{aligned}
@@ -53,7 +53,7 @@ Assuming an initial orientation, which cannot be measured by the gyroscope, any 
 A commonly used rotation quaternion derivative, which can be used to integrate the gyroscope measurements, is given by:
 %Żródło?
 \begin{equation}
-	\dot{\boldsymbol{q}} = \frac{1}{2}\boldsymbol {q} \otimes \boldsymbol{p}(^{B}\boldsymbol{\Omega})
+	\dot{\boldsymbol{q}} = \frac{1}{2}\boldsymbol {q} \otimes \boldsymbol{p}(^{B}\boldsymbol{\omega}_y)
 	\label{eq:gyro_q_dot}
 \end{equation}
 

@@ -283,8 +283,8 @@ Performance evaluation will focus on the embedded platform but a brief summary o
 		\toprule
 		CPU               & Architecture     & Details                & Software stack                       & Comments                                                                                                            \\
 		\midrule
-		STM32F411RE       & Arm v7 Cortex-M4 & 32-bit, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a 32-bit floating-point unit                                     \\
-		AMD Ryzen 5 9600X & amd64, Zen 5     & 64-bit, \SI{5.4}{\GHz} & GCC 16.2.1                           & Entry-level desktop platform with a modern architecture and high clock speed. \\
+		STM32F411RE       & Arm v7 Cortex-M4 & \SI{32}{\bit}, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a \SI{32}{\bit} \ac{fpu} capable of 14 cycle, pipelined division and square root operations \cite{cortexm4}. \\
+		AMD Ryzen 5 9600X & amd64, Zen 5     & \SI{64}{\bit}, \SI{5.4}{\GHz} & GCC 16.2.1                           & Entry-level desktop platform with a modern architecture and high clock speed. \\
 		\bottomrule
 	\end{tabular}
 \end{table}
