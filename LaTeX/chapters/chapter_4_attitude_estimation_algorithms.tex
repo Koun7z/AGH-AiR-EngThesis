@@ -362,7 +362,7 @@ The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\om
 		-q_2 & q_1  & q_0
 	\end{bmatrix}
 \end{equation}
-The gyroscope noise is assumed to be uncorrelated and equal on all axes, $\boldsymbol{\Sigma}_\omega = \sigma_\omega^2\boldsymbol{I}$.
+If the gyroscope noise is assumed to be uncorrelated and equal on all axes, $\boldsymbol{\Sigma}_\omega = \sigma_\omega^2\boldsymbol{I}$.
 For a unit quaternion this gives
 \begin{equation}
 	\boldsymbol{Q}_{k-1} = \frac{\Delta t^2 \sigma_\omega^2}{4}\left(\boldsymbol{I} - \hat{\boldsymbol{q}}_{k-1|k-1}\hat{\boldsymbol{q}}_{k-1|k-1}^T\right)
