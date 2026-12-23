@@ -464,6 +464,7 @@ Average experiment results are provided in Tab. \ref{tab:robot_results_uncalibra
 Comparison shows how data calibration can affect the accuracy of the algorithms.
 EKF and AQUA filters are particularly sensitive to the absence of calibration due to an absence of proper bias estimation in their implementations.
 Madgwick filter is also affected by the lack of calibration, but to a lesser extent than EKF and AQUA, despite the lack of online bias estimation in its implementation.
+This is because the Madgwick filter correction applied at each step is independent of error magnitude.
 Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering least performance degradation out of all filters, with only a slight increase in RMS error.
 In some cases the Mahony filter shows slightly improved performance compared to manually calibrated data.
 This can be attributed to the fact that the gyroscope bias can change over time or with changes in sensor orientation and temperature.
