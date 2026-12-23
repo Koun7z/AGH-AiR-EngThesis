@@ -1,0 +1,88 @@
+\begin{figure}[H]
+    \centering
+    \resizebox{\tikzwidth}{!}{%
+        \begin{tikzpicture}[
+            >=Stealth,
+            thick,
+            block/.style={
+                draw,
+                rectangle,
+                minimum height=1.15cm,
+                inner xsep=8pt,
+                align=center
+            },
+            intblock/.style={
+                draw,
+                rectangle,
+                minimum width=1.1cm,
+                minimum height=1.3cm,
+                align=center
+            },
+            sum/.style={
+                draw,
+                circle,
+                inner sep=1.5pt
+            },
+            dot/.style={
+                fill,
+                circle,
+                inner sep=1.5pt
+            }
+        ]
+
+            % --- Top Row ---
+            \node[block] (omega_mult) at (0, 0) {$\frac{1}{2}\,\hat{\boldsymbol{q}}_{t_{k-1}} \otimes \boldsymbol{p}(\boldsymbol{\omega}_{y,t_k})$};
+            \node[intblock, right=1.9cm of omega_mult] (int) {$\displaystyle\int$};
+
+            % Input omega_{y,t_k}
+            \draw[<-] (omega_mult.west) -- ++(-1.2, 0) node[midway, above=2pt] {$\boldsymbol{\omega}_{y,t_k}$};
+
+            % Arrow from first block to integral
+            \draw[->] (omega_mult.east) -- (int.west) node[midway, above=2pt] {$\dot{\hat{\boldsymbol{q}}}_{\omega,t_k}$};
+
+            % --- Middle Row ---
+            \node[block] (rot_est) at (0, -2.1) {$\boldsymbol{R}\!\left(\hat{\boldsymbol{q}}_{\omega,t_k}\right)$};
+
+            % Path from bottom of integral to rot_est
+            \draw[->] (int.south) |- (rot_est.east) node[pos=0.25, left=3pt] {$\hat{\boldsymbol{q}}_{\omega,t_k}$};
+
+            % --- Bottom Row ---
+            \node[block] (rot_a) at (0, -4.3) {$\boldsymbol{R}\!\left(\hat{\boldsymbol{q}}_{\omega,t_k}\right)\dfrac{\boldsymbol{a}_{y,t_k}}{\|\boldsymbol{a}_{y,t_k}\|}$};
+            \node[block, right=1.3cm of rot_a, minimum width=1.6cm] (dq_acc) {$\Delta\boldsymbol{q}_{acc}$};
+            \node[block, right=1.1cm of dq_acc, minimum width=2.3cm] (lerp) {\scriptsize LERP / SLERP};
+
+            % Input a_{y,t_k}
+            \draw[<-] (rot_a.west) -- ++(-1.2, 0) node[midway, above=2pt] {$\boldsymbol{a}_{y,t_k}$};
+
+            % Arrow from rot_est to rot_a
+            \draw[->] (rot_est.south) -- (rot_a.north);
+
+            % Arrow from rot_a to dq_acc
+            \draw[->] (rot_a.east) -- (dq_acc.west) node[midway, above=2pt] {$\prescript{W}{}{\boldsymbol{g}}_p$};
+
+            % Arrow from dq_acc to LERP/SLERP
+            \draw[->] (dq_acc.east) -- (lerp.west);
+
+            % --- Quaternion Multiplier & Feedback Loop ---
+            % Raised to align with rot_est.center for clean vertical clearance
+            \node[sum] (mult) at (lerp.north |- rot_est.center) {$\otimes$};
+
+            % Arrow from integral to multiplier
+            \draw[->] (int.east) -| (mult.north) node[pos=0.22, above=2pt] {$\prescript{B}{E}{\hat{\boldsymbol{q}}}_{\omega,t_k}$};
+
+            % Arrow from LERP/SLERP to multiplier (plenty of clearance now)
+            \draw[->] (lerp.north) -- (mult.south) node[midway, right=4pt] {$\prescript{E}{W}{\widehat{\Delta\boldsymbol{q}}}_{acc}$};
+
+            % Output arrow and feedback branch
+            \coordinate (branch) at ($(mult.east) + (0.7, 0)$);
+            \draw[->] (mult.east) -- ++(1.9, 0) node[pos=0.72, above=2pt] {$\hat{\boldsymbol{q}}_{t_k}$};
+            \node[dot] at (branch) {};
+
+            % Feedback path back to top of omega_mult
+            \draw[->] (branch) |- ($(omega_mult.north) + (0, 0.65)$) -- (omega_mult.north);
+
+        \end{tikzpicture}%
+    }
+    \caption{AQUA complementary filter block diagram for IMU orientation estimation. Adapted from \cite{Valenti-AQUA}.}
+    \label{fig:aqua_filter}
+\end{figure}

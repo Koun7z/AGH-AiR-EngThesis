@@ -3,7 +3,12 @@
 
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
-\usetikzlibrary{arrows.meta, calc}
+\usepackage{mathtools} % For \prescript
+\usepackage{bm}        % For bold math symbols
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, fit, backgrounds}
+% With for all tikz figures
+\newcommand{\tikzwidth}{\columnwidth}
+
 
 \author{Piotr Woliński}
 \shortauthor{P. Woliński}
@@ -54,6 +59,7 @@
 \include{chapters/chapter_4_attitude_estimation_algorithms}
 \include{chapters/chapter_5_implementation}
 \include{chapters/chapter_6_experimentation}
+\include{chapters/chapter_7_summary}
 
 \printbibliography
 

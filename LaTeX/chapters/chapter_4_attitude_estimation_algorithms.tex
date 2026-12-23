@@ -1,7 +1,7 @@
 \chapter{Chosen Attitude Estimation Algorithms}
 
-All algorithms considered in this work are a type of a nonlinear dynamic state observer, but its not the most common terminology used when referring to those specific algorithms, excluding the \textit{EKF}. In literature, the term \textit{nonlinear complementary filter} is used when describing them in detail, or just \textit{filter} in general. 
-All of those algorithms are a part of \ac{ahrs} group of algorithms, which are designed to estimate the orientation of a rigid body in 3D space, with main focus of this work lying on the attitude estimation part. 
+All algorithms considered in this work are a type of a nonlinear dynamic state observer, but its not the most common terminology used when referring to most of those specific algorithms, excluding the \textit{EKF}. In literature, the term \textit{nonlinear complementary filter} is used when describing them in detail, or just \textit{filter} in general.
+All of those algorithms are a part of \ac{ahrs} group of algorithms, which are designed to estimate the orientation of a rigid body in 3D space, with main focus of this work lying on the attitude estimation part. All terms mentioned here will be used interchangeably in this work.
 
 \section{Mahony filter}
 
@@ -44,9 +44,9 @@ Where:
 	\mathbb{P}_a(\boldsymbol{A}) = \frac{1}{2}(\boldsymbol{A} - \boldsymbol{A}^T)
 \end{equation}
 
-With one vector measurement, $\boldsymbol{R}_y$ can't be fully defined, but the error can still be computed as the angle between the measured and predicted vector. With  accelerometer measurement $v$ and expected gravity vector $\hat{v} = \mathbf{R}(\mathbf{\hat{q}})^T\mathbf{g}$, $\boldsymbol{g} = [0, 0, 1]^T$, the correction term can be expressed as:
+With one vector measurement, $\boldsymbol{R}_y$ can't be fully defined, but the error can still be computed as the angle between the measured and predicted vector. With normalized accelerometer measurement $\boldsymbol{v} = \frac{\boldsymbol{a}_y}{||\boldsymbol{a}_y||}$ and expected gravity vector $\hat{\boldsymbol{v}} = \boldsymbol{R}(\boldsymbol{\hat{q}})^T\boldsymbol{g}$, $\boldsymbol{g} = [0, 0, 1]^T$, the correction term can be expressed as:
 \begin{equation}
-	\boldsymbol{\omega} = v \times \hat{v}
+	\boldsymbol{\omega} = \boldsymbol{v} \times \hat{\boldsymbol{v}}
 \end{equation}
 
 With the correction term defined, the full explicit complementary filter dynamics can be implemented as follows:
@@ -54,12 +54,17 @@ With the correction term defined, the full explicit complementary filter dynamic
 	\begin{aligned}
 		\dot{\hat{\boldsymbol{q}}}   & = \frac{1}{2} \hat{\boldsymbol{q}} \otimes {\boldsymbol{p}}(\boldsymbol{\omega}_y - \hat{\boldsymbol{b}} + k_p \boldsymbol{\omega}) \\
 		{\dot{\hat{\boldsymbol{b}}}} & = -k_I\boldsymbol{\omega}                                                                                                           \\
-		\boldsymbol{\omega}          & = (\boldsymbol{v} \times \hat{\boldsymbol{v}})
+		\boldsymbol{\omega}          & = \boldsymbol{v} \times \hat{\boldsymbol{v}}
 	\end{aligned}
 \end{equation}
 
 % Nie prawda, oś żyroskopu z nie jest powiązana z odchyleniem (Yaw). Miałem zły znak w kodzie i temu nie działało...
 % In IMU only estimation, the body heading is unobservable. For that reason, the bias term $\hat{\boldsymbol{b}}$ will only be estimated in the $x$ and $y$ axes, the $z$ bias is set to 0.
+
+{
+	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\input{tikz/mahony.tex}
+}
 
 The estimator can be parameterized by two gains, $k_p$ and $k_I$ expressed in \si{1\per\second} and \si{1\per\second\squared} respectively. The parameter $k_p$ controls the instantaneous filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope drift, or drift away from the true attitude. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
 
@@ -68,16 +73,14 @@ The estimator can be parameterized by two gains, $k_p$ and $k_I$ expressed in \s
 In \cite{Valenti-AQUA} Roberto G. Valenti \textit{et. al.} describe an orientation estimation algorithm, which is an interesting variation on a standard complementary filter algorithm. The main idea behind this approach is to provide an estimation as the algebraic solution of a system from inertial and optionally magnetic observations. % Napisać bardziej po swojemu?
 During the correction step, the algorithm finds the tilt quaternion from the accelerometer and the heading quaternion from the magnetometer observations separately. This allows to avoid the problem of corrections originating from the magnetometer measurements affecting the attitude estimation.
 
-% TODO: Uzgodnić konwencje w notacji
-%
 The dynamics of the filter prediction step, as proposed in \cite{Valenti-AQUA}, but adjusted for notation conventions, is given by:
 \begin{equation}
-\dot{\hat{\boldsymbol{q}}}_{\omega,t_k} = \frac{1}{2}\hat{\boldsymbol{q}}_{t_{k-1}} \otimes \boldsymbol{p}(\boldsymbol{\omega}_{y,t_k})
+	\dot{\hat{\boldsymbol{q}}}_{\omega,t_k} = \frac{1}{2}\hat{\boldsymbol{q}}_{t_{k-1}} \otimes \boldsymbol{p}(\boldsymbol{\omega}_{y,t_k})
 \end{equation}
 
 This equation can be computed numerically, using a simple Euler integration method:
 \begin{equation}
-\hat{\boldsymbol{q}}_{\omega,t_k} = \hat{\boldsymbol{q}}_{t_{k-1}} + \dot{\hat{\boldsymbol{q}}}_{\omega,t_k}\Delta t
+	\hat{\boldsymbol{q}}_{\omega,t_k} = \hat{\boldsymbol{q}}_{t_{k-1}} + \dot{\hat{\boldsymbol{q}}}_{\omega,t_k}\Delta t
 \end{equation}
 
 In the correction step, a delta quaternion is computed from the accelerometer observation, which is then used to correct the predicted orientation.
@@ -102,8 +105,8 @@ is the normalized gravity vector predicted from the orientation estimate and acc
 After defining the component $\Delta q_{3, acc} = 0$ or $\Delta q_{2, acc} = 0$, the solution to this system of can be found, one for each case. Two solutions were given to avoid singularities in the solution, depending on the value of $\prescript{W}{}{g_{p,z}}$. Because the solution defined in \cite{Valenti-AQUA} uses an opposite quaternion rotation convention to the one used in this work, they result in a correction rotation around the same axis, but with opposite rotation direction, effectively a conjugate of correction that would be expected:
 \begin{equation}
 	\Delta \boldsymbol{q}^{*}_{acc} = \begin{cases}
-		[ \sqrt{\frac{{}^{W}g_{p,z} + 1}{2}} \quad -\frac{{}^{W}g_{p,y}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad \frac{{}^{W}g_{p,x}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad 0 ]  & , g_z \geq 0 \\
-		[ -\frac{{}^{W}g_{p,y}}{\sqrt{2(1-{}^Wg_{p,z})}} \quad \sqrt{\frac{1-{}^Wg_{p,z}}{2}	} \quad 0 \quad \frac{{}^{W}g_{p,x}}{\sqrt{2(1-{}^Wg_{p,z})}} ] & , g_z < 0  \\
+		[ \sqrt{\frac{{}^{W}g_{p,z} + 1}{2}} \quad -\frac{{}^{W}g_{p,y}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad \frac{{}^{W}g_{p,x}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad 0 ] & , g_z \geq 0 \\
+		[ -\frac{{}^{W}g_{p,y}}{\sqrt{2(1-{}^Wg_{p,z})}} \quad \sqrt{\frac{1-{}^Wg_{p,z}}{2}	} \quad 0 \quad \frac{{}^{W}g_{p,x}}{\sqrt{2(1-{}^Wg_{p,z})}} ]        & , g_z < 0    \\
 	\end{cases}
 	\label{eq:acc_correction_solution}
 \end{equation}
@@ -117,11 +120,18 @@ When interpolating with a unit quaternion, $cos(\Omega)$ is equal to the scalar 
 \begin{equation}
 	{}^{E}_{W}\widehat{\Delta\boldsymbol{q}}_{acc} = \begin{cases}
 		\frac{\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)}{||\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)||} & , |\Delta q_{0, acc}| > 0.9    \\
-		\text{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, \alpha)                                                                                 & , |\Delta q_{0, acc}| \leq 0.9 \\
+		\text{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, \alpha)                                                                                & , |\Delta q_{0, acc}| \leq 0.9 \\
 	\end{cases}
 \end{equation}
 
+% Sprawdzić czy się notacja zgadza, bo Valenti musiał użyć innej konwencji..., generował darmowy Gemini
+{
+	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\input{tikz/aqua.tex}
+}
+
 Additionally, Valenti \textit{et. al.} proposes a simple method for further reduction of the effects of accelerometer noise, by adapting the gain $\alpha$ based on the magnitude of accelerometer measurements. Accelerometer measurement magnitude is used to define an error term $e_{acc}$, which increases as it deviates from the expected gravity vector length:
+
 
 \begin{equation}
 	e_{acc} = |||\boldsymbol{a}_y|| - 1|
@@ -141,7 +151,7 @@ This error term is then used to compute the final gain multiplier to adapt the g
 
 \section{Madgwick filter}
 
-In \cite{Madgwick2010AnEO} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design, and treats the problem of attitude estimation, directly as an optimization problem. The algorithm uses accelerometer and magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
+In \cite{Madgwick2011ICORR} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design, and treats the problem of attitude estimation, directly as an optimization problem. The algorithm uses accelerometer and magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
 
 The optimization problem from IMU observations is defined as follows:
 \begin{equation}
@@ -170,10 +180,10 @@ The optimization problem from IMU observations is defined as follows:
 Using this optimization problem, the filter dynamics can be defined as:
 \begin{equation}
 	\begin{aligned}
-		\hat{\boldsymbol{q}}_{est,t}             & = \hat{\boldsymbol{q}}_{est,t-1} + \dot{\boldsymbol{q}}_{est,t}\Delta t                                                                \\
-		\dot{\boldsymbol{q}}_{est,t}             & = \dot{\boldsymbol{q}}_{\omega,t} - \beta \dot{\hat{\boldsymbol{q}}}_{\epsilon, t}                                                     \\
-		\dot{\boldsymbol{q}}_{\omega,t}          & = \frac{1}{2}\hat{\boldsymbol{q}}_{est,t-1} \otimes \boldsymbol{p}(\boldsymbol{\omega}_y)                                                     \\
-		\dot{\hat{\boldsymbol{q}}}_{\epsilon, t} & = \frac{\nabla f(\hat{\boldsymbol{q}}_{est,t- 1}, \boldsymbol{a}_y)}{||\nabla f(\hat{\boldsymbol{q}}_{est,t - 1}, \boldsymbol{a}_y)||} \\
+		\hat{\boldsymbol{q}}_{k}                 & = \hat{\boldsymbol{q}}_{k-1} + \dot{\hat{\boldsymbol{q}}}_{k}\Delta t                                                           \\
+		\dot{\hat{\boldsymbol{q}}}_{k}           & = \dot{\boldsymbol{q}}_{\omega,k} - \beta \dot{\hat{\boldsymbol{q}}}_{\epsilon, k}                                              \\
+		\dot{\boldsymbol{q}}_{\omega,k}          & = \frac{1}{2}\hat{\boldsymbol{q}}_{k-1} \otimes \boldsymbol{p}(\boldsymbol{\omega}_y)                                           \\
+		\dot{\hat{\boldsymbol{q}}}_{\epsilon, k} & = \frac{\nabla f(\hat{\boldsymbol{q}}_{k - 1}, \boldsymbol{a}_y)}{||\nabla f(\hat{\boldsymbol{q}}_{k - 1}, \boldsymbol{a}_y)||} \\
 	\end{aligned}
 	\label{eq:madgwick_filter_dynamics}
 \end{equation}
@@ -186,6 +196,12 @@ This differs from the other algorithms, where the correction is proportional to 
 Two consequences follow.
 Large errors are removed at a constant rate instead of an exponentially decaying one, and close to the solution the correction does not become smaller, so the estimate keeps being displaced by about $\beta\Delta t$ in every step.
 
+% Tak samo sprawdzić czy się zgadza, tu raczej powinno być dobrze
+{
+	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\input{tikz/madgwick.tex}
+}
+
 \newpage
 \section{Extended Kalman Filter}
 
@@ -193,7 +209,7 @@ The Extended Kalman Filter is a generalization of the classic linear Kalman obse
 
 The discrete observer state transition and observation models are defined as follows:
 \begin{equation}
-	\begin{aligned} 
+	\begin{aligned}
 		\boldsymbol{x}_{k} & = f(\boldsymbol{x}_{k-1}, \boldsymbol{u}_{k-1}) + \boldsymbol{w}_{k-1} \\
 		\boldsymbol{z}_{k} & = h(\boldsymbol{x}_{k}) + \boldsymbol{v}_{k}                           \\
 	\end{aligned}
@@ -266,9 +282,9 @@ where $\boldsymbol{p}(\boldsymbol{\omega}) = [0,\ \omega_x,\ \omega_y,\ \omega_z
 The normalization is not included in the Jacobian, which is computed for the unnormalized update only:
 \begin{equation}
 	\boldsymbol{F}_k = \begin{bmatrix}
-		1                               & -\frac{1}{2}\omega_{x}\Delta t & -\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t \\
-		\frac{1}{2}\omega_{x}\Delta t & 1                                & \frac{1}{2}\omega_{z}\Delta t  & -\frac{1}{2}\omega_{y}\Delta t \\
-		\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t & 1                                & \frac{1}{2}\omega_{x}\Delta t  \\
+		1                             & -\frac{1}{2}\omega_{x}\Delta t & -\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t \\
+		\frac{1}{2}\omega_{x}\Delta t & 1                              & \frac{1}{2}\omega_{z}\Delta t  & -\frac{1}{2}\omega_{y}\Delta t \\
+		\frac{1}{2}\omega_{y}\Delta t & -\frac{1}{2}\omega_{z}\Delta t & 1                              & \frac{1}{2}\omega_{x}\Delta t  \\
 		\frac{1}{2}\omega_{z}\Delta t & \frac{1}{2}\omega_{y}\Delta t  & -\frac{1}{2}\omega_{x}\Delta t & 1
 	\end{bmatrix}
 \end{equation}
@@ -295,8 +311,8 @@ Because $\boldsymbol{Q}$ scales with $\Delta t^2$, while the measurement noise c
 
 \begin{equation}
 	K \approx \sqrt{Q_s/R} = \frac{\sigma_\omega \Delta t}{\sqrt{R}}
-\quad\Rightarrow\quad
-\frac{K}{\Delta t} = \frac{\sigma_\omega}{\sqrt{R}}
+	\quad\Rightarrow\quad
+	\frac{K}{\Delta t} = \frac{\sigma_\omega}{\sqrt{R}}
 \end{equation}
 
 
@@ -309,16 +325,18 @@ Only its direction is used, so the measurement is normalized to a unit vector:
 \end{equation}
 The predicted measurement is computed by rotating the global gravity vector ${}^{W}\boldsymbol{g} = [0\ 0\ 1]^T$ into the body frame using the predicted orientation:
 \begin{equation}
-	\begin{aligned}
-		\tilde{\boldsymbol{y}}_k & = \boldsymbol{z}_k - h(\hat{\boldsymbol{q}}_{k|k-1})                                                         \\
-		h(\boldsymbol{q})        & = \mathbf{R}^T(\boldsymbol{q})\ {}^{W}\boldsymbol{g} =
-		\begin{bmatrix}
-			2(q_1 q_3 - q_0 q_2)          \\
-			2(q_0 q_1 + q_2 q_3)          \\
-			q_0^2 - q_1^2 - q_2^2 + q_3^2
-		\end{bmatrix}
-	\end{aligned}
+	\tilde{\boldsymbol{y}}_k  = \boldsymbol{z}_k - h(\hat{\boldsymbol{q}}_{k|k-1})
 \end{equation}
+
+\begin{equation}
+	h(\boldsymbol{q})         = \mathbf{R}^T(\boldsymbol{q})\ {}^{W}\boldsymbol{g} =
+	\begin{bmatrix}
+		2(q_1 q_3 - q_0 q_2) \\
+		2(q_0 q_1 + q_2 q_3) \\
+		q_0^2 - q_1^2 - q_2^2 + q_3^2
+	\end{bmatrix}
+\end{equation}
+
 The Jacobian of the observation model, evaluated at $\hat{\boldsymbol{q}}_{k|k-1}$, is:
 \begin{equation}
 	\boldsymbol{H}_k = \begin{bmatrix}
@@ -328,3 +346,5 @@ The Jacobian of the observation model, evaluated at $\hat{\boldsymbol{q}}_{k|k-1
 	\end{bmatrix}
 \end{equation}
 The measurement noise covariance is expressed in units of the normalized accelerometer vector.
+
+\input{tikz/ekf.tex}

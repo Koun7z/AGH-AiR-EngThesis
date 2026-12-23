@@ -719,6 +719,8 @@ The percentage values are relative to the result of the same algorithm at full s
 The datasets differ in the type of motion, which is important for the interpretation.
 Robot 1 consists mostly of rotations with minimal linear movement, Robot 2 contains fast movement with rotations around all axes, and in Robot 3 the sensor faces up and is accelerated in the horizontal plane.
 
+% To trzeba skrócić
+
 \paragraph*{Without anti-aliasing.}
 This variant shows the effect of the sample rate itself, with the addition of aliasing.
 Reducing the sample rate from \SI{790}{\hertz} to \SI{395}{\hertz} changed the error by no more than about \SI{10}{\percent} for every algorithm and dataset, so at high rates the error does not depend noticeably on the sample rate.
@@ -735,7 +737,7 @@ On Robot 3 this floor is clearly visible: with anti-aliasing, the error of all a
 Comparing both halves of Tab. \ref{tab:sample_rate_results_combined} shows that the anti-aliasing filter has a larger effect on the accuracy than the sample rate itself in the high-rate range.
 On Robot 1, it reduced the error of every algorithm by \SIrange{24}{55}{\percent} at \SI{395}{\hertz} and \SI{197.5}{\hertz}.
 Because removing samples without filtering at \SI{395}{\hertz} did not change the error compared to full rate, this improvement is caused by the filter and not by the lower sample rate.
-The filter removes the content between about \SI{200}{\hertz} and \SI{395}{\hertz}, which the sensor's own filtering leaves in the signal, so this band must contain components that degrade the estimates, probably robot vibrations or sensor noise.
+The filter removes the content between about \SI{200}{\hertz} and \SI{395}{\hertz}, which the sensor's own filtering leaves in the signal.
 The accelerometer signal contains a large component above \SI{200}{\hertz}, with an RMS of \SI{0.23}{g} on Robot 1 and \SI{0.29}{g} on Robot 2, but only \SI{0.09}{g} on Robot 3 (Tab. \ref{tab:datasets}). The gyroscope signal contains almost no content in this band.
 
 This also means that the lower errors at \SIrange{395}{98.8}{\hertz} compared to full rate in the anti-aliased half of the table are not evidence that a lower sample rate is better.

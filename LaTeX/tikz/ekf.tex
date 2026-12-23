@@ -1,0 +1,104 @@
+\begin{figure}[H]
+    \centering
+    \resizebox{\tikzwidth}{!}{%
+        \begin{tikzpicture}[
+            >=Stealth,
+            thick,
+            block/.style={
+                draw,
+                rectangle,
+                minimum height=1.15cm,
+                inner xsep=8pt,
+                align=center
+            },
+            smallblock/.style={
+                draw,
+                rectangle,
+                minimum width=0.85cm,
+                minimum height=0.85cm,
+                align=center
+            },
+            gain/.style={
+                draw,
+                isosceles triangle,
+                isosceles triangle apex angle=60,
+                shape border rotate=0,
+                minimum width=1.25cm,
+                minimum height=1.25cm,
+                text width=0.65cm,
+                inner sep=0pt,
+                align=center
+            },
+            sum/.style={
+                draw,
+                circle,
+                minimum size=0.85cm,
+                inner sep=0pt
+            },
+            dot/.style={
+                fill,
+                circle,
+                inner sep=1.5pt
+            }
+        ]
+
+            % --- Top Row: Prediction & State Update ---
+            \node[block] (pred_f) at (0, 0) {$f(\hat{\boldsymbol{q}}_{k-1|k-1},\,\boldsymbol{\omega}_{y,k-1})$};
+            \draw[<-] (pred_f.west) -- ++(-1.45, 0) node[midway, above=2pt] {$\boldsymbol{\omega}_{y,k-1}$};
+
+            \node[sum, right=1.6cm of pred_f] (sum_upd) {};
+            \draw (sum_upd.north west) -- (sum_upd.south east) (sum_upd.north east) -- (sum_upd.south west);
+            \node[font=\scriptsize] at ($(sum_upd.center) + (-0.25, 0)$) {$+$};
+            \node[font=\scriptsize] at ($(sum_upd.center) + (0, -0.25)$) {$+$};
+
+            \draw[->] (pred_f.east) -- (sum_upd.west) node[midway, above=2pt] {$\hat{\boldsymbol{q}}_{k|k-1}$};
+
+            \node[block, right=1.0cm of sum_upd, minimum width=1.2cm] (norm_q) {$\dfrac{\boldsymbol{q}}{\|\boldsymbol{q}\|}$};
+            \draw[->] (sum_upd.east) -- (norm_q.west);
+
+            % Output & Feedback Delay Tap
+            \coordinate (q_branch) at ($(norm_q.east) + (0.75, 0)$);
+            \draw[->] (norm_q.east) -- ++(1.75, 0) node[pos=0.72, above=2pt] {$\hat{\boldsymbol{q}}_{k|k}$};
+            \node[dot] at (q_branch) {};
+
+            \node[smallblock] (z_delay) at ($(q_branch) + (0, 1.55)$) {$z^{-1}$};
+            \draw (q_branch) -- (z_delay.south);
+            \draw[->] (z_delay.north) -- ++(0, 0.45) -| (pred_f.north) node[pos=0.25, above=2pt] {$\hat{\boldsymbol{q}}_{k-1|k-1}$};
+
+            % --- Middle Row: Kalman Gain & Covariance Propagation ---
+            \node[block, below=1.15cm of pred_f] (cov_ekf) {Covariance \& Gain\\$\boldsymbol{P}_{k|k-1},\,\boldsymbol{S}_k,\,\boldsymbol{K}_k,\,\boldsymbol{P}_{k|k}$};
+            \node[gain, at={(sum_upd.center |- cov_ekf.center)}] (k_gain) {$\boldsymbol{K}_k$};
+
+            \draw[->] (cov_ekf.east) -- (k_gain.west);
+            \draw[->] (k_gain.north) -- (sum_upd.south);
+
+            % Tap predicted quaternion into measurement model h(q)
+            \coordinate (pred_tap) at ($(pred_f.east)!0.42!(sum_upd.west)$);
+            \node[dot] at (pred_tap) {};
+
+            % --- Bottom Row: Predicted Observation & Innovation ---
+            % Lowered to -4.25 so y_tilde has plenty of breathing room above meas_h
+            \node[block, anchor=west] (meas_h) at ($(pred_tap) + (0.65, -4.45)$) {$h(\hat{\boldsymbol{q}}_{k|k-1}) = \mathbf{R}^T(\hat{\boldsymbol{q}}_{k|k-1})\,{}^{W}\boldsymbol{g}$};
+            \draw[->] (pred_tap) |- (meas_h.west);
+
+            \node[sum, right=0.85cm of meas_h] (sum_inn) {};
+            \draw (sum_inn.north west) -- (sum_inn.south east) (sum_inn.north east) -- (sum_inn.south west);
+            \node[font=\scriptsize] at ($(sum_inn.center) + (-0.25, 0)$) {$-$};
+            \node[font=\scriptsize] at ($(sum_inn.center) + (0, -0.25)$) {$+$};
+
+            \draw[->] (meas_h.east) -- (sum_inn.west);
+
+            % Route innovation y_tilde in the open gap below k_gain.south
+            \coordinate (ytilde_turn) at ($(k_gain.south) + (0, -0.55)$);
+            \draw[->] (sum_inn.north) |- (ytilde_turn) node[pos=0.72, above=2pt] {$\tilde{\boldsymbol{y}}_k$} -- (k_gain.south);
+
+            % Accelerometer Normalization feeding bottom of innovation junction
+            \node[block, minimum width=1.2cm] (norm_a) at (cov_ekf.west |- {$(meas_h.south) + (0, -0.8)$}) {$\dfrac{\boldsymbol{a}}{\|\boldsymbol{a}\|}$};
+            \draw[<-] (norm_a.west) -- ++(-1.45, 0) node[midway, above=2pt] {$\boldsymbol{a}_{y,k}$};
+            \draw[->] (norm_a.east) -| (sum_inn.south) node[pos=0.22, above=2pt] {$\boldsymbol{z}_k$};
+
+        \end{tikzpicture}%
+    }
+    \caption{Block diagram representation of the Extended Kalman Filter (EKF) for IMU attitude estimation.}
+    \label{fig:ekf_filter}
+\end{figure}

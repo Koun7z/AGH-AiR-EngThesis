@@ -1,0 +1,102 @@
+\begin{figure}[H]
+    \centering
+    \resizebox{\tikzwidth}{!}{%
+        \begin{tikzpicture}[
+            >=Stealth,
+            thick,
+            block/.style={
+                draw,
+                rectangle,
+                minimum height=1.15cm,
+                inner xsep=8pt,
+                align=center
+            },
+            gain/.style={
+                draw,
+                isosceles triangle,
+                isosceles triangle apex angle=60,
+                shape border rotate=0,
+                minimum width=1.25cm,
+                minimum height=1.25cm,
+                text width=0.65cm,
+                inner sep=0pt,
+                align=center
+            },
+            sum/.style={
+                draw,
+                circle,
+                minimum size=0.85cm,
+                inner sep=0pt
+            },
+            dot/.style={
+                fill,
+                circle,
+                inner sep=1.5pt
+            }
+        ]
+
+            % --- Top Row: Summing Junction, Kinematics, Integrator & Normalization ---
+            \node[sum] (sum) at (0, 0) {};
+            \draw (sum.north west) -- (sum.south east) (sum.north east) -- (sum.south west);
+            \node[font=\scriptsize] at ($(sum.center) + (0, 0.25)$) {$+$};
+            \node[font=\scriptsize] at ($(sum.center) + (-0.25, 0)$) {$+$};
+            \node[font=\scriptsize] at ($(sum.center) + (0, -0.25)$) {$-$};
+
+            % Proportional gain aligned at the exact same height as sum
+            \node[gain, left=1.0cm of sum] (kp_gain) {$k_p$};
+            \draw[->] (kp_gain.east) -- (sum.west);
+
+            % Forward path: Kinematics -> Integrator -> Normalization
+            \node[block, right=1.0cm of sum] (quat_kin) {$\frac{1}{2}\hat{\boldsymbol{q}} \otimes \boldsymbol{p}(\cdot)$};
+            \node[block, right=1.05cm of quat_kin, minimum width=1.2cm] (int_q) {$\displaystyle\int \mathrm{d}t$};
+            \node[block, right=0.85cm of int_q, minimum width=1.2cm] (norm) {$\dfrac{\boldsymbol{q}}{\|\boldsymbol{q}\|}$};
+
+            \draw[->] (sum.east) -- (quat_kin.west);
+            \draw[->] (quat_kin.east) -- (int_q.west) node[midway, above=2pt] {$\dot{\hat{\boldsymbol{q}}}$};
+            \draw[->] (int_q.east) -- (norm.west);
+
+            % Output & Feedback Tap
+            \coordinate (q_branch) at ($(norm.east) + (0.75, 0)$);
+            \draw[->] (norm.east) -- ++(1.75, 0) node[pos=0.72, above=2pt] {$\hat{\boldsymbol{q}}$};
+            \node[dot] at (q_branch) {};
+
+            % Feedback from q_hat to quaternion kinematics
+            \draw[->] (q_branch) |- ($(quat_kin.north) + (0, 0.65)$) -- (quat_kin.north);
+
+            % --- Middle Row: Integral Bias Branch ---
+            \node[block, below=1.15cm of sum, minimum width=1.2cm] (int_b) {$\displaystyle\int \mathrm{d}t$};
+            \node[gain, at={(kp_gain.center |- int_b.center)}] (ki_gain) {$-k_I$};
+
+            \draw[->] (ki_gain.east) -- (int_b.west) node[midway, above=2pt] {$\dot{\hat{\boldsymbol{b}}}$};
+            \draw[->] (int_b.north) -- (sum.south) node[midway, left=3pt] {$\hat{\boldsymbol{b}}$};
+
+            % --- Bottom Row: Accelerometer Normalization, Cross-Product & Estimated Reference ---
+            \node[sum, below=1.05cm of ki_gain, xshift=-0.8cm] (cross) {$\times$};
+            \node[block, left=0.85cm of cross, minimum width=1.2cm] (norm_a) {$\dfrac{\boldsymbol{a}}{\|\boldsymbol{a}\|}$};
+
+            \coordinate (a_in_start) at ($(norm_a.west) + (-1.05, 0)$);
+            \draw[->] (a_in_start) -- (norm_a.west) node[midway, above=2pt] {$\boldsymbol{a}_y$};
+            \draw[->] (norm_a.east) -- (cross.west) node[midway, above=2pt] {$\boldsymbol{v}$};
+
+            % Gyroscope input entering top of sum (left-aligned with a_y input)
+            \coordinate (sum_top_turn) at ($(sum.north) + (0, 0.55)$);
+            \draw[->] (sum_top_turn -| a_in_start) -- (sum_top_turn) node[pos=0.25, above=2pt] {$\boldsymbol{\omega}_y$} -- (sum.north);
+
+            % Estimated reference vector block placed below int_q
+            \node[block] (rot_v) at (int_q.center |- cross.center) {$\boldsymbol{R}^T(\hat{\boldsymbol{q}})\boldsymbol{g}$};
+            \draw[->] (q_branch) |- (rot_v.east);
+            \draw[->] (rot_v.west) -- (cross.east) node[midway, above=2pt] {$\hat{\boldsymbol{v}}$};
+
+            % Error signal omega rising cleanly on the left to feed both -k_I and k_p
+            \coordinate (omega_split) at (cross.north |- ki_gain.west);
+            \draw (cross.north) -- (omega_split) node[midway, left=3pt] {$\boldsymbol{\omega}$};
+            \node[dot] at (omega_split) {};
+
+            \draw[->] (omega_split) -- (ki_gain.west);
+            \draw[->] (omega_split) |- (kp_gain.west);
+
+        \end{tikzpicture}%
+    }
+    \caption{Block diagram representation of the Mahony explicit complementary filter.}
+    \label{fig:mahony_filter}
+\end{figure}

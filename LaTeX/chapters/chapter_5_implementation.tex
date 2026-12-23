@@ -34,8 +34,8 @@ The original paper also uses an opposite rotation quaternion convention to the o
 Additionally, in system \eqref{eq:acc_correction_system}, Valenti \textit{et. al.} assumes that ${}^Wg_{p,z}$ will never approach the value of \num{-1} which is a singularity for the solution, stating "... the delta quaternion is applied at each step to correct the small deviation
 between the predicted gravity and the real gravity. Therefore, the value of $g_z$ [${}^Wg_{p,z}$] will always be very close to 1." This assumption completely disregards the possibility of large initialization error or sudden forced acceleration downwards exceeding 1g, which is a common case in eg. smartwatch on hand of a running person, a racing drone performing a fast descent. To avoid getting close to the singularity, the algorithm uses both possible solutions \eqref{eq:acc_correction_solution}, which were also provided by Valenti \textit{et. al.} but disregarded in complementary filter derivation.
 
-\paragraph*{Madgwick \cite{Madgwick2010AnEO}}
-The equations \eqref{eq:madgwick_filter_dynamics}, have a singularity in the case when $\nabla f(\hat{\boldsymbol{q}}_{est,t - 1}, \boldsymbol{a}_y)$ is equal to zero. This can happen when the accelerometer measurement is perfectly aligned with the expected gravity vector in the sensor frame. To prevent this additional check is performed and the $\dot{\hat{\boldsymbol{q}}}_{\epsilon, t}$ is set to zero.
+\paragraph*{Madgwick \cite{Madgwick2011ICORR}}
+The equations \eqref{eq:madgwick_filter_dynamics}, have a singularity in the case when $\nabla f(\hat{\boldsymbol{q}}_{k - 1}, \boldsymbol{a}_y)$ is equal to zero. This can happen when the accelerometer measurement is perfectly aligned with the expected gravity vector in the sensor frame. To prevent this additional check is performed and the $\dot{\hat{\boldsymbol{q}}}_{\epsilon, t}$ is set to zero.
 
 \paragraph*{EKF}
 
