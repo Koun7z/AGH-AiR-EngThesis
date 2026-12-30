@@ -497,7 +497,7 @@ def generate_grouped_results():
         ax[i].plot(df_ref["Time_s"], err_angle_acc_cutoff, label=f"Dynamic gain on")
         ax[i].grid(True)
         ax[i].legend(loc="upper left")
-        ax[i].set_ylabel(f"Robot {i}")
+        ax[i].set_ylabel(f"Robot {i + 1}")
 
     ax[2].set_xlabel("Time [s]")
     fig.align_labels(ax)
