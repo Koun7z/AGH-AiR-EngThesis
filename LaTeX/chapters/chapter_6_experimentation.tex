@@ -1,19 +1,19 @@
 \chapter{Experimentation}
 
 In this chapter, the test data acquisition and preparation process will be described in detail.
-The chapter will then present the results of the experiments and evaluation of the implemented algorithms.
+The chapter will then present the results of the experiments and the evaluation of the algorithms implemented.
 
-The evaluation of implemented algorithms was performed on manually collected data.
-Created data set consists of reading collected from an IMU sensor mounted as a tool of 6 degrees of freedom robotic arm. The readings from manipulator joint encoders serves as the reference for the orientation of the IMU sensor.
+The evaluation was performed on manually collected data.
+This data set consists of readings collected from an \ac{imu} sensor mounted as a tool of a 6 \ac{dof} robotic arm. The readings from manipulator joint encoders serve as a reference for the orientation of the IMU sensor.
 
 \section{Equipment}
 
-Every experimental dataset was collected using a Mitsubishi RV-2F-D robotic arm, and a STMicroelectronics LSM6DSOX IMU sensor.
-The robot movement was programmed using RT ToolBox3 software in MELFA Basic V language.
-Robot and sensor used during test are shown in Fig. \ref{fig:robot}.
+Each experimental data set was collected using a Mitsubishi \texttt{RV-2F-D} robotic arm and an STMicroelectronics \texttt{LSM6DSOX} \ac{imu} sensor.
+The robot movement was programmed using the RT ToolBox3 software and the MELFA Basic V language.
+The robot and sensor used during testing are shown in Fig. \ref{fig:robot}.
 This setup allowed for precise and repeatable control of the robot's movements.
-The IMU sensor was part of the \textit{Sensor Tile.box} development kit.
-The manufacturer provided \textit{High Speed Datalog} firmware was used for collecting the inertial data.
+The IMU sensor was part of the \textit{Sensor Tile.box} development kit, and 
+the manufacturer provided \textit{High Speed Datalog} firmware was used for collecting inertial data.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{../img/robot.jpg}
@@ -23,8 +23,8 @@ The manufacturer provided \textit{High Speed Datalog} firmware was used for coll
 
 \section{Data Preparation}
 
-Data from the robot arm consists of joint angles of each rotation axis as well as end effector position and orientation.
-RV-2F-D robot paired with RT ToolBox3 allows for real time data collection with a frequency of around \SI{280}{\Hz} and precision of \SI{0.001}{\degree}.
+Data from the robot arm consist of joint angles of each rotation axis as well as end effector position and orientation.
+The \texttt{RV-2F-D} robot paired with RT ToolBox3 allows real-time data collection with a frequency of around \SI{280}{\Hz} and a precision of \SI{0.001}{\degree}~\cite{mitsubishi_rv2fd_spec, mitsubishi_rttoolbox3}.
 
 \begin{table}[H]
 	\centering
@@ -34,21 +34,21 @@ RV-2F-D robot paired with RT ToolBox3 allows for real time data collection with 
 		Data                     & format, unit                  & precision           \\
 		\midrule
 		Joint angles             & \SI{}{\degree}                & \SI{0.001}{\degree} \\
-		End effector position    & Base coordinates, \SI{}{\mm}  & \SI{0.001}{\meter}  \\
+		End effector position    & Base coordinates, \SI{}{\mm}  & \SI{0.001}{\milli\meter}  \\
 		End effector orientation & Extrinsic xyz, \SI{}{\degree} & \SI{0.001}{\degree} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
 Because the end effector orientation is given in Euler angles, its usefulness is limited by the potential for singularities in this representation.
-Therefore, the orientation used as reference for the algorithms evaluation was calculated directly from the joint angles using forward kinematics.
+Therefore, the orientation used as reference was calculated directly from the joint angles using forward kinematics.
 This approach ensures that there will be no singularities or discontinuities in the reference data.
-Methods for calculating the forward kinematics are described in \cite{Denavit1955} and \cite{Craig1986}.
-The modified Denavit-Hartenberg parameters of the robot arm are shown in Tab. \ref{tab:mdh_params}.
+The methods for calculating forward kinematics are described in \cite{Denavit1955} and \cite{Craig1986}.
+The modified Denavit-Hartenberg parameters (Craig convention) of the robot arm are shown in Tab. \ref{tab:mdh_params}.
 
 \begin{table}[H]
 	\centering
-	\caption{Modified Danevit-Hartenberg parameters of Mitsubishi RV-2F-D robot arm, including mounted tool (J7)}
+	\caption{Modified Denavit-Hartenberg parameters of Mitsubishi \texttt{RV-2F-D} robot arm, including mounted tool (J7)}
 	\label{tab:mdh_params}
 	\begin{tabular}{c|rrrr}
 		\toprule
@@ -65,7 +65,7 @@ The modified Denavit-Hartenberg parameters of the robot arm are shown in Tab. \r
 	\end{tabular}
 \end{table}
 
-The end effector pose can be then calculated using the following formulas \cite{Craig1986}:
+The end effector pose can be calculated using the following formulas \cite{Craig1986}:
 
 \begin{equation}
 	\begin{aligned}
@@ -85,7 +85,9 @@ The end effector pose can be then calculated using the following formulas \cite{
 	\label{eq:fk_prod}
 \end{equation}
 
-Example robot tool position and orientation, from one of the experiments calculated using eq. \eqref{eq:fk} and eq. \eqref{eq:fk_prod} are presented in Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} respectively.
+\newpage
+
+Example robot tool position and orientation, from one of the experiments calculated using eq. \eqref{eq:fk} and eq. \eqref{eq:fk_prod} are presented on Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} respectively.
 Tool orientation has been presented in extrinsic xyz Euler angles and unrolled for easier visual interpretation.
 Euler angle representation was not used in any calculations, only for visualization purposes.
 
@@ -103,10 +105,10 @@ Euler angle representation was not used in any calculations, only for visualizat
 	\label{fig:fk_eg_orient}
 \end{figure}
 
-Data from the LSM6DSOX IMU consists of 3-axis linear acceleration and 3-axis angular velocity readings.
+Data from the \texttt{LSM6DSOX} IMU consist of 3-axis linear acceleration and 3-axis angular velocity readings.
 The IMU sensor was configured to collect data with a frequency of \SI{833}{\hertz} but the actual reading frequency was around \SI{789}{\hertz}.
 The IMU sensor was mounted on the end of the robot arm, and its orientation was aligned with the robot's end effector coordinate system.
-Resolution of the LSM6DSOX IMU is 16-bit \cite{lsm6dsox}.
+The resolution of the \texttt{LSM6DSOX} IMU is \SI{16}{\bit} \cite{lsm6dsox}.
 
 \begin{table}[H]
 	\centering
@@ -122,8 +124,8 @@ Resolution of the LSM6DSOX IMU is 16-bit \cite{lsm6dsox}.
 \end{table}
 
 Example IMU data from the same experiment as the robot data presented on Fig. \ref{fig:fk_eg_pos} and Fig. \ref{fig:fk_eg_orient} is shown on Fig. \ref{fig:acc_data} and Fig. \ref{fig:gyro_data}.
-The presented data shows both raw and filtered readings to highlight the amount of noise introduced by the measurement environment and the sensor itself.
-The filtering was performed using a second order Butterworth low pass filter with a cutoff frequency of \SI{30}{\hertz} and applied to the data in forward and reverse directions.
+The presented data show both raw and filtered readings to highlight the amount of noise introduced by the measurement environment and the sensor itself.
+Filtering was performed using a second order Butterworth low pass filter with a cutoff frequency of \SI{30}{\hertz} and applied to the data in forward and reverse directions.
 The same filtering was applied during data synchronization.
 
 \begin{figure}[H]
@@ -140,26 +142,26 @@ The same filtering was applied during data synchronization.
 	\label{fig:gyro_data}
 \end{figure}
 
-Each experiment performed with the robot consisted of 3 distinct sections.
-The first section was the accelerometer calibration, which was performed by placing the IMU sensor in 6 different orientations corresponding to each axis of the accelerometer being aligned with and against the up direction of the robot base coordinate frame.
+Each experiment performed consisted of 3 distinct sections.
+The first section was the accelerometer calibration, which was performed by placing the \ac{imu} sensor in 6 different orientations corresponding to each axis of the accelerometer being aligned with and against the up direction of the robot base coordinate frame.
 The second section was the synchronization sequence.
-Its marked with dashed vertical lines on the Fig. \ref{fig:fk_eg_pos} and fig. \ref{fig:acc_data}.
+Its time span is marked with dashed vertical lines in Fig. \ref{fig:fk_eg_pos} and fig. \ref{fig:acc_data}.
 The manipulator was programmed to perform a fast movement of the tool in the Z axis, back and forth.
-This movement should result in acceleration reading with large peak to peak values in only the Z axis of the IMU.
+This movement should result in an acceleration reading with large peak to peak values in only the Z axis of the \ac{imu}.
 Those peaks will later be used to synchronize both measurements to the same time base.
-The third section was the actual experiment, where the robot was programmed to perform a series of different movements.
+The third section was the actual experiment, in which the robot was programmed to perform a series of different movements.
 
 \subsection{Calibration of IMU data}
 
-To ensure the best performance of any estimation algorithm, the input data should reflect real object state as accurately as possible.
-Calibration is a basic way of improving the quality of measurements.
+To ensure the best performance of any estimation algorithm, the input data should reflect the real object state as accurately as possible.
+Calibration is a basic way to improve the quality of the measurements.
 
 Accelerometer calibration was performed using a simple two point method.
-Acceleration readings corresponding to the up and down directions of reference coordinate frame were collected for each sensor axis.
+Acceleration readings corresponding to the up and down directions of the reference coordinate frame were collected for each sensor axis.
 The readings were then used to calculate the offset and scale factor for each axis.
-The calibration data has been gathered in the first section of each experiment, as described in the previous section.
-Data fragments where the IMU sensor was correctly aligned and stationary were manually selected and samples from those fragments were averaged to obtain the up and down acceleration readings for each direction.
-Accelerometer scale and bias values were calculated using the following formulas:
+The calibration data were gathered in the first section of each experiment, as described in the previous section.
+Data fragments where the \ac{imu} sensor was correctly aligned and stationary were manually selected and samples from those fragments were averaged to obtain the up and down acceleration readings for each direction.
+The acceleration scale and bias values were calculated using the following formulas.
 
 \begin{equation}
 	\boldsymbol{a}_\text{cal} = \boldsymbol{S} \cdot (\boldsymbol{a}_\text{raw} - \boldsymbol{b})
@@ -177,21 +179,23 @@ Accelerometer scale and bias values were calculated using the following formulas
 	\end{bmatrix}
 \end{equation}
 
-For gyroscope data only initial bias was calculated from averaged reading of stationary sensor with the Z axis facing up.
+For gyroscope data, only initial bias was calculated from the averaged reading of the stationary sensor with the Z axis facing up.
 The scale factor was not calculated.
 
 \begin{equation}
 	\boldsymbol{\omega}_\text{cal} = \boldsymbol{\omega}_\text{raw} - \boldsymbol{b}
 \end{equation}
 
+\newpage
+
 \subsection{Synchronization of IMU and Robot Data}
 
-Both the robot joint angles and IMU data were collected independently and require synchronization.
+Both the robot joint angles and the \ac{imu} data were collected independently and require synchronization.
 Additionally, the robot sample rate varied slightly between experiments, which is not reflected in the timestamps of the data collected using \texttt{RT Toolbox3}.
-Because of this, synchronization of the data was performed as a recursive 2 step process.
+Because of this, synchronization was performed as a recursive 2-step process.
 
-First, the global offset (lag) of the IMU data relative to the robot data is found.
-The global lag $\hat{k}_\text{lag}$ can be estimated as the  maximum of the cross-correlation function \cite{Knapp1976}.
+First, the global offset (lag) of the \ac{imu} data relative to the robot data is found.
+The global lag $\hat{k}_\text{lag}$ can be estimated as the maximum of the cross-correlation function \cite{Knapp1976}.
 
 \begin{equation}
 	\hat{k}_\text{lag} = \arg\max_k \Phi_{xy}[k]
@@ -200,8 +204,8 @@ The global lag $\hat{k}_\text{lag}$ can be estimated as the  maximum of the cros
 To get the correct result, cross-correlated signals need to measure the same physical quantity.
 Acceleration measurement was used for this task.
 Estimation of the accelerometer readings can be obtained by calculating the second derivative of the end effector position.
-A common method for calculating derivatives of potentially noisy discrete data is to use the Savitzky-Golay filter \cite{Savitzky1964}.
-The real accelerometer readings were filtered and resampled to the assumed sample rate of robot data (\SI{280}{\hertz} initially).
+A common method for calculating the derivatives of potentially noisy discrete data is to use the Savitzky-Golay filter \cite{Savitzky1964}.
+The real accelerometer readings were filtered and resampled to the assumed sample rate of the robot data (\SI{280}{\hertz} initially).
 Manually selected and normalized fragments of the IMU and estimated robot Z axis acceleration data were used to calculate the cross-correlation.
 
 Linear cross-correlation of two discrete signals $x[n]$ and $y[m]$ is defined as:
@@ -217,12 +221,11 @@ for $k = -(M - 1),\ldots,(N - 1)$, where $N$ is the length of $x$, $M$ is the le
 	\label{fig:synchronization_process}
 \end{figure}
 
-
-In the second step the sum of Pearson product-moment correlation coefficients is calculated from all axes of the IMU and estimated robot acceleration data.
+In the second step, the sum of Pearson product-moment correlation coefficients is calculated from all axes of the \ac{imu} and estimated robot acceleration data.
 This coefficient will be a measure of similarity between the two datasets \cite{Benesty2009}.
 
 This process is repeated for a range of sample rates around the initial assumption of \SI{280}{\hertz}.
-A sample rate resulting in the highest correlation coefficient is selected as the final sample rate of the robot data and used for calculating the IMU signal lag.
+A sample rate resulting in the highest correlation coefficient is selected as the final sample rate of the robot data and used to calculate the lag of the \ac{imu} signal.
 
 \begin{table}[H]
 	\centering
@@ -238,18 +241,20 @@ A sample rate resulting in the highest correlation coefficient is selected as th
 	\end{tabular}
 \end{table}
 
-The final dataset consists of IMU data and reference orientation calculated using \eqref{eq:fk} and \eqref{eq:fk_prod} expressed in quaternion form.
-Reference orientation was upsampled using spherical linear interpolation \eqref{eq:slerp} to enable comparison of results on every IMU sample.
-IMU data in the final dataset was left unfiltered to simulate real time acquisition and processing.
+The final data set consists of the \ac{imu} data and the reference orientation calculated using \eqref{eq:fk} and \eqref{eq:fk_prod} expressed in quaternion form.
+The reference orientation was upsampled using spherical linear interpolation \eqref{eq:slerp} to allow comparison of results on every \ac{imu} sample.
+The \ac{imu} data in the final dataset was left unfiltered to simulate real time acquisition and processing.
+
+\newpage
 
 \section{Test Methodology}
 
-Evaluation of implemented algorithms was split into two parts.
-The first part focuses on accuracy of the orientation estimation, while the second part on performance of the algorithms in terms of processing time and memory usage.
+The evaluation of the algorithms was divided into two parts.
+The first part focused on accuracy of the orientation estimation, while the second part focused on performance of the algorithms in terms of processing time and memory usage.
 
 All code used for evaluation compiles on both embedded Arm and desktop amd64 platforms without any modifications or platform specific code.
-This makes it possible to perform accuracy evaluation on a desktop platform.
-Performance evaluation will focus on the embedded platform but a brief summary of amd64 platform performance will also be provided to highlight certain properties of modern compilers and their interactions with implementation details of selected algorithms.
+This makes it possible to perform the accuracy evaluation on a desktop computer to simplify the process.
+Performance evaluation will focus on the embedded platform, but a brief summary of amd64 performance will also be provided to highlight certain properties of modern compilers and their interactions with implementation details of selected algorithms.
 
 
 \begin{table}[H]
@@ -272,6 +277,7 @@ Performance evaluation will focus on the embedded platform but a brief summary o
 	\end{tabular}
 \end{table}
 
+\newpage
 
 \section{Hardware and software setup}
 
@@ -283,7 +289,7 @@ Performance evaluation will focus on the embedded platform but a brief summary o
 		\toprule
 		CPU               & Architecture     & Details                & Software stack                       & Comments                                                                                                            \\
 		\midrule
-		STM32F411RE       & Arm v7 Cortex-M4 & \SI{32}{\bit}, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a \SI{32}{\bit} \ac{fpu} capable of 14 cycle, pipelined division and square root operations \cite{cortexm4}. \\
+		STM32F411RE       & Arm v7 Cortex-M4 & \SI{32}{\bit}, \SI{100}{\MHz} & Arm GNU none eabi toolchain (16.2.0) & Medium performance embedded platform equipped with a \SI{32}{\bit} \ac{fpu} capable of 14 cycle pipelined division and square root operations \cite{cortexm4}. \\
 		AMD Ryzen 5 9600X & amd64, Zen 5     & \SI{64}{\bit}, \SI{5.4}{\GHz} & GCC 16.2.1                           & Entry-level desktop platform with a modern architecture and high clock speed. \\
 		\bottomrule
 	\end{tabular}
@@ -291,14 +297,14 @@ Performance evaluation will focus on the embedded platform but a brief summary o
 
 \subsection{Accuracy Evaluation}
 
-Every implemented algorithm was evaluated using each of the datasets described in Tab. \ref{tab:datasets}.
-For accuracy evaluation, tests run on a AMD64 PC, processing single sample of IMU data at a time, simulating real time processing.
-Initial orientation will be set based on the first reference sample of each dataset.
+Each implemented algorithm was evaluated on all of the datasets described in Tab. \ref{tab:datasets}.
+For accuracy evaluation, tests were run on an AMD64 PC, processing a single sample of raw IMU data at a time, simulating real time.
+The initial orientation will be set to the first reference value of each data set.
 Each set will also be downsampled and tested again to evaluate the effect of sample rate on the accuracy of the algorithms.
 
-Reference data holds the full orientation information while the output represents the tilt part of the orientation only.
+The reference data hold the full orientation information, while the algorithm output represents the tilt part of the orientation only.
 Therefore, a metric unaffected by the yaw angle will be used to evaluate the accuracy of the algorithms.
-This can be achieved by, first calculating the predicted gravity vector $^B\boldsymbol{g}_{\text{pred}}$, in sensor frame from the estimated orientation and then calculating the angle between the predicted and reference gravity vectors $^B\boldsymbol{g}_{\text{ref}}$.
+This can be achieved by first calculating the predicted gravity vector $^B\boldsymbol{g}_{\text{pred}}$, in the sensor frame from the estimated orientation, and then calculating the angle between the predicted and reference gravity vectors $^B\boldsymbol{g}_{\text{ref}}$.
 
 \begin{equation}
 	^B\boldsymbol{g} = \boldsymbol{R}^{-1}(\boldsymbol{q}) ^W\boldsymbol{g}, \quad ^W\boldsymbol{g} = \begin{bmatrix}
@@ -308,13 +314,13 @@ This can be achieved by, first calculating the predicted gravity vector $^B\bold
 	\end{bmatrix}
 \end{equation}
 
-Those vectors can be then used to calculate the error angle using the following formula:
+The error angle can be calculated using the following formula:
 \begin{equation}
 	\theta_\text{err} = \arccos\left(\frac{^B\boldsymbol{g}_{\text{pred}} \cdot ^B\boldsymbol{g}_{\text{ref}}}{\| ^B\boldsymbol{g}_{\text{pred}} \| \cdot \| ^B\boldsymbol{g}_{\text{ref}} \|}\right)
 	\label{eq:theta_err}
 \end{equation}
 
-Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from the predicted gravity vectors to evaluate the error in each axis separately.
+The pitch $\theta$ and roll $\phi$ angles can also be calculated individually from the predicted gravity vectors to evaluate the error in each axis separately.
 
 \begin{equation}
 	\begin{aligned}
@@ -325,30 +331,30 @@ Pitch $\theta$ and roll $\phi$ angles can also be calculated individually from t
 
 \subsubsection{Filter parameter selection}
 
-Filter parameters were selected using an optimization process, by minimizing the mean RMS of error defined in \eqref{eq:theta_err} across the 3 self collected datasets.
+Filter parameters were selected using an optimization process, by minimizing the mean RMS of error defined in \eqref{eq:theta_err} across the 3 datasets.
 \begin{equation}
 	\min_{\boldsymbol{p_\text{log}}} \frac{1}{N} \sum_{i=1}^{N} \sqrt{\frac{1}{M} \sum_{j=1}^{M} \theta_{\text{err}, i, j}^2}
 \end{equation}
 Where $\boldsymbol{p_\text{log}}$ is a vector of filter parameters factors, $N$ is the number of datasets used for optimization and $M$ is the number of samples in each dataset.
-Final filter parameters can be calculated from the optimized factors using the following formula:
+The final filter parameters can be calculated from the optimized factors using the following formula:
 \begin{equation}
 	\boldsymbol{p} = 10^{\boldsymbol{p_\text{log}}}
 \end{equation}
-Optimization was performed using the \texttt{differential evolution} algorithm from the \texttt{scipy} library performing a logarithmic search in defined parameters space.
+Optimization was performed using the \texttt{differential evolution} algorithm from the \texttt{scipy} library performing a logarithmic search in the defined parameters space.
 
-For Mahony filter the $K_i$ gain was manually set to \num{0.1} and only $K_p$ gain was optimized.
+For the Mahony filter, the $K_i$ gain was manually set to \num{0.1} and only the $K_p$ gain was optimized.
 This was done because the integral term had a minimally negative effect on the accuracy of this error metric and was always driven to \num{0} by the solver.
-Because used data sets were calibrated and relatively short in duration, the gyroscope bias estimation was't able to improve the accuracy of the filter.
-While setting $K_i$ to a non-zero value negatively impacts the momentary accuracy of the filter, it represents a real use case scenario of the algorithm, where the estimation runs for a long enough time to observe the gyroscope bias drift or proper calibration cannot be performed.
+Because the data sets used were calibrated and relatively short in duration, the gyroscope bias estimation was unable to improve the accuracy of the filter.
+Although setting $K_i$ to a non-zero value negatively impacts the momentary accuracy of the filter, it represents a real use case scenario of the algorithm, where the estimation runs for a long enough time to observe the gyroscope bias drift or proper calibration cannot be performed.
 
-For \ac{ekf} optimization covariance of noise was assumed to be uncorrelated and isotropic.
-The initial state covariance was initialized to identity matrix.
-This way solver needs to find only 2 parameter and the process and innovation covariance matrices can be constructed using the following formulas:
+For \ac{ekf} optimization the gyro and accelerometer noise covariance was assumed to be uncorrelated and isotropic.
+The initial state covariance was initialized as an identity matrix.
+This way the solver needs to find only 2 parameters, and the process and innovation covariance matrices can be constructed using the following formulas:
 \begin{equation}
-	\boldsymbol{Q} = p_1\boldsymbol{I} \quad \boldsymbol{R} = p_2\boldsymbol{I}
+	\boldsymbol{\Sigma}_\omega = p_1\boldsymbol{I}_3 \quad \boldsymbol{R} = p_2\boldsymbol{I}_3
 \end{equation}
 
-In optimization of AQUA filter parameters, the accelerometer cutoff terms $t_1$ and $t_2$ were set to \num{0.1} and \num{0.2} respectively, as suggested in \cite{Valenti-AQUA}.
+In optimization of the AQUA filter parameters, the accelerometer cutoff terms $t_1$ and $t_2$ were set to \num{0.1} and \num{0.2}, respectively, as suggested in \cite{Valenti-AQUA}.
 The remaining parameter $\alpha$ was optimized.
 When optimizing with the adaptive gain turned off, the resulting $\alpha$ was too small to provide a satisfactory convergence rate of the filter.
 The same $\alpha$ was used for all tests of this algorithm.
@@ -359,7 +365,7 @@ The same $\alpha$ was used for all tests of this algorithm.
 	\includegraphics[width=0.8\textwidth]{../img/gen/AQUA_trimmed_comparison.pdf}
 \end{figure}
 
-Final parameters of all evaluated algorithms are listed in Tab. \ref{tab:filter_params}.
+The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab:filter_params}.
 \begin{table}[H]
 	\centering
 	\caption{Optimized parameters used for evaluation}
@@ -371,26 +377,32 @@ Final parameters of all evaluated algorithms are listed in Tab. \ref{tab:filter_
 		Mahony    & \makecell[tr]{$K_p = 0.601401$ \\ $K_i = 0.1$ }                                                        \\
 		Madgwick  & $\beta = 0.0641$                                                                                       \\
 		AQUA      & $\alpha =  0.512$                                                                                      \\
-		EKF       & \makecell[tr]{$\boldsymbol{Q} = 0.076940\boldsymbol{I}$ \\ $\boldsymbol{R} = 0.309957\boldsymbol{I}$ } \\
+		EKF       & \makecell[tr]{$\boldsymbol{\Sigma}_\omega = 0.076940\boldsymbol{I_3}$ \\ $\boldsymbol{R} = 0.309957\boldsymbol{I_3}$ } \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
+\newpage
+
 \subsection{Performance and accuracy Evaluation}
 
-Embedded platform performance evaluation compared the processing time of algorithms with real time sample acquisition.
-The cpu cycle counter of the STM32F411RE microcontroller was used for measuring the processing time. This makes the results independent of the microcontroller clock frequency.
-The memory usage was evaluated by inspecting the sizes of the compiled code and specific symbols sizes listed in ELF file.
+Embedded platform performance evaluation compared the processing cost of algorithms with real time sample acquisition.
+The STM32F411RE microcontroller cpu cycle counter was used for this measurement. This makes the results independent of the microcontroller clock frequency.
+Memory usage was evaluated by inspecting the sizes of the compiled code and the specific symbol sizes listed in the ELF file.
 
-On amd64 platform only execution time was evaluated.
-This time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on used hardware.
+On the amd64 platform only the execution time was evaluated.
+This time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on the used hardware.
 Instead of processing single samples, the processing of a whole dataset was timed to reduce the effect of clock resolution on the results.
 
 \section{Accuracy}
 
-Momentary errors of algorithms running on full sample rate with calibrated IMU data is presented on Fig. \ref{fig:robot1_full}, Fig. \ref{fig:robot2_full} and Fig. \ref{fig:robot3_full}.
+Momentary errors of algorithms running on full sample rate with calibrated IMU data are presented in Fig. \ref{fig:robot1_full}, Fig. \ref{fig:robot2_full} and Fig. \ref{fig:robot3_full}.
 Those figures show the error angle $\theta_\text{err}$ calculated using eq. \eqref{eq:theta_err} for each sample of the datasets.
-Calibration sections of each test were not included in the evaluation.
+The calibration sections of each test were not included in the evaluation.
+
+The average results of the experiment are provided in Tab. \ref{tab:robot_results_full}.
+The RMS row is the average root mean square error of the angle $\theta_\text{err}$, STD is its standard deviation, P95 is the 95th percentile, and Max is the maximum value of the error. Those results show that the Madgwick filter is the most accurate of all evaluated algorithms, with the lowest RMS error on all datasets. \ac{ekf} performs only slightly worse than Madgwick.
+The worst performance can be observed in the AQUA filter, especially on the Robot 2 dataset, where the RMS error is more than 3 times higher than that of Madgwick, with the exception of Robot 3 dataset, where it performs slightly better than Mahony.
 
 \begin{figure}[H]
 	\centering
@@ -413,12 +425,7 @@ Calibration sections of each test were not included in the evaluation.
 	\label{fig:robot3_full}
 \end{figure}
 
-Average experiment results are provided in Tab. \ref{tab:robot_results_full}.
-RMS row is the average root mean square error of the $\theta_\text{err}$ angle, STD is its standard deviation, P95 is the 95th percentile and Max is the maximum value of the error.
-
-Those results show that the Madgwick filter is the most accurate of all evaluated algorithms, with the lowest RMS error on all datasets. \ac{ekf} performs only slightly worse than Madgwick.
-The worst performance can be observed in the AQUA filter, especially on the Robot 2 dataset, where the RMS error is more than 3 times higher than that of Madgwick, with exception of Robot 3 dataset where it performs slightly better than Mahony.
-
+\newpage
 
 \begin{table}[H]
 	\centering
@@ -459,17 +466,21 @@ The worst performance can be observed in the AQUA filter, especially on the Robo
 	\end{tabular}
 \end{table}
 
-The same data was evaluated with no calibration and full sample rate to show the effect of proper data preprocessing on the accuracy of the algorithms.
-Average experiment results are provided in Tab. \ref{tab:robot_results_uncalibrated}. 
-Comparison shows how data calibration can affect the accuracy of the algorithms.
+The same data was evaluated without calibration and full sample rate to show the effect of proper data preprocessing on the accuracy of the algorithms.
+The average results of the experiment are provided in Tab. \ref{tab:robot_results_uncalibrated}. 
+This comparison shows how data calibration can affect the accuracy of these algorithms.
 EKF and AQUA filters are particularly sensitive to the absence of calibration due to an absence of proper bias estimation in their implementations.
-Madgwick filter is also affected by the lack of calibration, but to a lesser extent than EKF and AQUA, despite the lack of online bias estimation in its implementation.
-This is because the Madgwick filter correction applied at each step is independent of error magnitude.
-Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering least performance degradation out of all filters, with only a slight increase in RMS error.
-In some cases the Mahony filter shows slightly improved performance compared to manually calibrated data.
-This can be attributed to the fact that the gyroscope bias can change over time or with changes in sensor orientation and temperature.
-The Mahony filter is able to adapt to those changes, while the manually calibrated data is static and does not reflect the current state of the sensor.
+The Madgwick filter is also affected by the lack of calibration, but to a lesser extent than EKF and AQUA, despite the lack of online bias estimation in its implementation.
+This is because the Madgwick filter correction applied at each step is independent of the error magnitude.
+The Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering least performance degradation out of all filters, with only a slight increase in RMS error.
 
+Fig. \ref{fig:robot1_full_uncal} shows how the estimation error of the algorithms changes when using uncalibrated IMU data.
+The results show clearly that both the EKF and AQUA cannot converge to the real orientation with uncalibrated gyroscope measurements constantly pushing the estimation away from the true value.
+Both filters stabilize around \SI{2.5}{\degree} away from the real orientation.
+The Madgwick filter shows a similar behavior, but with a greatly reduced effect.
+The Mahony filter remains mostly unaffected by the gyro bias and most of the  increase in its error can be attributed to the uncalibrated accelerometer readings.
+
+All mentioned algorithms can be modified to use online gyro bias estimation, but in this work the Mahony filter was used to present its importance.
 
 \begin{table}[H]
 	\centering
@@ -564,13 +575,6 @@ The Mahony filter is able to adapt to those changes, while the manually calibrat
 	\end{tabular}
 \end{table}
 
-
-Fig. \ref{fig:robot1_full_uncal} shows how the estimation error of the algorithms changes when using uncalibrated IMU data.
-The results show clearly that both the EKF and AQUA can't converge to the real orientation with uncalibrated gyroscope measurements constantly pushing the estimation away from the true value.
-Both filters stabilize around 2.5 degrees away from the real orientation.
-Madgwick filter shows a similar behavior, but with greatly reduced effect.
-The Mahony filter remains mostly unaffected by the gyro bias and all increase in error can be attributed to the uncalibrated accelerometer readings.
-
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{../img/gen/rotonly_no_calib_grouped_filters.pdf}
@@ -580,15 +584,14 @@ The Mahony filter remains mostly unaffected by the gyro bias and all increase in
 
 
 This test will also provide a showcase of the gyroscope bias estimation in Mahony filter implementation, presented in Tab. \ref{tab:mahony_bias}.
-Presented numbers are the final bias value after processing the whole dataset.
+The numbers presented are the final bias value after processing the whole dataset.
 The reference bias values were calculated from the initial stationary readings of the IMU sensor, with the Z axis facing up.
-Estimated values roughly resemble the reference, but they are not exact, and vary between datasets.
-For IMU only estimation the exact rotation error cannot be calculated, as the yaw angle is not observable. Therefore, at each step only part of the real bias vector can be corrected.
+Estimated values roughly resemble the reference, but they are not exact and their accuracy varies between datasets.
+For \ac{imu} only estimation, the exact rotation error cannot be calculated, as the yaw angle is not observable. Therefore, at each step, only part of the real bias vector can be corrected.
 Because of this, the estimation varies based on initial orientation and motion during the experiment.
-The most accurate estimation was achieved on Robot 3 data.
-In this dataset the sensor was facing up for over half of the experiment and the final orientation of the sensor was the same as the initial one used to calibrate the sensor. 
+The most accurate estimation was achieved on Robot 3 dataset in which the sensor was facing up for over half of the experiment and the final orientation of the sensor was the same as the initial one used to calibrate the sensor. 
 
-Percentage error was calculated using the following formula:
+The percentage error was calculated using the following formula.
 \begin{equation}
 	e_{\%} = \frac{\|\hat{\boldsymbol{b}}-\boldsymbol{b}\|_2}{\|\boldsymbol{b}\|_2}\cdot 100\%
 \end{equation}
@@ -614,23 +617,24 @@ Percentage error was calculated using the following formula:
 		                  & {X}                                                          & {Y}     & {Z}     & {(\%)} \\
 		\midrule
 		Robot 1           & \num{1.2481}                                                       & \num{0.0116}  & \num{-1.3517}
-		                  & \num{1.1097}                                                       & \num{-0.3243} & \num{-0.7144} & \num{53.98}  \\
+		                  & \num{1.0503}                                                       & \num{-0.2920} & \num{-0.7304} & \num{54.81}  \\
 		Robot 2           & \num{0.9812}                                                       & \num{-0.6667} & \num{-0.8536}
 		                  & \num{1.1097}                                                       & \num{-0.3243} & \num{-0.7144} & \num{28.79}  \\
 		Robot 3           & \num{1.1193}                                                       & \num{-0.3261} & \num{-0.9550}
-		                  & \num{1.0503}                                                       & \num{-0.2920} & \num{-0.7304} & \num{18.09}  \\
+		                  & \num{1.1042}                                                       & \num{-0.3328} & \num{-0.7076} & \num{18.32}  \\
 		\bottomrule
 	\end{tabular}
 \end{table}
+\newpage
 
 Filter performance can be increased by using adaptive gain instead of a static value.
-Fig. \ref{fig:aqua_adaptive} shows the effect of using adaptive gain in AQUA filter implementation defined in \eqref{eq:acc_error} and \eqref{eq:gain_multiplier}.
-Adaptive gain thresholds were set to \num{0.1} and \num{0.2} as suggested in \cite{Valenti-AQUA}, $\alpha$ was set to the same value from Tab. \ref{tab:filter_params} keeping it consistent with other experiments and making the addition of adaptive gain the only factor that differs from the previous tests.
-Averaged experiment results are provided in Tab. \ref{tab:aqua_adaptive}.
+Fig. \ref{fig:aqua_adaptive} shows the effect of using adaptive gain in the implementation of the AQUA filter defined in \eqref{eq:acc_error} and \eqref{eq:gain_multiplier}.
+Adaptive gain thresholds were set to \num{0.1} and \num{0.2} as suggested in \cite{Valenti-AQUA}, $\alpha$ was set to the same value from Tab. \ref{tab:filter_params}, keeping it consistent with other experiments and making the addition of adaptive gain the only factor that differs from previous tests.
+The average results of the experiment are provided in Tab. \ref{tab:aqua_adaptive}.
 They show that using adaptive gain can significantly improve the accuracy of the filter in all considered metrics.
-RMS error decreased by \SI{36}{\percent}, \SI{51}{\percent} and \SI{44}{\percent} on Robot 1, 2 and 3 respectively, with Robot 2 being the test with the most dynamic motion. Improvement of the individual metrics ranged from \SI{28}{\percent} (P95 on Robot 3) to \SI{57}{\percent} (maximum error on Robot 1).
+The RMS error decreased by \SI{36}{\percent}, \SI{51}{\percent} and \SI{44}{\percent} in Robot 1, 2 and 3 respectively, with Robot 2 being the test with the most dynamic motion. The improvement in individual metrics ranged from \SI{28}{\percent} (P95 in Robot 3) to \SI{57}{\percent} (maximum error in Robot 1), with the max metric improving the most.
 
-While adaptive gain in this form can improve the accuracy of the filter it's important to note that this addition can cause the filter to diverge in certain situations, even if this behavior hasn't been observed in performed experiments.
+While adaptive gain in this form can improve the accuracy of the filter, it is important to note that this addition can cause the filter to diverge in certain situations, even if this behavior has not been observed in performed experiments.
 If the sensor is under constant high accelerations for a prolonged period of time, the filter will not be able to converge to the correct orientation and stability of that solution cannot be guaranteed.
 Therefore, the use of adaptive gain should be carefully considered based on the expected motion of the sensor and the application requirements.
 
@@ -683,17 +687,16 @@ However, this would require modification of the original algorithm and is outsid
 
 Finally, the effect of the IMU sample rate on the accuracy of the algorithms was evaluated.
 Each robot dataset was decimated by a factor of 2, 4, 8, 16 and 32 using the \texttt{decimate} function from the \texttt{scipy} library.
-The resulting sample rates correspond to the output data rates available in the LSM6DSOX (416, 208, 104, 52 and \SI{26}{\hertz}), scaled by the ratio of the measured to the nominal full sample rate (\SI{790}{\hertz} to \SI{833}{\hertz}).
+The resulting sample rates correspond to the output data rates available in the \texttt{LSM6DSOX} (416, 208, 104, 52 and \SI{26}{\hertz}), scaled by the ratio of the measured to the nominal full sample rate (\SI{790}{\hertz} to \SI{833}{\hertz}).
 Two variants of the decimated data were prepared.
 In the first, an \texttt{fir} anti-aliasing filter was applied before discarding samples, which emulates a sensor configured for a lower output data rate with its own internal low-pass filtering.
 In the second, no additional filter was applied.
 
 All filter parameters were kept at the values from Tab. \ref{tab:filter_params} and were not tuned again for each sample rate.
 The Mahony gains, the Madgwick $\beta$ and the AQUA $\alpha$ are rates expressed per second, and the process noise covariance of the \ac{ekf} scales with $\Delta t^2$, so the effective correction rate of each filter should not depend on the sample rate.
-The parameters were, however, optimized on full rate data, so the results at lower rates could probably be improved by tuning them again.
 The errors reported below are the RMS values of $\theta_\text{err}$ with the calibration section excluded.
 
-Several limitations of this experiment should be kept in mind when interpreting the results.
+Several limitations of this experiment should be taken into account when interpreting the results.
 Each configuration was evaluated once, so differences of about \SI{10}{\percent} or less should not be considered significant.
 The \texttt{fir} filter used by \texttt{decimate} has zero phase delay and uses future samples, while a filter inside a real sensor is causal and delays the signal.
 Finally, the full rate data is not unfiltered either, as the sensor itself applies low-pass filtering to its output.
@@ -715,24 +718,23 @@ Madgwick was chosen as an example because it was the best performing algorithm a
 	\label{fig:robot2_downsampled}
 \end{figure}
 
-Average results for all datasets and both variants are presented in Tab. \ref{tab:sample_rate_results_combined}.
+The average results for all datasets and both variants are presented in Tab. \ref{tab:sample_rate_results_combined}.
 The percentage values are relative to the result of the same algorithm at full sample rate, which is identical in both halves of the table.
-The datasets differ in the type of motion, which is important for the interpretation.
+The datasets differ in the type of motion.
 Robot 1 consists mostly of rotations with minimal linear movement, Robot 2 contains fast movement with rotations around all axes, and in Robot 3 the sensor faces up and is accelerated in the horizontal plane.
 
 % To trzeba skrócić
 
 \paragraph*{Without anti-aliasing.}
-This variant shows the effect of the sample rate itself, with the addition of aliasing.
+This variant shows the effect of the sample rate, with the addition of aliasing.
 Reducing the sample rate from \SI{790}{\hertz} to \SI{395}{\hertz} changed the error by no more than about \SI{10}{\percent} for every algorithm and dataset, so at high rates the error does not depend noticeably on the sample rate.
-Below about \SI{200}{\hertz} the error grows steadily.
-For Madgwick the error increases monotonically with decreasing sample rate on all three datasets, and the other algorithms follow the same trend with a few small exceptions, the largest being AQUA on Robot 1 at \SI{197.5}{\hertz} (\SI{-12}{\percent} relative to full rate).
-At \SI{24.7}{\hertz}, the RMS error of Mahony, \ac{ekf} and Madgwick is 2.1 to 2.9 times higher than at full rate on Robot 1 and Robot 2, but only 1.3 to 1.6 times higher on Robot 3.
-This is consistent with the effect of the sample rate depending on how much the orientation changes between samples: a lower sample rate increases the error of the first order gyroscope integration and leaves more of the motion unobserved, both of which grow with angular velocity.
+Below approximately \SI{200}{\hertz} the error grows steadily.
+
+The increase in the RMS error on lower sample rates varies between different data sets presenting different motion profiles.
+This is consistent with the expected error of the first order gyroscope integration which leaves more of the motion unobserved.
 Robot 3 consists mainly of linear acceleration, so its orientation changes little and the filters are less sensitive to the sample rate.
 
 The plateau between \SI{790}{\hertz} and \SI{395}{\hertz} means that at high rates the error is dominated by factors unrelated to the sample rate, such as residual calibration errors, sensor mounting misalignment, and the accuracy of the reference and its synchronization.
-On Robot 3 this floor is clearly visible: with anti-aliasing, the error of all algorithms stays between \SI{0.55}{\degree} and \SI{0.77}{\degree} regardless of the sample rate.
 
 \paragraph*{Effect of anti-aliasing.}
 Comparing both halves of Tab. \ref{tab:sample_rate_results_combined} shows that the anti-aliasing filter has a larger effect on the accuracy than the sample rate itself in the high-rate range.
@@ -741,40 +743,26 @@ Because removing samples without filtering at \SI{395}{\hertz} did not change th
 The filter removes the content between about \SI{200}{\hertz} and \SI{395}{\hertz}, which the sensor's own filtering leaves in the signal.
 The accelerometer signal contains a large component above \SI{200}{\hertz}, with an RMS of \SI{0.23}{g} on Robot 1 and \SI{0.29}{g} on Robot 2, but only \SI{0.09}{g} on Robot 3 (Tab. \ref{tab:datasets}). The gyroscope signal contains almost no content in this band.
 
-This also means that the lower errors at \SIrange{395}{98.8}{\hertz} compared to full rate in the anti-aliased half of the table are not evidence that a lower sample rate is better.
-They are a result of the low-pass filtering, and applying the same filters to the full rate data would probably give similar improvements.
-%TODO: verify by applying the same low-pass filters without decimation.
-
 The effect of the anti-aliasing filter depends on the dataset and the algorithm.
-On Robot 2 it reduced the AQUA error by \SIrange{50}{72}{\percent} at rates from \SI{395}{\hertz} to \SI{49.4}{\hertz}, and the error of Mahony and \ac{ekf} by \SIrange{10}{19}{\percent} at \SI{197.5}{\hertz} and below.
-Madgwick on Robot 2 was the exception, with the filtered data giving \SIrange{1}{13}{\percent} higher errors than the unfiltered data at all decimated rates.
-A possible reason is that the filter also attenuates the fast, real motion contained in this dataset close to its cutoff frequency, but this was not verified.
-On Robot 3 the filter made little difference at \SI{395}{\hertz} and \SI{197.5}{\hertz} (from \SI{0}{\percent} to \SI{10}{\percent} higher errors), but at \SI{49.4}{\hertz} and \SI{24.7}{\hertz} it reduced the errors of AQUA, Mahony and \ac{ekf} by \SIrange{18}{37}{\percent}.
-With anti-aliasing, the error on Robot 3 increased by no more than \SI{17}{\percent} from \SI{790}{\hertz} down to \SI{24.7}{\hertz} for any algorithm, so most of the degradation seen without it comes from aliased high frequency content and not from the lower sample rate.
-On Robot 1 and Robot 2 the error of most algorithms still grows noticeably at the lowest rates even with anti-aliasing, as these datasets contain faster changes of orientation.
+The highest benefit from anti-aliasing can be seen on Robot 1 data. The \ac{ekf} performs the best with the additional filtering, and the Madgwick filter benefits form it the least.
 
 \paragraph*{Comparison of the algorithms.}
 Madgwick is the most accurate algorithm at full sample rate on all three datasets.
 With anti-aliasing, its error at \SI{24.7}{\hertz} is 2.3 and 3.1 times higher than at full rate on Robot 1 and Robot 2, and it is the least accurate algorithm in both.
-It is not clear why this algorithm is affected most; re-tuning $\beta$ for each rate would show whether this degradation is a property of the algorithm or only of the parameters chosen at full rate.
+The differences in increase in the RMS error between anti-aliased and non anti-aliased data in Madgwick filter is the lowest of all evaluated algorithms.
 
 The \ac{ekf} is the most accurate algorithm at \SI{24.7}{\hertz} with anti-aliasing on all three datasets, although on Robot 1 the difference to AQUA is below \SI{1}{\percent}.
 Its error also increases less than that of Madgwick when the sample rate is reduced.
-This may be related to its gain being recalculated at every step from the propagated covariance, but this was not verified.
-Without anti-aliasing, the \ac{ekf} is the most accurate algorithm only on Robot 2 at \SI{24.7}{\hertz}, while Madgwick is the best on the other two datasets.
+Without anti-aliasing, \ac{ekf} is the most accurate algorithm only in Robot 2 in \SI{24.7}{\hertz}, while Madgwick is the best in the other two datasets.
 
 Mahony is the least accurate algorithm at \SI{24.7}{\hertz} without anti-aliasing on all three datasets.
 With anti-aliasing it is the least accurate only on Robot 3.
 
-AQUA shows the most unusual behavior.
-On Robot 2 without anti-aliasing its error (\SIrange{4.5}{5.6}{\degree}) is the highest of all algorithms at every sample rate except \SI{24.7}{\hertz}, where Mahony is marginally higher, and it does not depend on the sample rate, unlike the other algorithms.
-After anti-aliasing the error drops to the level of the other algorithms at \SI{197.5}{\hertz} (\SI{1.585}{\degree}, compared to \SIrange{1.483}{1.673}{\degree}), and at full rate the adaptive gain reduces it by about half (Tab. \ref{tab:aqua_adaptive}).
-This suggests that AQUA is more sensitive than the other algorithms to disturbances in the accelerometer signal, in particular to its high frequency content.
-The cause of this difference was not identified.
+AQUA shows the most unusual behavior. Its error changes unpredictably and it is difficult to observe any relation with the sampling frequency in its results.
 Because the sample rate has almost no influence on this error, it should not be attributed to the sample rate.
 
 \paragraph*{Other factors.}
-Two other possible sources of the observed differences were considered and judged to be insignificant.
+Two other possible sources of observed differences were considered and judged to be insignificant.
 First, the reference orientation was upsampled using \texttt{SLERP} to the timestamps of the IMU samples.
 The interpolation error between two neighboring reference samples (about \SI{3.55}{\milli\second} apart) is proportional to the angular acceleration and to $\Delta t^2$, and for angular accelerations of the order of tens of \si{\radian\per\second\squared} it is of the order of hundredths of a degree.
 %TODO: verify against the maximum angular acceleration in the reference data.
@@ -782,10 +770,6 @@ This is much lower than the observed differences between the results.
 Second, the limited precision of the single precision floating point representation could reduce the accuracy at high sample rates, when the corrections at each step are small.
 However, the per-step correction at full sample rate (for example $\beta\Delta t \approx 8\cdot 10^{-5}$ for Madgwick) is nearly three orders of magnitude higher than the single precision machine epsilon ($\approx 1.2\cdot 10^{-7}$), and the results without anti-aliasing show that the error does not change noticeably when $\Delta t$ is doubled.
 %TODO: a double precision run would confirm this.
-
-In summary, in the tested setup the accuracy of the algorithms depends on the sample rate only below about \SI{200}{\hertz}, and the dependence is stronger on datasets with fast orientation changes.
-Between \SI{790}{\hertz} and \SI{395}{\hertz} the sample rate has little influence on the accuracy, while low-pass filtering of the IMU data has a large influence on some of the datasets.
-
 
 \begin{table}[H]
 	\centering
@@ -867,20 +851,20 @@ Between \SI{790}{\hertz} and \SI{395}{\hertz} the sample rate has little influen
 
 \subsection{Embedded platform}
 
-All implemented algorithms were running in parallel using the same input data.
-The processing time was measured for each algorithm separately.
+All implemented algorithms run in parallel using the same input data.
+The processing cost was measured separately for each algorithm.
 The only timed part was the update step of each algorithm.
-Data acquisition, filter initialization and other tasks not directly related to the algorithm update function were not included in the timing.
+Data acquisition, filter initialization, and other tasks not directly related to the algorithm update function were not included in the timing.
 System interrupts were disabled in timed sections.
-All used variables were statically allocated.
-All shown results are the average of \num{1000} measurements.
-Implemented algorithms were a part of a library compiled separately and linked statically to the benchmarking application.
-The main benchmarking application was compiled with default optimization level defined by CubeMX CMAKE project.
-The DSP-lib library was compiled with more aggressive optimization level to ensure the best possible performance of the algorithms.
+All variables used were statically allocated.
+All results shown are the average of the measurements \num{1000}.
+The implemented algorithms were part of a library compiled separately and statically linked to the benchmarking application.
+The main benchmarking application was compiled with option optimizing final binary size.
+The DSP-lib library was compiled with a more aggressive optimization level to ensure the best possible performance of the algorithms.
 Builds with \ac{lto} both disabled and enabled were tested.
-Exact list of relevant compiler and linker options are listed in Tab. \ref{tab:uc_compiler}.
+The exact list of relevant compiler and linker options is listed in Tab. \ref{tab:uc_compiler}.
 Project setup like this allows for finer control over final binary size by allowing the compiler to use more resources for optimizing only the performance critical parts of the code.
-It also reduces the area of codebase affected by aggressive optimization, which can increase the chance of introducing bugs or unexpected behavior.
+It also reduces the area of the codebase affected by aggressive optimization, which can increase the chance of introducing bugs or unexpected behavior.
 
 \begin{table}[H]
 	\centering
@@ -897,15 +881,15 @@ It also reduces the area of codebase affected by aggressive optimization, which 
 	\end{tabularx}
 \end{table}
 
-Processing cost of implemented algorithms running on STM32F411RE microcontroller is presented in Tab. \ref {tab:mcu_ticks} and Tab. \ref{tab:mcu_ticks_lto}.
+The processing cost of algorithms running on the STM32F411RE microcontroller is presented in Tab. \ref {tab:mcu_ticks}.
 The Tab. \ref{tab:mcu_ticks_lto} shows the result of the same test but with \ac{lto} compiler option enabled for the library containing evaluated algorithms.
-Results from the \ac{lto} build should better reflect the raw cost of the algorithms by striping away most abstractions in implementations.
-Performance of AQUA algorithm is presented for both linear and spherical interpolation methods as it can enter either branch depending on currently processed data.
+The results of the \ac{lto} build should better reflect the raw cost of the algorithms by removing most abstractions in the implementations.
+Performance of the AQUA algorithm is presented for both linear and spherical interpolation methods as it can enter either branch depending on currently processed data.
 
-Out of all tested algorithms, Mahony filter has the lowest processing cost.
-It's an expected result, as it uses only one vector cross product to calculate the correction term. Madgwick filter runs only slightly slower, while giving much better accuracy.
-AQUA filter is significantly slower than both Mahony and Madgwick filters, without any significant improvement in accuracy.
-The \ac{ekf} is the slowest of all tested algorithms, its execution time is more than an order of magnitude higher than other algorithms, if \ac{lto} isn't used. Enabling \ac{lto} reduces the runtime of all algorithms, with the largest improvement seen in the \ac{ekf} filter, which is now only about 10 times slower than Mahony and Madgwick filters. The disproportionate improvement of \ac{ekf} filter is caused by the fact that its implementation uses many matrix operation which were implemented as individual functions in separate translation unit. More complex implementation of \ac{ekf} also leaves more
+Of all algorithms tested, the Mahony filter has the lowest processing cost.
+It is an expected result, as it uses only one vector cross product to calculate the correction term. The Madgwick filter runs only slightly slower while giving much better accuracy.
+The AQUA filter is noticeably slower than both Mahony and Madgwick filters, without any significant improvement in accuracy.
+The \ac{ekf} is the slowest of all tested algorithms, its execution time is more than an order of magnitude higher than other algorithms, if \ac{lto} is not used. Enabling \ac{lto} reduces the runtime of all algorithms, with the largest improvement seen in the \ac{ekf} filter, which is now only about 10 times slower than the Mahony and Madgwick filters. The disproportionate improvement of \ac{ekf} filter is caused by the fact that its implementation uses many matrix operations that were implemented as individual functions in separate translation unit.
 
 \begin{table}[H]
 	\centering
@@ -918,8 +902,8 @@ The \ac{ekf} is the slowest of all tested algorithms, its execution time is more
 		Mahony                        & \num{458.17}   & \num{495}   & \num{458}   & $-$                    \\
 		Madgwick                      & \num{460.21 }  & \num{502}   & \num{460}   & \SI{0.45}{\percent}    \\
 		AQUA ($\operatorname{LERP}$)  & \num{573.23}   & \num{613}   & \num{573}   & \SI{25.11}{\percent}   \\
-		AQUA ($\operatorname{SLERP}$) & \num{980.97}   & \num{1326}  & \num{773}   & \SI{292.67}{\percent}  \\
-		EKF                           & \num{12286.47} & \num{12322} & \num{12281} & \SI{2681.64}{\percent} \\
+		AQUA ($\operatorname{SLERP}$) & \num{980.97}   & \num{1326}  & \num{773}   & \SI{114.11}{\percent}  \\
+		EKF                           & \num{12286.47} & \num{12322} & \num{12281} & \SI{2581.64}{\percent} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -935,18 +919,20 @@ The \ac{ekf} is the slowest of all tested algorithms, its execution time is more
 		Mahony                        & \num{335.18}  & \num{372}  & \num{335}  & $-$                    \\
 		Madgwick                      & \num{384.22}  & \num{422}  & \num{384}  & \SI{14.63}{\percent}   \\
 		AQUA ($\operatorname{LERP}$)  & \num{493.16}  & \num{529}  & \num{493}  & \SI{47.13}{\percent}   \\
-		AQUA ($\operatorname{SLERP}$) & \num{916.08}  & \num{1227} & \num{493}  & \SI{273.30}{\percent}  \\
-		EKF                           & \num{3464.64} & \num{3503} & \num{3463} & \SI{1033.66}{\percent} \\
+		AQUA ($\operatorname{SLERP}$) & \num{916.08}  & \num{1227} & \num{493}  & \SI{173.30}{\percent}  \\
+		EKF                           & \num{3464.64} & \num{3503} & \num{3463} & \SI{933.66}{\percent} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-Memory footprint of implemented algorithms on STM32F411RE microcontroller is presented in Tab. \ref{tab:mcu_mem}.
-For this measurement the code was compiled with the same options listed in Tab. \ref{tab:uc_compiler}. Code size was measured by comparing the \texttt{.text} sections of binaries running each of the algorithms and one that does not contain any.
+The memory footprint of the algorithms on the STM32F411RE microcontroller is presented in Tab. \ref{tab:mcu_mem}.
+For this measurement, the code was compiled with the same options listed in Tab. \ref{tab:uc_compiler}. The code size was measured by comparing the \texttt{.text} sections of binaries running each of the algorithms with one that does not contain any.
 The ram size was measured by comparing the \texttt{.bss} and \texttt{.data} sections of all binaries.
 The large flash size of the AQUA filter is caused by the fact that the SLERP interpolation method requires the calculation of trigonometric functions, which are included from the standard math library.
-None of the other algorithms require those functions making the total flash size of the AQUA filter significantly larger than other algorithms, not in terms of code size but required dependencies.
+None of the other algorithms require these functions, making the total flash size of the AQUA filter significantly larger than other algorithms, not in terms of code size, but required dependencies.
 The EKF filter has a larger RAM footprint than other algorithms due to the need to store the noise and state covariance matrices.
+
+Although the builds using \texttt{-flto} are expected to increase the final binary size in some tested algorithms, the result was the opposite. This was because the compiler was able to inline a function that was used exactly once with one of its parameters being a constant. It was likely a function performing the ${}^Bg = \boldsymbol{R}(\hat{\boldsymbol{q}^{*}}){}^Wg$ operation.
 
 % Add dynamic stack usage measurement.
 % Add memory usage of aqua with no slerp. And accuracy const of removal. 
@@ -982,7 +968,7 @@ The EKF filter has a larger RAM footprint than other algorithms due to the need 
 	\end{tabularx}
 \end{table}
 
-The runtime of implemented algorithms on amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process a dataset of \num{8993} samples, as well as the maximum and minimum time measured during the test.
+The runtime of the algorithms on the amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process a dataset of \num{8993} samples, as well as the maximum and minimum time measured during the test.
 
 This test shows an interesting property of modern compilers.
 They can change the specifics of certain implementations to the point where the performance of one algorithm can be significantly improved, making it faster in practice despite being theoretically more expensive to compute.

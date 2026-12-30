@@ -1,7 +1,7 @@
 \chapter{Chosen Attitude Estimation Algorithms}
 
-All algorithms considered in this work are a type of a nonlinear dynamic state observer, but its not the most common terminology used when referring to most of those specific algorithms, excluding the \textit{EKF}. In literature, the term \textit{nonlinear complementary filter} is used when describing them in detail, or just \textit{filter} in general.
-All of those algorithms are a part of \ac{ahrs} group of algorithms, which are designed to estimate the orientation of a rigid body in 3D space, with main focus of this work lying on the attitude estimation part. All terms mentioned here will be used interchangeably in this work.
+Most algorithms considered in this work are a type of nonlinear dynamic state observer, but its not the most common terminology used when referring to most of those specific algorithms. In literature, the term \textit{nonlinear complementary filter} is used when describing them in detail, or just \textit{filter} in general.
+All of these algorithms are part of the \ac{ahrs} group of algorithms, which are designed to estimate the orientation of a rigid body in 3D space, with the main focus of this work being the attitude estimation part. All terms mentioned here will be used interchangeably in this work.
 
 \section{Mahony filter}
 
@@ -66,12 +66,14 @@ With the correction term defined, the full explicit complementary filter dynamic
 	\input{tikz/mahony.tex}
 }
 
-The estimator can be parameterized by two gains, $k_p$ and $k_I$ expressed in \si{1\per\second} and \si{1\per\second\squared} respectively. The parameter $k_p$ controls the instantaneous filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope drift, or drift away from the true attitude. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
+The estimator can be parameterized by two gains, $k_p$ and $k_I$ expressed in \si{1\per\second} and \si{1\per\second\squared} respectively. The parameter $k_p$ controls the instantaneous filter correction. If its too high, the filter will be very sensitive to accelerometer noise, while if its too low, the filter will be slow to correct for gyroscope errors or drift away from the true attitude. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
+
+\newpage
 
 \section{AQUA Complementary filter}
 
 In \cite{Valenti-AQUA} Roberto G. Valenti \textit{et. al.} describe an orientation estimation algorithm, which is an interesting variation on a standard complementary filter algorithm. The main idea behind this approach is to provide an estimation as the algebraic solution of a system from inertial and optionally magnetic observations. % Napisać bardziej po swojemu?
-During the correction step, the algorithm finds the tilt quaternion from the accelerometer and the heading quaternion from the magnetometer observations separately. This allows to avoid the problem of corrections originating from the magnetometer measurements affecting the attitude estimation.
+During the correction step, the algorithm finds the tilt quaternion from the accelerometer and the heading quaternion from the magnetometer observations separately. This allows to avoid the problem of corrections originating from the magnetometer measurements affecting the attitude estimation. The computed corrections are then applied directly, using quaternion multiplication, which preserves the unit norm.
 
 The dynamics of the filter prediction step, as proposed in \cite{Valenti-AQUA}, but adjusted for notation conventions, is given by:
 \begin{equation}
@@ -102,7 +104,7 @@ Where:
 	\prescript{W}{} {\boldsymbol{g}_p} = \boldsymbol{R}(\hat{\boldsymbol{q}})\frac{\boldsymbol{a}_y}{||\boldsymbol{a}_y||}
 \end{equation*}
 is the normalized gravity vector predicted from the orientation estimate and accelerometer measurements.
-After defining the component $\Delta q_{3, acc} = 0$ or $\Delta q_{2, acc} = 0$, the solution to this system of can be found, one for each case. Two solutions were given to avoid singularities in the solution, depending on the value of $\prescript{W}{}{g_{p,z}}$. Because the solution defined in \cite{Valenti-AQUA} uses an opposite quaternion rotation convention to the one used in this work, they result in a correction rotation around the same axis, but with opposite rotation direction, effectively a conjugate of correction that would be expected:
+After defining the component $\Delta q_{3, acc} = 0$ or $\Delta q_{2, acc} = 0$, the solution to this system can be found, one for each case. Two solutions were given to avoid singularities in the solution, depending on the value of $\prescript{W}{}{g_{p,z}}$. Because the solution defined in \cite{Valenti-AQUA} uses an opposite quaternion rotation convention to the one used in this work, they result in a correction rotation around the same axis, but with opposite rotation direction, effectively a conjugate of correction that would be expected:
 \begin{equation}
 	\Delta \boldsymbol{q}^{*}_{acc} = \begin{cases}
 		[ \sqrt{\frac{{}^{W}g_{p,z} + 1}{2}} \quad -\frac{{}^{W}g_{p,y}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad \frac{{}^{W}g_{p,x}}{\sqrt{2({}^Wg_{p,z} + 1)}} \quad 0 ] & , g_z \geq 0 \\
@@ -115,12 +117,12 @@ Applying the full correction term will instantaneously rotate the predicted orie
 This is undesirable, as the accelerometer measures both the gravity vector and the linear acceleration of the sensor.
 To avoid this, $\Delta \boldsymbol{q}_{acc}$ is interpolated with the identity quaternion, using a gain parameter $\alpha$.
 Valenti \textit{et. al.} propose using $\operatorname{LERP}$ interpolation for relatively small corrections.
-The metric given for this selection is the cosine of the subtended angle $\Omega$ between the interpolated quaternions. The suggested threshold over which $\operatorname{LERP}$ should be used is $cos(\Omega) > 0.9$, $\operatorname{SLERP}$ should be used otherwise.
-When interpolating with a unit quaternion, $cos(\Omega)$ is equal to the scalar part of the $\Delta \boldsymbol{q}_{acc}$, thus the final correction term becomes:
+The metric given for this selection is the cosine of the subtended angle $\Omega$ between the interpolated quaternions. The suggested threshold over which $\operatorname{LERP}$ should be used is $\cos(\Omega) > 0.9$, $\operatorname{SLERP}$ should be used otherwise.
+When interpolating with a unit quaternion, $\cos(\Omega)$ is equal to the scalar part of $\Delta \boldsymbol{q}_{acc}$, thus the final correction term becomes:
 \begin{equation}
 	{}^{E}_{W}\widehat{\Delta\boldsymbol{q}}_{acc} = \begin{cases}
-		\frac{\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)}{||\text{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)||} & , |\Delta q_{0, acc}| > 0.9    \\
-		\text{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, \alpha)                                                                                & , |\Delta q_{0, acc}| \leq 0.9 \\
+		\frac{\operatorname{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)}{||\operatorname{LERP}(\boldsymbol{q}_I, \Delta \boldsymbol{q}_{acc}, \alpha)||} & , |\Delta q_{0, acc}| > 0.9    \\
+		\operatorname{SLERP}(\boldsymbol{q}_I,\Delta \boldsymbol{q}_{acc}, \alpha)                                                                                & , |\Delta q_{0, acc}| \leq 0.9 \\
 	\end{cases}
 \end{equation}
 
@@ -130,8 +132,7 @@ When interpolating with a unit quaternion, $cos(\Omega)$ is equal to the scalar 
 	\input{tikz/aqua.tex}
 }
 
-Additionally, Valenti \textit{et. al.} proposes a simple method for further reduction of the effects of accelerometer noise, by adapting the gain $\alpha$ based on the magnitude of accelerometer measurements. Accelerometer measurement magnitude is used to define an error term $e_{acc}$, which increases as it deviates from the expected gravity vector length:
-
+Additionally, Valenti \textit{et. al.} propose a simple method to further reduce the effects of accelerometer noise by adapting the gain $\alpha$ based on the magnitude of accelerometer measurements. The magnitude of acceleration measurement is used to define an error term $e_{acc}$, which increases as it deviates from the expected length of the gravity vector.
 
 \begin{equation}
 	e_{acc} = |||\boldsymbol{a}_y|| - 1|
@@ -149,9 +150,11 @@ This error term is then used to compute the final gain multiplier to adapt the g
 	\label{eq:gain_multiplier}
 \end{equation}
 
+\newpage
+
 \section{Madgwick filter}
 
-In \cite{Madgwick2011ICORR} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design, and treats the problem of attitude estimation, directly as an optimization problem. The algorithm uses accelerometer and magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
+In \cite{Madgwick2011ICORR} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design and treats the problem of attitude estimation directly as an optimization problem. The algorithm uses accelerometer and optionally magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
 
 The optimization problem from IMU observations is defined as follows:
 \begin{equation}
@@ -189,12 +192,9 @@ Using this optimization problem, the filter dynamics can be defined as:
 \end{equation}
 
 The gradient in \eqref{eq:madgwick_filter_dynamics} is normalized, so the correction term $\beta\dot{\hat{\boldsymbol{q}}}_{\epsilon,t}$ has a constant magnitude $\beta$, regardless of the size of the orientation error.
-For a unit quaternion, a quaternion rate of magnitude $\beta$ corresponds to a rotation rate of at most $2\beta$ \si{\radian\per\second}, since $\|\dot{\boldsymbol{q}}\| = \frac{1}{2}\|\boldsymbol{\omega}\|$.
-The component of the correction normal to the unit sphere does not rotate the estimate and is removed by normalizing the quaternion after integration.
-The parameter $\beta$ is therefore the maximum rate, in \si{\radian\per\second}, at which the filter can pull the estimate towards the accelerometer direction.
-This differs from the other algorithms, where the correction is proportional to the error ($k_p\sin\theta$ for Mahony, $\alpha\theta$ for AQUA, the Kalman gain for the \ac{ekf}).
-Two consequences follow.
-Large errors are removed at a constant rate instead of an exponentially decaying one, and close to the solution the correction does not become smaller, so the estimate keeps being displaced by about $\beta\Delta t$ in every step.
+The parameter $\beta$ is therefore the maximum rate in \si{\radian\per\second}, at which the filter can pull the estimate towards the accelerometer direction.
+This differs from the other considered algorithms, where the correction is proportional to the error.
+Because of that large errors are removed at a constant rate instead of an exponentially decaying one, and close to the solution the correction does not become smaller, so the estimate keeps being displaced by about $\beta\Delta t$ in every step.
 
 % Tak samo sprawdzić czy się zgadza, tu raczej powinno być dobrze
 {
@@ -205,7 +205,7 @@ Large errors are removed at a constant rate instead of an exponentially decaying
 \newpage
 \section{Extended Kalman Filter}
 
-The Extended Kalman Filter is a generalization of the classic linear Kalman observer \cite{Kalman1960ANeA}, that allows it to be applied to nonlinear systems. It is achieved by linearizing the system dynamics and measurement equations around the current state estimate, and then recalculating the Kalman gain for each local linear approximation of the system.
+The Extended Kalman Filter is a generalization of the classic linear Kalman observer \cite{Kalman1960ANeA}, which allows it to be applied to nonlinear systems. It is achieved by linearizing the system dynamics and measurement equations around the current state estimate and then recalculating the Kalman gain for each local linear approximation of the system.
 
 The discrete observer state transition and observation models are defined as follows:
 \begin{equation}
@@ -215,7 +215,7 @@ The discrete observer state transition and observation models are defined as fol
 	\end{aligned}
 \end{equation}
 
-EKF is a recursive algorithm, which consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and calculated Kalman gain \cite{Simon2006}.
+EKF is a recursive algorithm that consists of two steps: prediction and correction (or innovation). In the prediction step, the state estimate and the error covariance are propagated forward in time using the system dynamics. In the correction step, the state estimate and its error covariance are corrected using the new measurement and the calculated Kalman gain \cite{Simon2006}.
 
 Prediction:
 \begin{equation}
@@ -289,8 +289,8 @@ The normalization is not included in the Jacobian, which is computed for the unn
 	\end{bmatrix}
 \end{equation}
 
-In this implementation the process noise is not modeled as an independent disturbance of the state.
-It originates from the gyroscope measurement noise $\boldsymbol{w}_{k-1} \sim \mathcal{N}(\boldsymbol{0}, \boldsymbol{\Sigma}_\omega)$, which enters the model through the input, so the transition becomes $f(\boldsymbol{x}_{k-1}, \boldsymbol{u}_{k-1} + \boldsymbol{w}_{k-1})$.
+In this implementation, the process noise is not modeled as an independent disturbance of the state.
+It originates from the gyroscope measurement noise $\boldsymbol{w}_{k-1} \sim \mathcal{N}(\boldsymbol{0}, \boldsymbol{\Sigma}_\omega)$, which enters the model through the input.
 The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\omega$ through the input Jacobian $\boldsymbol{W}_k$, which is the standard treatment of noise that does not enter the state additively \cite{Simon2006}:
 \begin{equation}
 	\boldsymbol{Q}_{k-1} = \boldsymbol{W}_k \boldsymbol{\Sigma}_\omega \boldsymbol{W}_k^T, \qquad
@@ -302,23 +302,17 @@ The process noise covariance is obtained by propagating $\boldsymbol{\Sigma}_\om
 		-q_2 & q_1  & q_0
 	\end{bmatrix}
 \end{equation}
-For isotropic gyroscope noise, $\boldsymbol{\Sigma}_\omega = \sigma_\omega^2\boldsymbol{I}$ and unit quaternion, the process noise covariance simplifies to:
-\begin{equation}
-	\boldsymbol{Q}_{k-1} = \frac{\Delta t^2 \sigma_\omega^2}{4}\left(\boldsymbol{I} - \hat{\boldsymbol{q}}_{k-1|k-1}\hat{\boldsymbol{q}}_{k-1|k-1}^T\right)
-\end{equation}
-which is a rank-3 matrix with no uncertainty added along the direction of $\boldsymbol{q}$, consistent with the unit norm constraint.
-Because $\boldsymbol{Q}$ scales with $\Delta t^2$, while the measurement noise covariance below is defined per sample, the effective correction rate of the filter is approximately independent of the sample rate.
 
+Because $\boldsymbol{Q}_{k-1}$ scales with $\Delta t^2$ while the tuning matrices $\boldsymbol{\Sigma}_\omega$ and $\boldsymbol{R}$ remain constant per sample, the steady-state Kalman gain scales approximately with $\Delta t$ when $\boldsymbol{H}\boldsymbol{P}\boldsymbol{H}^T \ll \boldsymbol{R}$. Using a one-dimensional scalar analog (with scalar process noise $Q_s = (\sigma_\omega \Delta t)^2$), the continuous-time correction rate $K/\Delta t$ becomes independent of the sampling interval.
 \begin{equation}
 	K \approx \sqrt{Q_s/R} = \frac{\sigma_\omega \Delta t}{\sqrt{R}}
-	\quad\Rightarrow\quad
+	\quad\Rightarrow \quad
 	\frac{K}{\Delta t} = \frac{\sigma_\omega}{\sqrt{R}}
 \end{equation}
 
-
 \subsubsection*{Innovation}
 
-With IMU only attitude estimation, the observation $\boldsymbol{z}_k$ is the accelerometer measurement in the body frame.
+With IMU only attitude estimation, the observation $\boldsymbol{z}_k$ is the normalized accelerometer measurement in the body frame, with noise $\boldsymbol{v}_k  \sim \mathcal{N}(\boldsymbol{0}, \boldsymbol{R})$.
 Only its direction is used, so the measurement is normalized to a unit vector:
 \begin{equation}
 	\boldsymbol{z}_k = \frac{\boldsymbol{a}_{y,k}}{\|\boldsymbol{a}_{y,k}\|}

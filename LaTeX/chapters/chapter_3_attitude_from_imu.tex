@@ -5,10 +5,6 @@ The first is a rate gyroscope, measuring angular velocity along the 3 sensor fra
 The second is a 3-axis accelerometer, measuring linear acceleration along the same three axes, in \SI{}{g}.
 Both of those sensors can be used alone to estimate the attitude of the body, but neither one can provide a truly reliable estimate which works in most real use cases. % <- Zastanawiam się nad tymi stwierdzeniami typu 'most real use cases', 'commonly used' etc. Bo to takie ogólniki i niby wiadomo o co chodzi ale ktoś może się przyczepić, że jakie to 'pradziwe przypadki'. Tutaj na razie zostawiam bo kolejne sekcje mówią o słabościach obu rozwiązań.
 
-\section{Inertial measurement units}
-
-The following section will provide a brief overview of the available inertial measurement unit (IMU) technologies.
-
 \section{Attitude from Accelerometer}
 The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be represented as:
 
@@ -19,7 +15,7 @@ The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be r
 
 Where:
 \begin{eqwhere}[3cm]
-	\item[${}^{W}_{B}\boldsymbol{R}$] Rotations matrix representing transformation from world to body frame
+	\item[${}^{W}_{B}\boldsymbol{R}$] Rotations matrix rotating vector from world to body frame
 	\item[$\boldsymbol{g}$] Gravity vector in word frame
 	\item[$\boldsymbol{\dot{v}}$] Body frame acceleration
 	\item[${}\boldsymbol{b}_a$] Bias of the accelerometer
@@ -29,6 +25,8 @@ Where:
 Assuming perfectly static conditions and 0 bias term, the accelerometer measures only the gravitational acceleration vector in the sensor frame. This measurement can be used to calculate a transformation aligning the body frame to the NED frame down direction. It is important to note that this method does not provide full orientation of the body, only the attitude can be estimated, while the heading (yaw) remains unobservable.
 
 In most common cases, the sensor will be subject to additional and often unpredictable external forces, making the accelerometer only attitude estimation unreliable or even dangerous when used for control purposes.
+
+\newpage
 
 \section{Attitude from Gyroscope}
 
@@ -59,5 +57,5 @@ A commonly used rotation quaternion derivative, which can be used to integrate t
 
 \section{Attitude from Sensor Fusion}
 
-Although achieving a reliable and universal attitude estimation from either of the two sensors alone is not possible, combining the measurements from both sensors can provide a much more accurate and stable estimate.
-The gyroscope measurement is much more reliable and accurate in short term observations, so its going to serve as the ''base'' of the algorithm. The accelerometer measurement will correct the errors that accumulate in the gyroscope based estimate and provide an initial orientation estimate.
+Although achieving a reliable and universal attitude estimation from either of the two sensors alone is not practical, combining the measurements from both sensors can provide a much more accurate and stable estimate.
+The gyroscope measurement is much more reliable and robust in short term observations, so its going to serve as the ''base'' of the algorithm. The accelerometer measurement will correct the errors that accumulate in the gyroscope based estimate and provide an initial orientation estimate.
