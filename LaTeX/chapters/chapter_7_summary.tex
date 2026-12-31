@@ -46,7 +46,7 @@ At the lowest tested rate, \SI{24.7}{\hertz}, the \ac{ekf} was the most accurate
 \paragraph*{Processing time and memory.}
 On the Cortex-M4F core the Mahony and Madgwick filters were the cheapest, with about \num{460} cycles per update (\num{335} and \num{384} cycles with LTO).
 The AQUA filter needed up to twice the time in the SLERP branch, and \ac{ekf} was at best 10 times slower than Mahony in the LTO build.
-At \SI{100}{\mega\hertz} EKF update takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.4}{\percent}).
+At \SI{100}{\mega\hertz} EKF update takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.26}{\percent}).
 The Mahony and Madgwick filters needed only about \SI{1.5}{\kilo\byte} flash and less than \SI{160}{\byte} RAM. The \ac{ekf} uses \SIrange{3.9}{6.8}{\kilo\byte} flash and \SI{296}{\byte} RAM.
 On the amd64 PC the ranking changed.
 Madgwick was the fastest and \ac{ekf} was only about 3.3 times slower, which shows how much the relative cost of an algorithm depends on the platform and the compiler.
@@ -66,7 +66,7 @@ Based on these observations, the use of a Madgwick filter would be a natural cho
 The \ac{ekf} gives worse results than the Madgwick filter, but can still be considered satisfactory.
 While using \ac{ekf} is not an optimal solution for standalone attitude estimation, based on observed results it still has an advantage of being the most flexible of all evaluated algorithms. The state vector can be expanded to include more use case specific information while keeping the same general equations. This would allow to, e.g. easily integrate it with GNSS systems to create a fast and robust navigation system or add more specific dynamics of the body the sensor is mounted on to increase precision and reduce the reliance on inertial data.
 
-In short, based on exparimental results the Madgwick filter is the best for general purpose attitude estimation, while \ac{ekf} should be considered in more specific applications where body orientation is only a part of a bigger estimated state.
+In short, based on experimental results the Madgwick filter is the best for general purpose attitude estimation, while \ac{ekf} should be considered in more specific applications where body orientation is only a part of a bigger estimated state.
 
 \paragraph*{Limitations.}
 The conclusions are limited by the scope of the experiments.

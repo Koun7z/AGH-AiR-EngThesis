@@ -356,7 +356,7 @@
 
 \renewcommand{\cfttoctitlefont}{\bfseries\Large}
 \renewcommand{\cftbeforetoctitleskip}{20mm}
-\renewcommand{\cftaftertoctitleskip}{19mm}
+\renewcommand{\cftaftertoctitleskip}{10mm}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftdot}}
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdot}}
 \renewcommand{\cftsubsecleader}{\cftdotfill{\cftdot}}
@@ -366,7 +366,6 @@
 \setlength{\cftparskip}{2pt}
 \setlength{\cftbeforechapskip}{0mm}
 \renewcommand{\cftchappagefont}{\normalsize}
-
 
 % =============================================================================
 % SEC:   Ustawienia wyświetlania liczb (zgodne z polskimi zwyczajami typograficznymi)

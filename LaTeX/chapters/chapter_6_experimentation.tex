@@ -192,7 +192,7 @@ The scale factor was not calculated.
 
 Both the robot joint angles and the \ac{imu} data were collected independently and require synchronization.
 Additionally, the robot sample rate varied slightly between experiments, which is not reflected in the timestamps of the data collected using \texttt{RT Toolbox3}.
-Because of this, synchronization was performed as a recursive 2-step process.
+Because of this, synchronization was performed as an iterative two-step process.
 
 First, the global offset (lag) of the \ac{imu} data relative to the robot data is found.
 The global lag $\hat{k}_\text{lag}$ can be estimated as the maximum of the cross-correlation function \cite{Knapp1976}.
@@ -272,14 +272,14 @@ Performance evaluation will focus on the embedded platform, but a brief summary 
 		\midrule
 		Robot 1 & \num{63443} & 79.1  & 0.11 & 0.23 & Test with sensor motion consisting mostly of rotation, not exceeding 90 degrees with minimal linear movement. \\
 		Robot 2 & \num{45999} & 156.8 & 0.23 & 0.29 & Test with aggressive motion in both rotation and translation. Full orientation range. \\
-		Robot 3 & \num{49552} & 0.28  & 0.19 & 0.09 & Test with aggressive linear motion in plane tangent to gravity direction. Sensor facing up. \\
+		Robot 3 & \num{49552} & 0.28  & 0.19 & 0.09 & Test with aggressive linear motion in plane perpendicular to gravity direction. Sensor facing up. \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
 \newpage
 
-\section{Hardware and software setup}
+\subsection{Hardware and software setup}
 
 \begin{table}[H]
 	\centering
@@ -342,10 +342,10 @@ The final filter parameters can be calculated from the optimized factors using t
 \end{equation}
 Optimization was performed using the \texttt{differential evolution} algorithm from the \texttt{scipy} library performing a logarithmic search in the defined parameters space.
 
-For the Mahony filter, the $K_i$ gain was manually set to \num{0.1} and only the $K_p$ gain was optimized.
+For the Mahony filter, the $k_I$ gain was manually set to \num{0.1} and only the $k_p$ gain was optimized.
 This was done because the integral term had a minimally negative effect on the accuracy of this error metric and was always driven to \num{0} by the solver.
 Because the data sets used were calibrated and relatively short in duration, the gyroscope bias estimation was unable to improve the accuracy of the filter.
-Although setting $K_i$ to a non-zero value negatively impacts the momentary accuracy of the filter, it represents a real use case scenario of the algorithm, where the estimation runs for a long enough time to observe the gyroscope bias drift or proper calibration cannot be performed.
+Although setting $k_I$ to a non-zero value negatively impacts the momentary accuracy of the filter, it represents a real use case scenario of the algorithm, where the estimation runs for a long enough time to observe the gyroscope bias drift or proper calibration cannot be performed.
 
 For \ac{ekf} optimization the gyro and accelerometer noise covariance was assumed to be uncorrelated and isotropic.
 The initial state covariance was initialized as an identity matrix.
@@ -361,8 +361,8 @@ The same $\alpha$ was used for all tests of this algorithm.
 
 \begin{figure}[H]
 	\centering
-	\caption{Plot showing slow convergence of incorrectly optimized AQUA filter}
 	\includegraphics[width=0.8\textwidth]{../img/gen/AQUA_trimmed_comparison.pdf}
+	\caption{Plot showing slow convergence of incorrectly optimized AQUA filter}
 \end{figure}
 
 The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab:filter_params}.
@@ -374,7 +374,7 @@ The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab
 		\toprule
 		Algorithm & Parameters                                                                                             \\
 		\midrule
-		Mahony    & \makecell[tr]{$K_p = 0.601401$ \\ $K_i = 0.1$ }                                                        \\
+		Mahony    & \makecell[tr]{$k_p = 0.601401$ \\ $k_I = 0.1$ }                                                        \\
 		Madgwick  & $\beta = 0.0641$                                                                                       \\
 		AQUA      & $\alpha =  0.512$                                                                                      \\
 		EKF       & \makecell[tr]{$\boldsymbol{\Sigma}_\omega = 0.076940\boldsymbol{I_3}$ \\ $\boldsymbol{R} = 0.309957\boldsymbol{I_3}$ } \\
@@ -384,7 +384,7 @@ The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab
 
 \newpage
 
-\subsection{Performance and accuracy Evaluation}
+\subsection{Performance evaluation}
 
 Embedded platform performance evaluation compared the processing cost of algorithms with real time sample acquisition.
 The STM32F411RE microcontroller cpu cycle counter was used for this measurement. This makes the results independent of the microcontroller clock frequency.
@@ -394,7 +394,8 @@ On the amd64 platform only the execution time was evaluated.
 This time was measured using the system monotonic clock, which gives a resolution of \SI{10}{\nano\second} on the used hardware.
 Instead of processing single samples, the processing of a whole dataset was timed to reduce the effect of clock resolution on the results.
 
-\section{Accuracy}
+
+\section{Accuracy evaluation results}
 
 Momentary errors of algorithms running on full sample rate with calibrated IMU data are presented in Fig. \ref{fig:robot1_full}, Fig. \ref{fig:robot2_full} and Fig. \ref{fig:robot3_full}.
 Those figures show the error angle $\theta_\text{err}$ calculated using eq. \eqref{eq:theta_err} for each sample of the datasets.
@@ -681,10 +682,6 @@ However, this would require modification of the original algorithm and is outsid
 	\end{tabular}
 \end{table}
 
-% Replaces everything between the comment "Większość z tych opisów..." and
-% \begin{table} ... \label{tab:sample_rate_results_combined}.
-% The two figures are kept in place.
-
 Finally, the effect of the IMU sample rate on the accuracy of the algorithms was evaluated.
 Each robot dataset was decimated by a factor of 2, 4, 8, 16 and 32 using the \texttt{decimate} function from the \texttt{scipy} library.
 The resulting sample rates correspond to the output data rates available in the \texttt{LSM6DSOX} (416, 208, 104, 52 and \SI{26}{\hertz}), scaled by the ratio of the measured to the nominal full sample rate (\SI{790}{\hertz} to \SI{833}{\hertz}).
@@ -744,7 +741,7 @@ The filter removes the content between about \SI{200}{\hertz} and \SI{395}{\hert
 The accelerometer signal contains a large component above \SI{200}{\hertz}, with an RMS of \SI{0.23}{g} on Robot 1 and \SI{0.29}{g} on Robot 2, but only \SI{0.09}{g} on Robot 3 (Tab. \ref{tab:datasets}). The gyroscope signal contains almost no content in this band.
 
 The effect of the anti-aliasing filter depends on the dataset and the algorithm.
-The highest benefit from anti-aliasing can be seen on Robot 1 data. The \ac{ekf} performs the best with the additional filtering, and the Madgwick filter benefits form it the least.
+The highest benefit from anti-aliasing can be seen on Robot 1 data. The \ac{ekf} performs the best with the additional filtering, and the Madgwick filter benefits from it the least.
 
 \paragraph*{Comparison of the algorithms.}
 Madgwick is the most accurate algorithm at full sample rate on all three datasets.
@@ -847,7 +844,7 @@ However, the per-step correction at full sample rate (for example $\beta\Delta t
 	}
 \end{table}
 
-\section{Computation time and memory evaluation}
+\section{Computation time and memory evaluation results}
 
 \subsection{Embedded platform}
 
