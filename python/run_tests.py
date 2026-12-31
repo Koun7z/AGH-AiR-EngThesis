@@ -540,7 +540,7 @@ OPTIMIZATION_CONFIG = {
         "kp": (-4, 1),
     },
     "aqua": {
-        "alpha": (-1, 1),
+        "alpha": (-4, 1),
     },
     "ekf": {
         "gyro_noise": (-5, 0),

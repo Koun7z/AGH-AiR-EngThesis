@@ -31,7 +31,7 @@ def main():
             "filters": {
                 "aqua": {
                     "output": "aqua.csv",
-                    "alpha": 0.511984758530495,
+                    "alpha": 0.3430625389166267,
                     "acc_cutoff_low": 0.0,
                     "acc_cutoff_high": 0.0
                 },
@@ -80,7 +80,7 @@ def main():
         aqua_bonus_test["name"] = f"{test.name}_aqua_acc_cutoff"
         aqua_bonus_test["filters"]["aqua"]["acc_cutoff_low"] = 0.1
         aqua_bonus_test["filters"]["aqua"]["acc_cutoff_high"] = 0.2
-        aqua_bonus_test["filters"]["aqua"]["alpha"] = 0.511984758530495
+        aqua_bonus_test["filters"]["aqua"]["alpha"] = 0.5197982937205904
 
         with open(output_dir / f"{test.name}_aqua_acc_cutoff.json", "w") as f:
             json.dump(aqua_bonus_test, f, indent=4)

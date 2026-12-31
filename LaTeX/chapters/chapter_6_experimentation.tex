@@ -354,16 +354,7 @@ This way the solver needs to find only 2 parameters, and the process and innovat
 	\boldsymbol{\Sigma}_\omega = p_1\boldsymbol{I}_3 \quad \boldsymbol{R} = p_2\boldsymbol{I}_3
 \end{equation}
 
-In optimization of the AQUA filter parameters, the accelerometer cutoff terms $t_1$ and $t_2$ were set to \num{0.1} and \num{0.2}, respectively, as suggested in \cite{Valenti-AQUA}.
-The remaining parameter $\alpha$ was optimized.
-When optimizing with the adaptive gain turned off, the resulting $\alpha$ was too small to provide a satisfactory convergence rate of the filter.
-The same $\alpha$ was used for all tests of this algorithm.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.8\textwidth]{../img/gen/AQUA_trimmed_comparison.pdf}
-	\caption{Plot showing slow convergence of incorrectly optimized AQUA filter}
-\end{figure}
+For AQUA filter two optimizations were performed, one with a constant gain and one with an adaptive gain. Enabling the adaptive gain allowed for significantly higher $\alpha$ gain, while giving better accuracy.  
 
 The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab:filter_params}.
 \begin{table}[H]
@@ -376,7 +367,7 @@ The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab
 		\midrule
 		Mahony    & \makecell[tr]{$k_p = 0.601401$ \\ $k_I = 0.1$ }                                                        \\
 		Madgwick  & $\beta = 0.0641$                                                                                       \\
-		AQUA      & $\alpha =  0.512$                                                                                      \\
+		AQUA      & \makecell[tr]{$\alpha = 0.343$ (constant gain) \\ $\alpha = 0.520$ (adaptive gain)} \\
 		EKF       & \makecell[tr]{$\boldsymbol{\Sigma}_\omega = 0.076940\boldsymbol{I_3}$ \\ $\boldsymbol{R} = 0.309957\boldsymbol{I_3}$ } \\
 		\bottomrule
 	\end{tabular}
@@ -402,8 +393,9 @@ Those figures show the error angle $\theta_\text{err}$ calculated using eq. \eqr
 The calibration sections of each test were not included in the evaluation.
 
 The average results of the experiment are provided in Tab. \ref{tab:robot_results_full}.
-The RMS row is the average root mean square error of the angle $\theta_\text{err}$, STD is its standard deviation, P95 is the 95th percentile, and Max is the maximum value of the error. Those results show that the Madgwick filter is the most accurate of all evaluated algorithms, with the lowest RMS error on all datasets. \ac{ekf} performs only slightly worse than Madgwick.
-The worst performance can be observed in the AQUA filter, especially on the Robot 2 dataset, where the RMS error is more than 3 times higher than that of Madgwick, with the exception of Robot 3 dataset, where it performs slightly better than Mahony.
+The RMS row is the average root mean square error of the angle $\theta_\text{err}$, STD is its standard deviation, P95 is the 95th percentile, and Max is the maximum value of the error.
+
+Those results show that the Madgwick filter is the most accurate on Robot 1 and 2 datasets. On Robot 3 dataset the AQUA filter gave the best performance. The \ac{ekf} performs consistently, with its error always being larger than the Madgwick filter but smaller than the Mahony filter. On the most dynamic dataset, Robot 2, the AQUA filter gave the worst performance.
 
 \begin{figure}[H]
 	\centering
@@ -440,7 +432,7 @@ The worst performance can be observed in the AQUA filter, especially on the Robo
 		\midrule
 		\multicolumn{5}{l}{\textbf{Robot 1}}                               \\
 		\midrule
-		AQUA           & 1.439          & 0.922          & 2.876  & 5.960  \\
+		AQUA           & 0.968          & 0.479          & 1.814  & 2.565  \\
 		Mahony         & 1.280          & 0.721          & 2.405  & 3.278  \\
 		EKF            & 0.972          & 0.537          & 1.917  & 2.810  \\
 		Madgwick       & 0.753          & 0.513          & 1.745  & 2.524  \\
@@ -449,16 +441,16 @@ The worst performance can be observed in the AQUA filter, especially on the Robo
 		\midrule
 		\multicolumn{5}{l}{\textbf{Robot 2}}                               \\
 		\midrule
-		AQUA           & 4.718          & 3.680          & 10.711 & 16.517 \\
-		Mahony         & 1.747          & 1.118          & 3.665  & 5.928  \\
-		EKF            & 1.670          & 1.090          & 3.583  & 5.206  \\
-		Madgwick       & 1.356          & 0.986          & 3.103  & 4.829  \\
+		AQUA           & 2.089          & 1.348          & 4.168  & 5.455  \\
+		Mahony         & 1.780          & 1.152          & 3.780  & 6.045  \\
+		EKF            & 1.702          & 1.122          & 3.668  & 5.319  \\
+		Madgwick       & 1.395          & 1.024          & 3.189  & 5.045  \\
 
 
 		\midrule
 		\multicolumn{5}{l}{\textbf{Robot 3}}                               \\
 		\midrule
-		AQUA           & 0.636          & 0.400          & 1.206  & 2.383  \\
+		AQUA           & 0.433          & 0.250          & 0.850  & 1.655  \\
 		Mahony         & 0.695          & 0.432          & 1.421  & 2.755  \\
 		EKF            & 0.565          & 0.374          & 1.184  & 2.274  \\
 		Madgwick       & 0.546          & 0.339          & 1.276  & 1.583  \\
@@ -477,11 +469,9 @@ The Mahony filter is the least affected by the lack of calibration, thanks to th
 
 Fig. \ref{fig:robot1_full_uncal} shows how the estimation error of the algorithms changes when using uncalibrated IMU data.
 The results show clearly that both the EKF and AQUA cannot converge to the real orientation with uncalibrated gyroscope measurements constantly pushing the estimation away from the true value.
-Both filters stabilize around \SI{2.5}{\degree} away from the real orientation.
+Both filters stabilize around \SI{3.0}{\degree} away from the real orientation.
 The Madgwick filter shows a similar behavior, but with a greatly reduced effect.
 The Mahony filter remains mostly unaffected by the gyro bias and most of the  increase in its error can be attributed to the uncalibrated accelerometer readings.
-
-All mentioned algorithms can be modified to use online gyro bias estimation, but in this work the Mahony filter was used to present its importance.
 
 \begin{table}[H]
 	\centering
@@ -504,15 +494,15 @@ All mentioned algorithms can be modified to use online gyro bias estimation, but
 		\multicolumn{5}{l}{\textbf{Robot 1}}                          \\
 		\midrule
 		AQUA
-		               & \errcell{2.733}{+89.9\%}
-		               & \errcell{0.598}{-35.1\%}
-		               & \errcell{3.724}{+29.5\%}
-		               & \errcell{4.930}{-17.3\%}                     \\
+		               & \errcell{3.538}{+265.3\%}
+		               & \errcell{0.524}{+9.2\%}
+		               & \errcell{4.353}{+139.9\%}
+		               & \errcell{4.702}{+83.3\%}                     \\
 		Mahony
 		               & \errcell{1.544}{+20.6\%}
 		               & \errcell{0.869}{+20.5\%}
 		               & \errcell{2.854}{+18.7\%}
-		               & \errcell{3.850}{+17.4\%}                     \\
+		               & \errcell{3.850}{+17.5\%}                     \\
 		EKF
 		               & \errcell{2.867}{+195.0\%}
 		               & \errcell{0.518}{-3.5\%}
@@ -520,7 +510,7 @@ All mentioned algorithms can be modified to use online gyro bias estimation, but
 		               & \errcell{4.314}{+53.5\%}                     \\
 		Madgwick
 		               & \errcell{1.429}{+89.8\%}
-		               & \errcell{0.855}{+66.7\%}
+		               & \errcell{0.855}{+66.6\%}
 		               & \errcell{3.116}{+78.6\%}
 		               & \errcell{3.757}{+48.9\%}                     \\
 
@@ -528,47 +518,47 @@ All mentioned algorithms can be modified to use online gyro bias estimation, but
 		\multicolumn{5}{l}{\textbf{Robot 2}}                          \\
 		\midrule
 		AQUA
-		               & \errcell{5.474}{+16.0\%}
-		               & \errcell{3.530}{-4.1\%}
-		               & \errcell{11.952}{+11.6\%}
-		               & \errcell{16.723}{+1.2\%}                     \\
+		               & \errcell{3.692}{+76.7\%}
+		               & \errcell{1.212}{-10.1\%}
+		               & \errcell{5.653}{+35.6\%}
+		               & \errcell{7.262}{+33.1\%}                     \\
 		Mahony
-		               & \errcell{1.763}{+0.9\%}
-		               & \errcell{1.067}{-4.6\%}
-		               & \errcell{3.463}{-5.5\%}
-		               & \errcell{4.753}{-19.8\%}                     \\
+		               & \errcell{1.791}{+0.6\%}
+		               & \errcell{1.096}{-4.9\%}
+		               & \errcell{3.588}{-5.1\%}
+		               & \errcell{4.865}{-19.5\%}                     \\
 		EKF
-		               & \errcell{2.805}{+68.0\%}
-		               & \errcell{1.025}{-6.0\%}
-		               & \errcell{4.587}{+28.0\%}
-		               & \errcell{5.716}{+9.8\%}                      \\
+		               & \errcell{2.822}{+65.8\%}
+		               & \errcell{1.039}{-7.4\%}
+		               & \errcell{4.578}{+24.8\%}
+		               & \errcell{5.927}{+11.4\%}                      \\
 		Madgwick
-		               & \errcell{1.707}{+25.9\%}
-		               & \errcell{0.989}{+0.3\%}
-		               & \errcell{3.359}{+8.3\%}
-		               & \errcell{5.453}{+12.9\%}                     \\
+		               & \errcell{1.736}{+24.4\%}
+		               & \errcell{1.018}{-0.7\%}
+		               & \errcell{3.437}{+7.8\%}
+		               & \errcell{5.654}{+12.1\%}                     \\
 
 		\midrule
 		\multicolumn{5}{l}{\textbf{Robot 3}}                          \\
 		\midrule
 		AQUA
-		               & \errcell{2.445}{+284.4\%}
-		               & \errcell{0.363}{-9.3\%}
-		               & \errcell{2.878}{+138.6\%}
-		               & \errcell{3.853}{+61.7\%}                     \\
+		               & \errcell{3.524}{+713.1\%}
+		               & \errcell{0.319}{+27.9\%}
+		               & \errcell{3.785}{+345.3\%}
+		               & \errcell{4.525}{+173.4\%}                     \\
 		Mahony
 		               & \errcell{0.665}{-4.3\%}
 		               & \errcell{0.429}{-0.7\%}
 		               & \errcell{1.505}{+5.9\%}
-		               & \errcell{2.335}{-15.2\%}                     \\
+		               & \errcell{2.335}{-15.3\%}                     \\
 		EKF
 		               & \errcell{2.617}{+363.2\%}
-		               & \errcell{0.367}{-1.9\%}
+		               & \errcell{0.367}{-2.0\%}
 		               & \errcell{3.002}{+153.5\%}
 		               & \errcell{3.892}{+71.2\%}                     \\
 		Madgwick
-		               & \errcell{0.680}{+24.5\%}
-		               & \errcell{0.342}{+0.9\%}
+		               & \errcell{0.680}{+24.6\%}
+		               & \errcell{0.342}{+0.8\%}
 		               & \errcell{1.328}{+4.1\%}
 		               & \errcell{1.801}{+13.8\%}                     \\
 
@@ -630,11 +620,11 @@ The percentage error was calculated using the following formula.
 
 Filter performance can be increased by using adaptive gain instead of a static value.
 Fig. \ref{fig:aqua_adaptive} shows the effect of using adaptive gain in the implementation of the AQUA filter defined in \eqref{eq:acc_error} and \eqref{eq:gain_multiplier}.
-Adaptive gain thresholds were set to \num{0.1} and \num{0.2} as suggested in \cite{Valenti-AQUA}, $\alpha$ was set to the same value from Tab. \ref{tab:filter_params}, keeping it consistent with other experiments and making the addition of adaptive gain the only factor that differs from previous tests.
+Adaptive gain thresholds were set to \num{0.1} and \num{0.2} as suggested in \cite{Valenti-AQUA}, $\alpha$ was set to value found during second optimization of the AQUA filter which used the same adaptive gain thresholds.
 The average results of the experiment are provided in Tab. \ref{tab:aqua_adaptive}.
-They show that using adaptive gain can significantly improve the accuracy of the filter in all considered metrics.
-The RMS error decreased by \SI{36}{\percent}, \SI{51}{\percent} and \SI{44}{\percent} in Robot 1, 2 and 3 respectively, with Robot 2 being the test with the most dynamic motion. The improvement in individual metrics ranged from \SI{28}{\percent} (P95 in Robot 3) to \SI{57}{\percent} (maximum error in Robot 1), with the max metric improving the most.
-
+They show that using adaptive gain can improve the accuracy of the filter and allow for higher baseline gain which improves its convergence in static conditions.
+The Robot 1 results show the least improvement as the amount of linear motion is the lowest, while the Robot 3 results show the most improvement as it consisted exclusively of linear motion.
+The increase to the STD and p95 error metrics can be attributed to the optimization process which chose the gain that minimizes the RMS error.
 While adaptive gain in this form can improve the accuracy of the filter, it is important to note that this addition can cause the filter to diverge in certain situations, even if this behavior has not been observed in performed experiments.
 If the sensor is under constant high accelerations for a prolonged period of time, the filter will not be able to converge to the correct orientation and stability of that solution cannot be guaranteed.
 Therefore, the use of adaptive gain should be carefully considered based on the expected motion of the sensor and the application requirements.
@@ -663,21 +653,21 @@ However, this would require modification of the original algorithm and is outsid
 		\midrule
 
 		\multirow{3}{*}{Robot 1}
-		               & Baseline       & \num{1.439}    & \num{0.922} & \num{2.876}  & \num{5.960}  \\
-		               & Adaptive       & \num{0.923}    & \num{0.552} & \num{1.879}  & \num{2.583}  \\
-		               & Change (\%)    & \num{-35.9}    & \num{-40.1} & \num{-34.7}  & \num{-56.7}  \\
+		               & Baseline       & \num{0.968}    & \num{0.479} & \num{1.814}  & \num{2.565}  \\
+		               & Adaptive       & \num{0.923}    & \num{0.564} & \num{1.880}  & \num{2.436}  \\
+		               & Change (\%)    & \num{-4.7}    & \num{17.7} & \num{3.6}  & \num{-5.0}  \\
 		\midrule
 
 		\multirow{3}{*}{Robot 2}
-		               & Baseline       & \num{4.718}    & \num{3.680} & \num{10.711} & \num{16.517} \\
-		               & Adaptive       & \num{2.319}    & \num{1.731} & \num{5.375}  & \num{7.836}  \\
-					   & Change (\%) & \num{-50.8} & \num{-53.0} & \num{-49.8} & \num{-52.6} \\
+		               & Baseline       & \num{2.089}    & \num{1.348} & \num{4.168} & \num{5.455} \\
+		               & Adaptive       & \num{1.884}    & \num{1.352} & \num{4.225}  & \num{5.571}  \\
+					   & Change (\%) & \num{-9.8} & \num{0.3} & \num{1.3} & \num{2.1} \\
 		\midrule
 
 		\multirow{3}{*}{Robot 3}
-		               & Baseline       & \num{0.636}    & \num{0.400} & \num{1.206}  & \num{2.383}  \\
-		               & Adaptive       & \num{0.354}    & \num{0.243} & \num{0.868}  & \num{1.205}  \\
-		               & Change (\%)    & \num{-44.3}    & \num{-39.3} & \num{-28.0}  & \num{-49.4}  \\
+		               & Baseline       & \num{0.433}    & \num{0.250} & \num{0.850}  & \num{1.655}  \\
+		               & Adaptive       & \num{0.348}    & \num{0.260} & \num{0.880}  & \num{1.217}  \\
+		               & Change (\%)    & \num{-19.6}    & \num{4.1} & \num{3.6}  & \num{-26.5}  \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -699,7 +689,7 @@ The \texttt{fir} filter used by \texttt{decimate} has zero phase delay and uses 
 Finally, the full rate data is not unfiltered either, as the sensor itself applies low-pass filtering to its output.
 
 Fig. \ref{fig:robot1_downsampled} and Fig. \ref{fig:robot2_downsampled} show the error over time of the Madgwick filter at the evaluated sample rates, with anti-aliasing applied.
-Madgwick was chosen as an example because it was the best performing algorithm at full sample rate on all three datasets.
+Madgwick was chosen as an example because it was the best performing algorithm at full sample rate on both of these datasets.
 
 \begin{figure}[H]
 	\centering
@@ -720,43 +710,42 @@ The percentage values are relative to the result of the same algorithm at full s
 The datasets differ in the type of motion.
 Robot 1 consists mostly of rotations with minimal linear movement, Robot 2 contains fast movement with rotations around all axes, and in Robot 3 the sensor faces up and is accelerated in the horizontal plane.
 
-% To trzeba skrócić
-
 \paragraph*{Without anti-aliasing.}
 This variant shows the effect of the sample rate, with the addition of aliasing.
-Reducing the sample rate from \SI{790}{\hertz} to \SI{395}{\hertz} changed the error by no more than about \SI{10}{\percent} for every algorithm and dataset, so at high rates the error does not depend noticeably on the sample rate.
-Below approximately \SI{200}{\hertz} the error grows steadily.
+Halving the full sample rate has little effect on any of the algorithms.
+At high rates the error is therefore dominated by factors unrelated to the sample rate, such as residual calibration errors, sensor mounting misalignment, and the accuracy of the reference and its synchronization.
+Below approximately \SI{200}{\hertz} the error generally increases as the sample rate is reduced.
 
-The increase in the RMS error on lower sample rates varies between different data sets presenting different motion profiles.
-This is consistent with the expected error of the first order gyroscope integration which leaves more of the motion unobserved.
-Robot 3 consists mainly of linear acceleration, so its orientation changes little and the filters are less sensitive to the sample rate.
-
-The plateau between \SI{790}{\hertz} and \SI{395}{\hertz} means that at high rates the error is dominated by factors unrelated to the sample rate, such as residual calibration errors, sensor mounting misalignment, and the accuracy of the reference and its synchronization.
+The size of this increase depends on the type of motion, and in absolute terms it is the largest for the fast rotations in Robot 2.
+This is consistent with the first order integration of the gyroscope signal, which assumes a constant angular velocity between samples and becomes less accurate when the orientation changes quickly.
+In Robot 3 the orientation changes very little, so the increase in error at low rates can be attributed mostly to aliasing of the accelerometer signal.
 
 \paragraph*{Effect of anti-aliasing.}
-Comparing both halves of Tab. \ref{tab:sample_rate_results_combined} shows that the anti-aliasing filter has a larger effect on the accuracy than the sample rate itself in the high-rate range.
-On Robot 1, it reduced the error of every algorithm by \SIrange{24}{55}{\percent} at \SI{395}{\hertz} and \SI{197.5}{\hertz}.
-Because removing samples without filtering at \SI{395}{\hertz} did not change the error compared to full rate, this improvement is caused by the filter and not by the lower sample rate.
-The filter removes the content between about \SI{200}{\hertz} and \SI{395}{\hertz}, which the sensor's own filtering leaves in the signal.
-The accelerometer signal contains a large component above \SI{200}{\hertz}, with an RMS of \SI{0.23}{g} on Robot 1 and \SI{0.29}{g} on Robot 2, but only \SI{0.09}{g} on Robot 3 (Tab. \ref{tab:datasets}). The gyroscope signal contains almost no content in this band.
+In the high-rate range, the anti-aliasing filter can have a larger effect on the accuracy than the sample rate itself.
+This is best visible on Robot 1, where all algorithms are more accurate on the filtered data at moderately reduced rates than on the original data at full rate.
+Removing samples without filtering does not give a similar improvement, so it is caused by the filter and not by the lower sample rate.
+The filter removes high frequency vibrations, which the sensor's own filtering leaves in the accelerometer signal (Tab. \ref{tab:datasets}).
 
-The effect of the anti-aliasing filter depends on the dataset and the algorithm.
-The highest benefit from anti-aliasing can be seen on Robot 1 data. The \ac{ekf} performs the best with the additional filtering, and the Madgwick filter benefits from it the least.
+The benefit depends on the dataset and the algorithm.
+On Robot 3, where the vibrations are the weakest, filtering makes little difference at high rates, but at the lowest rates it prevents most of the increase in error.
+The AQUA, Mahony and \ac{ekf} filters benefit from anti-aliasing in most cases.
+For the Madgwick filter the result is less consistent.
+It gains accuracy on Robot 1 at moderate rates, but not at the lowest one, and on Robot 2 its results are slightly worse with the additional filtering.
 
 \paragraph*{Comparison of the algorithms.}
-Madgwick is the most accurate algorithm at full sample rate on all three datasets.
-With anti-aliasing, its error at \SI{24.7}{\hertz} is 2.3 and 3.1 times higher than at full rate on Robot 1 and Robot 2, and it is the least accurate algorithm in both.
-The differences in increase in the RMS error between anti-aliased and non anti-aliased data in Madgwick filter is the lowest of all evaluated algorithms.
+No single algorithm is the best at all sample rates and for all types of motion.
+The Madgwick filter is the most accurate at full sample rate on the datasets with significant rotation, and without anti-aliasing it keeps this advantage at most of the reduced rates.
+With anti-aliasing the advantage is lost as the sample rate is reduced, and at the lowest rate it becomes the least accurate algorithm on both of these datasets.
+This can be related to its constant correction rate, which does not increase with the error, so larger errors accumulated during fast motion are removed more slowly than in the other algorithms.
 
-The \ac{ekf} is the most accurate algorithm at \SI{24.7}{\hertz} with anti-aliasing on all three datasets, although on Robot 1 the difference to AQUA is below \SI{1}{\percent}.
-Its error also increases less than that of Madgwick when the sample rate is reduced.
-Without anti-aliasing, \ac{ekf} is the most accurate algorithm only in Robot 2 in \SI{24.7}{\hertz}, while Madgwick is the best in the other two datasets.
+The \ac{ekf} is less affected by the reduction of the sample rate than the Madgwick filter when anti-aliasing is used, and at the lowest rate it is the most accurate algorithm on Robot 1 and Robot 2.
+It also gives consistent results, as it is never the least accurate algorithm on any dataset.
 
-Mahony is the least accurate algorithm at \SI{24.7}{\hertz} without anti-aliasing on all three datasets.
-With anti-aliasing it is the least accurate only on Robot 3.
+The AQUA filter is the most accurate on Robot 3 at almost all sample rates, but at full rate it is the least accurate on Robot 2, which contains the most dynamic motion.
+This difference becomes smaller at lower rates, where the error caused by the sample rate begins to dominate for all algorithms.
 
-AQUA shows the most unusual behavior. Its error changes unpredictably and it is difficult to observe any relation with the sampling frequency in its results.
-Because the sample rate has almost no influence on this error, it should not be attributed to the sample rate.
+The Mahony filter is not the most accurate in any of the tested configurations, and on Robot 3 it has the highest error at every sample rate.
+Its error, however, increases with the reduction of the sample rate in a similar way to the \ac{ekf}, and it does not show any unexpected behavior.
 
 \paragraph*{Other factors.}
 Two other possible sources of observed differences were considered and judged to be insignificant.
@@ -766,7 +755,6 @@ The interpolation error between two neighboring reference samples (about \SI{3.5
 This is much lower than the observed differences between the results.
 Second, the limited precision of the single precision floating point representation could reduce the accuracy at high sample rates, when the corrections at each step are small.
 However, the per-step correction at full sample rate (for example $\beta\Delta t \approx 8\cdot 10^{-5}$ for Madgwick) is nearly three orders of magnitude higher than the single precision machine epsilon ($\approx 1.2\cdot 10^{-7}$), and the results without anti-aliasing show that the error does not change noticeably when $\Delta t$ is doubled.
-%TODO: a double precision run would confirm this.
 
 \begin{table}[H]
 	\centering
@@ -797,48 +785,48 @@ However, the per-step correction at full sample rate (for example $\beta\Delta t
 			\midrule
 \multicolumn{9}{l}{\textbf{Robot 1}} \\
 \midrule
-\freqcell{790.0} & \errcell{1.439}{+0.0\%} & \errcell{1.280}{+0.0\%} & \errcell{0.972}{+0.0\%} & \errcell{0.753}{+0.0\%}
-                    & \errcell{1.439}{+0.0\%} & \errcell{1.280}{+0.0\%} & \errcell{0.972}{+0.0\%} & \errcell{0.753}{+0.0\%} \\
-\freqcell{395.0} & \errcell{0.660}{-54.2\%} & \errcell{0.972}{-24.0\%} & \errcell{0.636}{-34.5\%} & \errcell{0.586}{-22.2\%}
-                    & \errcell{1.444}{+0.3\%} & \errcell{1.413}{+10.4\%} & \errcell{0.951}{-2.1\%} & \errcell{0.775}{+2.9\%} \\
-\freqcell{197.5} & \errcell{0.685}{-52.4\%} & \errcell{0.880}{-31.3\%} & \errcell{0.681}{-29.9\%} & \errcell{0.446}{-40.8\%}
-                    & \errcell{1.267}{-12.0\%} & \errcell{1.396}{+9.1\%} & \errcell{0.993}{+2.2\%} & \errcell{0.986}{+30.9\%} \\
-\freqcell{98.8} & \errcell{0.729}{-49.4\%} & \errcell{0.913}{-28.7\%} & \errcell{0.730}{-24.9\%} & \errcell{0.535}{-29.0\%}
-                    & \errcell{1.286}{-10.7\%} & \errcell{1.621}{+26.6\%} & \errcell{1.148}{+18.1\%} & \errcell{0.992}{+31.8\%} \\
-\freqcell{49.4} & \errcell{0.900}{-37.5\%} & \errcell{1.101}{-14.0\%} & \errcell{0.906}{-6.8\%} & \errcell{0.836}{+11.0\%}
-                    & \errcell{1.477}{+2.6\%} & \errcell{1.926}{+50.5\%} & \errcell{1.415}{+45.6\%} & \errcell{1.120}{+48.8\%} \\
-\freqcell{24.7} & \errcell{1.493}{+3.7\%} & \errcell{1.695}{+32.4\%} & \errcell{1.490}{+53.4\%} & \errcell{1.762}{+134.0\%}
-                    & \errcell{2.280}{+58.4\%} & \errcell{2.726}{+112.9\%} & \errcell{2.458}{+153.0\%} & \errcell{1.721}{+128.6\%} \\
+\freqcell{790.0} & \errcell{0.968}{+0.0\%} & \errcell{1.280}{+0.0\%} & \errcell{0.972}{+0.0\%} & \errcell{0.753}{+0.0\%}
+                    & \errcell{0.968}{+0.0\%} & \errcell{1.280}{+0.0\%} & \errcell{0.972}{+0.0\%} & \errcell{0.753}{+0.0\%} \\
+\freqcell{395.0} & \errcell{0.769}{-20.6\%} & \errcell{0.821}{-35.9\%} & \errcell{0.636}{-34.5\%} & \errcell{0.586}{-22.2\%}
+                    & \errcell{0.948}{-2.1\%} & \errcell{1.251}{-2.3\%} & \errcell{0.951}{-2.1\%} & \errcell{0.775}{+2.9\%} \\
+\freqcell{197.5} & \errcell{0.858}{-11.4\%} & \errcell{0.766}{-40.2\%} & \errcell{0.681}{-29.9\%} & \errcell{0.446}{-40.8\%}
+                    & \errcell{1.011}{+4.5\%} & \errcell{1.221}{-4.6\%} & \errcell{0.993}{+2.2\%} & \errcell{0.986}{+30.9\%} \\
+\freqcell{98.8} & \errcell{0.903}{-6.8\%} & \errcell{0.823}{-35.7\%} & \errcell{0.730}{-24.9\%} & \errcell{0.535}{-29.0\%}
+                    & \errcell{1.167}{+20.5\%} & \errcell{1.365}{+6.6\%} & \errcell{1.148}{+18.1\%} & \errcell{0.992}{+31.8\%} \\
+\freqcell{49.4} & \errcell{1.067}{+10.2\%} & \errcell{1.034}{-19.2\%} & \errcell{0.906}{-6.8\%} & \errcell{0.836}{+11.0\%}
+                    & \errcell{1.405}{+45.1\%} & \errcell{1.624}{+26.8\%} & \errcell{1.415}{+45.6\%} & \errcell{1.120}{+48.8\%} \\
+\freqcell{24.7} & \errcell{1.673}{+72.7\%} & \errcell{1.625}{+27.0\%} & \errcell{1.490}{+53.4\%} & \errcell{1.762}{+134.0\%}
+                    & \errcell{2.570}{+165.4\%} & \errcell{2.444}{+90.9\%} & \errcell{2.458}{+153.0\%} & \errcell{1.721}{+128.6\%} \\
 \midrule
 \multicolumn{9}{l}{\textbf{Robot 2}} \\
 \midrule
-\freqcell{790.0} & \errcell{4.718}{+0.0\%} & \errcell{1.747}{+0.0\%} & \errcell{1.670}{+0.0\%} & \errcell{1.356}{+0.0\%}
-                    & \errcell{4.718}{+0.0\%} & \errcell{1.747}{+0.0\%} & \errcell{1.670}{+0.0\%} & \errcell{1.356}{+0.0\%} \\
-\freqcell{395.0} & \errcell{2.212}{-53.1\%} & \errcell{1.892}{+8.3\%} & \errcell{1.711}{+2.4\%} & \errcell{1.530}{+12.9\%}
-                    & \errcell{4.810}{+2.0\%} & \errcell{1.913}{+9.5\%} & \errcell{1.692}{+1.3\%} & \errcell{1.411}{+4.1\%} \\
-\freqcell{197.5} & \errcell{1.585}{-66.4\%} & \errcell{1.608}{-7.9\%} & \errcell{1.483}{-11.2\%} & \errcell{1.673}{+23.4\%}
-                    & \errcell{5.636}{+19.5\%} & \errcell{1.969}{+12.7\%} & \errcell{1.829}{+9.5\%} & \errcell{1.654}{+22.0\%} \\
-\freqcell{98.8} & \errcell{1.769}{-62.5\%} & \errcell{1.885}{+7.9\%} & \errcell{1.693}{+1.4\%} & \errcell{2.068}{+52.5\%}
-                    & \errcell{4.960}{+5.1\%} & \errcell{2.272}{+30.1\%} & \errcell{1.924}{+15.2\%} & \errcell{1.851}{+36.6\%} \\
-\freqcell{49.4} & \errcell{2.279}{-51.7\%} & \errcell{2.553}{+46.2\%} & \errcell{2.216}{+32.7\%} & \errcell{2.765}{+104.0\%}
-                    & \errcell{4.535}{-3.9\%} & \errcell{3.079}{+76.3\%} & \errcell{2.510}{+50.3\%} & \errcell{2.449}{+80.7\%} \\
-\freqcell{24.7} & \errcell{3.568}{-24.4\%} & \errcell{3.979}{+127.8\%} & \errcell{3.493}{+109.2\%} & \errcell{4.200}{+209.9\%}
-                    & \errcell{4.610}{-2.3\%} & \errcell{4.779}{+173.6\%} & \errcell{3.875}{+132.0\%} & \errcell{3.960}{+192.1\%} \\
+\freqcell{790.0} & \errcell{2.089}{+0.0\%} & \errcell{1.780}{+0.0\%} & \errcell{1.702}{+0.0\%} & \errcell{1.395}{+0.0\%}
+                    & \errcell{2.089}{+0.0\%} & \errcell{1.780}{+0.0\%} & \errcell{1.702}{+0.0\%} & \errcell{1.395}{+0.0\%} \\
+\freqcell{395.0} & \errcell{1.877}{-10.1\%} & \errcell{1.807}{+1.5\%} & \errcell{1.744}{+2.5\%} & \errcell{1.574}{+12.9\%}
+                    & \errcell{2.283}{+9.3\%} & \errcell{1.804}{+1.4\%} & \errcell{1.728}{+1.5\%} & \errcell{1.455}{+4.3\%} \\
+\freqcell{197.5} & \errcell{1.715}{-17.9\%} & \errcell{1.567}{-11.9\%} & \errcell{1.523}{-10.5\%} & \errcell{1.726}{+23.7\%}
+                    & \errcell{2.352}{+12.6\%} & \errcell{1.934}{+8.7\%} & \errcell{1.870}{+9.9\%} & \errcell{1.703}{+22.1\%} \\
+\freqcell{98.8} & \errcell{1.948}{-6.8\%} & \errcell{1.878}{+5.5\%} & \errcell{1.744}{+2.5\%} & \errcell{2.127}{+52.5\%}
+                    & \errcell{2.037}{-2.5\%} & \errcell{2.188}{+22.9\%} & \errcell{1.976}{+16.1\%} & \errcell{1.909}{+36.9\%} \\
+\freqcell{49.4} & \errcell{2.454}{+17.5\%} & \errcell{2.577}{+44.8\%} & \errcell{2.276}{+33.7\%} & \errcell{2.831}{+103.0\%}
+                    & \errcell{2.610}{+24.9\%} & \errcell{2.953}{+65.9\%} & \errcell{2.571}{+51.1\%} & \errcell{2.516}{+80.4\%} \\
+\freqcell{24.7} & \errcell{3.809}{+82.3\%} & \errcell{4.045}{+127.3\%} & \errcell{3.556}{+108.9\%} & \errcell{4.271}{+206.2\%}
+                    & \errcell{4.223}{+102.1\%} & \errcell{4.638}{+160.6\%} & \errcell{3.941}{+131.5\%} & \errcell{4.031}{+189.0\%} \\
 \midrule
 \multicolumn{9}{l}{\textbf{Robot 3}} \\
 \midrule
-\freqcell{790.0} & \errcell{0.636}{+0.0\%} & \errcell{0.695}{+0.0\%} & \errcell{0.565}{+0.0\%} & \errcell{0.546}{+0.0\%}
-                    & \errcell{0.636}{+0.0\%} & \errcell{0.695}{+0.0\%} & \errcell{0.565}{+0.0\%} & \errcell{0.546}{+0.0\%} \\
-\freqcell{395.0} & \errcell{0.609}{-4.2\%} & \errcell{0.733}{+5.5\%} & \errcell{0.582}{+3.0\%} & \errcell{0.577}{+5.8\%}
-                    & \errcell{0.579}{-8.9\%} & \errcell{0.727}{+4.7\%} & \errcell{0.552}{-2.4\%} & \errcell{0.548}{+0.5\%} \\
-\freqcell{197.5} & \errcell{0.603}{-5.1\%} & \errcell{0.749}{+7.9\%} & \errcell{0.586}{+3.8\%} & \errcell{0.607}{+11.3\%}
-                    & \errcell{0.601}{-5.4\%} & \errcell{0.749}{+7.9\%} & \errcell{0.572}{+1.3\%} & \errcell{0.554}{+1.5\%} \\
-\freqcell{98.8} & \errcell{0.610}{-4.1\%} & \errcell{0.771}{+10.9\%} & \errcell{0.595}{+5.4\%} & \errcell{0.616}{+12.8\%}
-                    & \errcell{0.636}{+0.0\%} & \errcell{0.828}{+19.1\%} & \errcell{0.622}{+10.2\%} & \errcell{0.596}{+9.3\%} \\
-\freqcell{49.4} & \errcell{0.604}{-5.0\%} & \errcell{0.765}{+10.1\%} & \errcell{0.591}{+4.6\%} & \errcell{0.625}{+14.6\%}
-                    & \errcell{0.804}{+26.4\%} & \errcell{0.958}{+37.9\%} & \errcell{0.722}{+27.9\%} & \errcell{0.631}{+15.6\%} \\
-\freqcell{24.7} & \errcell{0.610}{-4.1\%} & \errcell{0.765}{+10.1\%} & \errcell{0.593}{+5.0\%} & \errcell{0.636}{+16.5\%}
-                    & \errcell{0.965}{+51.9\%} & \errcell{1.121}{+61.4\%} & \errcell{0.866}{+53.4\%} & \errcell{0.710}{+30.1\%} \\
+\freqcell{790.0} & \errcell{0.433}{+0.0\%} & \errcell{0.695}{+0.0\%} & \errcell{0.565}{+0.0\%} & \errcell{0.546}{+0.0\%}
+                    & \errcell{0.433}{+0.0\%} & \errcell{0.695}{+0.0\%} & \errcell{0.565}{+0.0\%} & \errcell{0.546}{+0.0\%} \\
+\freqcell{395.0} & \errcell{0.450}{+3.8\%} & \errcell{0.706}{+1.5\%} & \errcell{0.582}{+3.0\%} & \errcell{0.577}{+5.8\%}
+                    & \errcell{0.450}{+3.8\%} & \errcell{0.674}{-3.0\%} & \errcell{0.552}{-2.4\%} & \errcell{0.548}{+0.5\%} \\
+\freqcell{197.5} & \errcell{0.473}{+9.1\%} & \errcell{0.719}{+3.5\%} & \errcell{0.586}{+3.8\%} & \errcell{0.607}{+11.3\%}
+                    & \errcell{0.437}{+0.8\%} & \errcell{0.684}{-1.5\%} & \errcell{0.572}{+1.3\%} & \errcell{0.554}{+1.5\%} \\
+\freqcell{98.8} & \errcell{0.483}{+11.5\%} & \errcell{0.735}{+5.8\%} & \errcell{0.595}{+5.4\%} & \errcell{0.616}{+12.8\%}
+                    & \errcell{0.490}{+13.0\%} & \errcell{0.750}{+8.0\%} & \errcell{0.622}{+10.2\%} & \errcell{0.596}{+9.3\%} \\
+\freqcell{49.4} & \errcell{0.487}{+12.3\%} & \errcell{0.735}{+5.8\%} & \errcell{0.591}{+4.6\%} & \errcell{0.625}{+14.6\%}
+                    & \errcell{0.647}{+49.2\%} & \errcell{0.880}{+26.6\%} & \errcell{0.722}{+27.9\%} & \errcell{0.631}{+15.6\%} \\
+\freqcell{24.7} & \errcell{0.520}{+20.1\%} & \errcell{0.742}{+6.8\%} & \errcell{0.593}{+5.0\%} & \errcell{0.636}{+16.5\%}
+                    & \errcell{0.843}{+94.4\%} & \errcell{1.017}{+46.4\%} & \errcell{0.866}{+53.4\%} & \errcell{0.710}{+30.1\%} \\
 			\bottomrule
 		\end{tabular}%
 	}
@@ -885,7 +873,7 @@ Performance of the AQUA algorithm is presented for both linear and spherical int
 
 Of all algorithms tested, the Mahony filter has the lowest processing cost.
 It is an expected result, as it uses only one vector cross product to calculate the correction term. The Madgwick filter runs only slightly slower while giving much better accuracy.
-The AQUA filter is noticeably slower than both Mahony and Madgwick filters, without any significant improvement in accuracy.
+The AQUA filter is noticeably slower than both Mahony and Madgwick filters, but improves the accuracy of the estimation in comparison to the Mahony filter.
 The \ac{ekf} is the slowest of all tested algorithms, its execution time is more than an order of magnitude higher than other algorithms, if \ac{lto} is not used. Enabling \ac{lto} reduces the runtime of all algorithms, with the largest improvement seen in the \ac{ekf} filter, which is now only about 10 times slower than the Mahony and Madgwick filters. The disproportionate improvement of \ac{ekf} filter is caused by the fact that its implementation uses many matrix operations that were implemented as individual functions in separate translation unit.
 
 \begin{table}[H]
@@ -926,7 +914,7 @@ The memory footprint of the algorithms on the STM32F411RE microcontroller is pre
 For this measurement, the code was compiled with the same options listed in Tab. \ref{tab:uc_compiler}. The code size was measured by comparing the \texttt{.text} sections of binaries running each of the algorithms with one that does not contain any.
 The ram size was measured by comparing the \texttt{.bss} and \texttt{.data} sections of all binaries.
 The large flash size of the AQUA filter is caused by the fact that the SLERP interpolation method requires the calculation of trigonometric functions, which are included from the standard math library.
-None of the other algorithms require these functions, making the total flash size of the AQUA filter significantly larger than other algorithms, not in terms of code size, but required dependencies.
+None of the other algorithms require these functions, making the total flash size of the AQUA filter significantly larger than Mahony and Madgwick, not in terms of code size, but required dependencies.
 The EKF filter has a larger RAM footprint than other algorithms due to the need to store the noise and state covariance matrices.
 
 Although the builds using \texttt{-flto} are expected to increase the final binary size in some tested algorithms, the result was the opposite. This was because the compiler was able to inline a function that was used exactly once with one of its parameters being a constant. It was likely a function performing the ${}^Bg = \boldsymbol{R}(\hat{\boldsymbol{q}^{*}}){}^Wg$ operation.

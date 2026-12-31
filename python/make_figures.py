@@ -22,12 +22,12 @@ fc = 30.0
 copy_list = [
     ("./ahrs_results/jerkxy_aqua_low_conv/AQUA_trimmed_comparison.pdf", "AQUA_trimmed_comparison.pdf"),
     ("./ahrs_results/grouped_acc_cutoff.pdf", "grouped_acc_cutoff.pdf"),
-    ("./ahrs_results/jerkxy/grouped_filters.pdf", "jerkxy_grouped_filters.pdf"),
+    ("./ahrs_results/jerkxy/jerkxy_grouped_filters.pdf", "jerkxy_grouped_filters.pdf"),
     ("./ahrs_results/krad/grouped_madgwick.pdf", "krad_dec_madgwick.pdf"),
-    ("./ahrs_results/krad/grouped_filters.pdf", "krad_grouped_filters.pdf"),
+    ("./ahrs_results/krad/krad_grouped_filters.pdf", "krad_grouped_filters.pdf"),
     ("./ahrs_results/krad_no_calib/krad_no_calib_grouped_filters.pdf", "krad_no_calib_grouped_filters.pdf"),
     ("./ahrs_results/rotonly/grouped_madgwick.pdf", "rotonly_dec_madgwick.pdf"),
-    ("./ahrs_results/rotonly/grouped_filters.pdf", "rotonly_grouped_filters.pdf"),
+    ("./ahrs_results/rotonly/rotonly_grouped_filters.pdf", "rotonly_grouped_filters.pdf"),
     ("./ahrs_results/rotonly_no_calib/rotonly_no_calib_grouped_filters.pdf", "rotonly_no_calib_grouped_filters.pdf"),
 ]
 

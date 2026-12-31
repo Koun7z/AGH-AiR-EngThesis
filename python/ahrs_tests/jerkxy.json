@@ -5,7 +5,7 @@
     "filters": {
         "aqua": {
             "output": "aqua.csv",
-            "alpha": 0.511984758530495,
+            "alpha": 0.3430625389166267,
             "acc_cutoff_low": 0.0,
             "acc_cutoff_high": 0.0
         },
