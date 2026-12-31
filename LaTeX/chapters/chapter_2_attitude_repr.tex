@@ -1,4 +1,4 @@
-\chapter{Methods of Attitude Representation}
+\chapter{Methods of attitude representation}
 
 An attitude of a body is a description of the angular position of its body (sensor) frame relative to the world (Earth) reference frame.
 
@@ -10,7 +10,7 @@ This can lead to singularities in the mathematical representation, which in turn
 In addition, calculating the rotations of the vectors between two frames described with Euler angles involves the use of computationally expensive trigonometric functions.
 
 Most of the problems of Euler angles can be solved by using rotation matrices.
-A rotation matrix is a 3x3 orthogonal matrix with its determinant equal to 1, which represents a rotation in three-dimensional space.
+A rotation matrix is a $3\times3$ orthogonal matrix with its determinant equal to 1, which represents a rotation in three-dimensional space.
 This method does not suffer from gimbal lock and provides a unique way of representing rotations, at a cost of reducing intuitiveness of the representation.
 Rotating a vector using a rotation matrix requires only matrix multiplication.
 The biggest issue with rotation matrices is their memory footprint.
@@ -38,22 +38,22 @@ This makes them a natural choice for representing rotations.
 	\end{tabular}
 \end{table}
 
-\section{Representing Rotations as Quaternions}
+\section{Representing rotations as quaternions}
 
 Quaternions are defined as a four-dimensional extension of complex numbers consisting of one real part and three imaginary parts. A quaternion can be represented as:
 \begin{equation}
-	\boldsymbol{q} = a + b\mathbf{i} + c\mathbf{j} + d\mathbf{k} = \left[ q_0\ q_1\ q_2\ q_3 \right]^T, \quad \boldsymbol{q} \in \mathbb{H}
+	\boldsymbol{q} = a + b\mathbf{i} + c\mathbf{j} + d\mathbf{k} = \begin{bmatrix} q_0 & q_1 & q_2 & q_3 \end{bmatrix}^T, \quad \boldsymbol{q} \in \mathbb{H}
 	\label{eq:qt}
 \end{equation}
-where $a,b,c,d$ are real numbers and $i,j,k$ are the basis vectors. The set of all quaternions is denoted by $\mathbb{H}$. The neutral element of this set is the identity quaternion:
+where $a,b,c,d$ are real numbers and $\mathbf{i},\mathbf{j},\mathbf{k}$ are the basis vectors. The set of all quaternions is denoted by $\mathbb{H}$. The neutral element of this set is the identity quaternion:
 \begin{equation}
-	\boldsymbol{q}_I = 1 + 0\mathbf{i} + 0\mathbf{j} + 0\mathbf{k} = \left[ 1\ 0\ 0\ 0 \right]^T
+	\boldsymbol{q}_I = 1 + 0\mathbf{i} + 0\mathbf{j} + 0\mathbf{k} = \begin{bmatrix} 1 & 0 & 0 & 0 \end{bmatrix}^T
 \end{equation}
 
 Other common notation for quaternions is to represent them as a scalar part and a vector part:
 
 \begin{equation}
-	\boldsymbol{q} = \left[ s, \boldsymbol{v} \right] \in \mathbb{R} \times \mathbb{R}^3, \quad s = q_0, \boldsymbol{v} = \left[ q_1\ q_2\ q_3 \right]^T
+	\boldsymbol{q} = \begin{bmatrix} s & \boldsymbol{v} \end{bmatrix}^T \in \mathbb{R} \times \mathbb{R}^3, \quad s = q_0, \boldsymbol{v} = \begin{bmatrix} q_1 & q_2 & q_3 \end{bmatrix}
 	\label{eq:qt_vec}
 \end{equation}
 %
@@ -77,10 +77,10 @@ For a quaternion $\boldsymbol{q}$ to represent a valid rotation, it must have a 
 	\label{eq:qt:norm}
 \end{equation}
 
-Let a quaternion representing a rotation of frame A with respect to frame B be denoted as $^{B}_{A}\boldsymbol{q}$, and a vector written in frame B be denoted as ${}^{B}\mathbf{v}$, with $\mathbf{u}$ being a unit vector. Any rotation $\theta$ around a unit vector ${{}^{B}\mathbf{u}}$ can be represented as a quaternion:
+Let a quaternion representing a rotation of frame A with respect to frame B be denoted as $^{B}_{A}\boldsymbol{q}$, and a vector written in frame B be denoted as ${}^{B}\boldsymbol{v}$, with $\boldsymbol{u}$ being a unit vector. Any rotation $\theta$ around a unit vector ${{}^{B}\boldsymbol{u}}$ can be represented as a quaternion:
 \begin{equation}
-	^{B}_{A}\boldsymbol{q} = \begin{pmatrix}\cos{\frac{\theta}{2}} \\
-		{}^{B}\mathbf{u}\sin{\frac{\theta}{2}}\end{pmatrix}
+	^{B}_{A}\boldsymbol{q} = \begin{bmatrix}\cos{\frac{\theta}{2}} \\
+		{}^{B}\boldsymbol{u}\sin{\frac{\theta}{2}}\end{bmatrix}
 	\label{eq:qt:rot1}
 \end{equation}
 Every time an orientation is described using the quaternion without specifying the frames, it will be assumed that the quaternion describes the rotation of the world frame with respect to the body frame.
@@ -100,12 +100,12 @@ Given two quaternions $\boldsymbol{p}$ and $\boldsymbol{q}$, the cosine of the a
 \begin{equation}
 	\cos{\Omega} = \langle{\boldsymbol{p}, \boldsymbol{q}}\rangle = s_1s_2 + \boldsymbol{v}_1^T\boldsymbol{v}_2
 \end{equation}
-Rotation quaternions can be interpolated using spherical linear interpolation (SLERP) \cite{Shoemake1985}:
+Rotation quaternions can be interpolated using \ac{slerp} \cite{Shoemake1985}:
 \begin{equation}
 	\operatorname{SLERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  \frac{\sin(\alpha\Omega)}{\sin(\Omega)}\boldsymbol{p} + \frac{\sin([1-\alpha]\Omega)}{\sin(\Omega)}\boldsymbol{q}, \alpha \in [0, 1]
 	\label{eq:slerp}
 \end{equation}
-This interpolation can also be approximated with a simple linear interpolation (LERP), reducing the computational cost at the cost of the accuracy and loss of the unit norm.
+This interpolation can also be approximated with a simple \ac{lerp}, reducing the computational cost at the cost of the accuracy and loss of the unit norm.
 \begin{equation}
 	\operatorname{LERP}(\boldsymbol{q},\boldsymbol{p}, \alpha) =  (1-\alpha)\boldsymbol{q} + \alpha\boldsymbol{p}, \alpha \in [0, 1]
 \end{equation}
@@ -143,15 +143,12 @@ Or alternatively, after enforcing the unit norm of the quaternion, as:
 
 
 \section{Chosen frame of reference}
+\label{sec:frame_of_reference}
 
-The global frame of reference will be represented using NED (North-East-Down) coordinate system. The NED system is a right-handed local tangent plane coordinate system. The x-axis of this system points towards the north, the y-axis points towards the east, and the z-axis points downward, aligning with the local gravity vector.
+The global frame of reference will be represented using the \ac{enu} coordinate system, shown in Fig. \ref{fig:enu_frame}. The \ac{enu} system is a right-handed local tangent plane coordinate system. The x-axis of this system points towards the east, the y-axis points towards the north, and the z-axis points upward, opposite to the direction of the gravitational acceleration.
+
+An accelerometer at rest does not measure the gravitational acceleration itself, but the reaction to it, which points upward. For this reason, the gravity vector $\boldsymbol{g}$ is defined in this work as the value measured by an ideal accelerometer at rest. Expressed in the world frame, in units of \si{g}, it is equal to $\boldsymbol{g} = [0\ 0\ 1]^T$.
 
 Because of common quaternion conventions, every quaternion representing a rotation will describe an orientation of the world frame relative to the body frame. The body frame will be denoted as $\{B\}$, the world frame as $\{W\}$. Additionally, any estimator will provide only an approximation of the real world frame rotation, this can be thought of as a separate estimator frame $\{E\}$.
 
-
-% TODO: Figure? - Zdecydowanie :)
-% TODO: dodać powołanie w tekście 
-% BTW: rysunek wygenerowany przez AI, może Pan zostawić lub wstawić inny
-
-
-\input{tikz/ned.tex}
+\input{tikz/enu.tex}

@@ -493,8 +493,8 @@ def generate_grouped_results():
         err_angle = np.linalg.norm(err_vec, axis=1)
         err_angle_acc_cutoff = np.linalg.norm(err_vec_acc_cutoff, axis=1)
 
-        ax[i].plot(df_ref["Time_s"], err_angle, label=f"Dynamic gain off")
-        ax[i].plot(df_ref["Time_s"], err_angle_acc_cutoff, label=f"Dynamic gain on")
+        ax[i].plot(df_ref["Time_s"], err_angle, label=f"Adaptive gain off")
+        ax[i].plot(df_ref["Time_s"], err_angle_acc_cutoff, label=f"Adaptive gain on")
         ax[i].grid(True)
         ax[i].legend(loc="upper left")
         ax[i].set_ylabel(f"Robot {i + 1}")

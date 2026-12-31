@@ -41,11 +41,11 @@
         ]
 
             % --- Top Row (Accelerometer Gradient Descent) ---
-            \node[block] (jacobian) at (0, 0) {$\boldsymbol{J}^T\!\left(\hat{\boldsymbol{q}}_{k-1}\right)\boldsymbol{f}\!\left(\hat{\boldsymbol{q}}_{k-1},\, \frac{\boldsymbol{a}_y}{||\boldsymbol{a}_y||}\right)$};
+            \node[block] (jacobian) at (0, 0) {$\boldsymbol{J}^T\!\left(\hat{\boldsymbol{q}}_{k-1}\right)f\!\left(\hat{\boldsymbol{q}}_{k-1},\, \frac{\boldsymbol{a}_y}{\|\boldsymbol{a}_y\|}\right)$};
             \draw[<-] (jacobian.west) -- ++(-1.1, 0) node[left=2pt] {$\boldsymbol{a}_y$};
 
             % --- Vertical Gradient Branch ---
-            \node[block, below=0.6cm of jacobian, minimum height=1.25cm] (grad_norm) {$\dfrac{\nabla \boldsymbol{f}}{\|\nabla \boldsymbol{f}\|}$};
+            \node[block, below=0.6cm of jacobian, minimum height=1.25cm] (grad_norm) {$\dfrac{\nabla f}{\|\nabla f\|}$};
             \node[gain, below=0.55cm of grad_norm] (beta_gain) {$\beta$};
 
             \draw[->] (jacobian.south) -- (grad_norm.north);
@@ -94,6 +94,6 @@
 
         \end{tikzpicture}%
     }
-    \caption{Block diagram representation of the discrete Madgwick orientation filter for an IMU implementation. Adapted from \cite{Madgwick2011ICORR}.}
+    \caption{Block diagram representation of the discrete Madgwick orientation filter for an \acs{imu} implementation. Adapted from \cite{Madgwick2011ICORR}.}
     \label{fig:madgwick_filter}
 \end{figure}

@@ -78,7 +78,7 @@
 
             % --- Bottom Row: Predicted Observation & Innovation ---
             % Lowered to -4.25 so y_tilde has plenty of breathing room above meas_h
-            \node[block, anchor=west] (meas_h) at ($(pred_tap) + (0.65, -4.45)$) {$h(\hat{\boldsymbol{q}}_{k|k-1}) = \mathbf{R}^T(\hat{\boldsymbol{q}}_{k|k-1})\,{}^{W}\boldsymbol{g}$};
+            \node[block, anchor=west] (meas_h) at ($(pred_tap) + (0.65, -4.45)$) {$h(\hat{\boldsymbol{q}}_{k|k-1}) = \boldsymbol{R}^T(\hat{\boldsymbol{q}}_{k|k-1})\,{}^{W}\boldsymbol{g}$};
             \draw[->] (pred_tap) |- (meas_h.west);
 
             \node[sum, right=0.85cm of meas_h] (sum_inn) {};
@@ -99,6 +99,6 @@
 
         \end{tikzpicture}%
     }
-    \caption{Block diagram representation of the Extended Kalman Filter (EKF) for IMU attitude estimation.}
+    \caption{Block diagram representation of the \acs{ekf} for \acs{imu} attitude estimation.}
     \label{fig:ekf_filter}
 \end{figure}

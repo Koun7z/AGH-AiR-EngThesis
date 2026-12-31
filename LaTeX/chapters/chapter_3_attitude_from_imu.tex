@@ -1,11 +1,11 @@
-\chapter{Attitude from IMU Measurements}
+\chapter{Attitude from \acs{imu} measurements}
 
 A typical \ac{mems} \ac{imu} consists of 2 separate sensors.
 The first is a rate gyroscope, measuring angular velocity along the 3 sensor frame axes, in \SI{}{\radian\per\second}.
 The second is a 3-axis accelerometer, measuring linear acceleration along the same three axes, in \SI{}{g}.
 Both of those sensors can be used alone to estimate the attitude of the body, but neither one can provide a truly reliable estimate which works in most real use cases. % <- Zastanawiam się nad tymi stwierdzeniami typu 'most real use cases', 'commonly used' etc. Bo to takie ogólniki i niby wiadomo o co chodzi ale ktoś może się przyczepić, że jakie to 'pradziwe przypadki'. Tutaj na razie zostawiam bo kolejne sekcje mówią o słabościach obu rozwiązań.
 
-\section{Attitude from Accelerometer}
+\section{Attitude from accelerometer}
 The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be represented as:
 
 \begin{equation}
@@ -16,19 +16,19 @@ The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be r
 Where:
 \begin{eqwhere}[3cm]
 	\item[${}^{W}_{B}\boldsymbol{R}$] Rotations matrix rotating vector from world to body frame
-	\item[$\boldsymbol{g}$] Gravity vector in world frame
+	\item[$\boldsymbol{g}$] Gravity vector in world frame, pointing upward as defined in Section \ref{sec:frame_of_reference}
 	\item[$\boldsymbol{\dot{v}}$] Body frame acceleration expressed in world frame
 	\item[${}\boldsymbol{b}_a$] Accelerometer bias
 	\item[${}\boldsymbol{\mu}_a$] Measurement noise, including all unmodeled dynamics of the system
 \end{eqwhere}
 
-Assuming perfectly static conditions and 0 bias term, the accelerometer measures only the gravitational acceleration vector in the sensor frame. This measurement can be used to calculate a transformation aligning the body frame to the NED frame down direction. It is important to note that this method does not provide full orientation of the body, only the attitude can be estimated, while the heading (yaw) remains unobservable.
+Assuming perfectly static conditions and 0 bias term, the accelerometer measures only the gravity vector $\boldsymbol{g}$ expressed in the sensor frame. This measurement can be used to calculate a transformation aligning the body frame with the up direction of the \ac{enu} frame. It is important to note that this method does not provide full orientation of the body, only the attitude can be estimated, while the heading (yaw) remains unobservable.
 
 In most common cases, the sensor will be subject to additional and often unpredictable external forces, making the accelerometer only attitude estimation unreliable or even dangerous when used for control purposes.
 
 \newpage
 
-\section{Attitude from Gyroscope}
+\section{Attitude from gyroscope}
 
 Gyroscope measurements $\boldsymbol{\omega}_y$ can be represented as:
 
@@ -55,7 +55,7 @@ A commonly used rotation quaternion derivative, which can be used to integrate t
 	\label{eq:gyro_q_dot}
 \end{equation}
 
-\section{Attitude from Sensor Fusion}
+\section{Attitude from sensor fusion}
 
 Although achieving a reliable and universal attitude estimation from either of the two sensors alone is not practical, combining the measurements from both sensors can provide a much more accurate and stable estimate.
-The gyroscope measurement is much more reliable and robust in short term observations, so its going to serve as the ''base'' of the algorithm. The accelerometer measurement will correct the errors that accumulate in the gyroscope based estimate and provide an initial orientation estimate.
+The gyroscope measurement is much more reliable and robust in short term observations, so it is going to serve as the ``base'' of the algorithm. The accelerometer measurement will correct the errors that accumulate in the gyroscope based estimate and provide an initial orientation estimate.

@@ -1,258 +1,266 @@
+% Style: IEEE (biblatex-ieee). Names as "Last, First", article titles in sentence case
+% (braces protect capitals), abbreviated journal names, DOI without the https://doi.org/ prefix.
+% Only sources without a DOI have a url and urldate.
+
+% ---------------------------------------------------------------- Articles
+
 @article{mahony-comp-so3,
-  author   = {Mahony, Robert and Hamel, Tarek and Pflimlin, Jean-Michel},
-  journal  = {IEEE Transactions on Automatic Control},
-  title    = {Nonlinear Complementary Filters on the Special Orthogonal Group},
-  year     = {2008},
-  volume   = {53},
-  number   = {5},
-  pages    = {1203-1218},
-  keywords = {Passive filters;Costs;Measurement units;Noise level;Time varying systems;Additive noise;Filtering;Kinematics;Position measurement;Angular velocity;Attitude estimates;complementary filter;nonlinear observer;special orthogonal group},
-  doi      = {10.1109/TAC.2008.923738},
-  langid   = {english}
-}
-
-@article{Valenti-AQUA,
-  author   = {Valenti, Roberto G. and Dryanovski, Ivan and Xiao, Jizhong},
-  title    = {Keeping a Good Attitude: A Quaternion-Based Orientation Filter for IMUs and MARGs},
-  journal  = {Sensors},
-  volume   = {15},
-  year     = {2015},
-  number   = {8},
-  pages    = {19302--19330},
-  url      = {https://www.mdpi.com/1424-8220/15/8/19302},
-  pubmedid = {26258778},
-  issn     = {1424-8220},
-  langid   = {english},
-  abstract = {Orientation estimation using low cost sensors is an important task for Micro Aerial Vehicles (MAVs) in order to obtain a good feedback for the attitude controller. The challenges come from the low accuracy and noisy data of the MicroElectroMechanical System (MEMS) technology, which is the basis of modern, miniaturized inertial sensors. In this article, we describe a novel approach to obtain an estimation of the orientation in quaternion form from the observations of gravity and magnetic field. Our approach provides a quaternion estimation as the algebraic solution of a system from inertial/magnetic observations. We separate the problems of finding the “tilt” quaternion and the heading quaternion in two sub-parts of our system. This procedure is the key for avoiding the impact of the magnetic disturbances on the roll and pitch components of the orientation when the sensor is surrounded by unwanted magnetic flux. We demonstrate the validity of our method first analytically and then empirically using simulated data. We propose a novel complementary filter for MAVs that fuses together gyroscope data with accelerometer and magnetic field readings. The correction part of the filter is based on the method described above and works for both IMU (Inertial Measurement Unit) and MARG (Magnetic, Angular Rate, and Gravity) sensors. We evaluate the effectiveness of the filter and show that it significantly outperforms other common methods, using publicly available datasets with ground-truth data recorded during a real flight experiment of a micro quadrotor helicopter.},
-  doi      = {10.3390/s150819302}
-}
-
-@inproceedings{Madgwick2011ICORR,
-  author    = {Madgwick, Sebastian O. H. and Harrison, Andrew J. L. and Vaidyanathan, Ravi},
-  booktitle = {2011 IEEE International Conference on Rehabilitation Robotics (ICORR)},
-  title     = {Estimation of {IMU} and {MARG} orientation using a gradient descent algorithm},
-  year      = {2011},
-  pages     = {1--7},
-  doi       = {10.1109/ICORR.2011.5975346}
-}
-
-@article{Kalman1960ANeA,
-  author   = {Kalman, R. E.},
-  title    = {A New Approach to Linear Filtering and Prediction Problems},
-  journal  = {Journal of Basic Engineering},
-  volume   = {82},
-  number   = {1},
-  pages    = {35-45},
-  year     = {1960},
-  month    = {03},
-  abstract = {The classical filtering and prediction problem is re-examined using the Bode-Shannon representation of random processes and the “state-transition” method of analysis of dynamic systems. New results are: (1) The formulation and methods of solution of the problem apply without modification to stationary and nonstationary statistics and to growing-memory and infinite-memory filters. (2) A nonlinear difference (or differential) equation is derived for the covariance matrix of the optimal estimation error. From the solution of this equation the co-efficients of the difference (or differential) equation of the optimal linear filter are obtained without further calculations. (3) The filtering problem is shown to be the dual of the noise-free regulator problem. The new method developed here is applied to two well-known problems, confirming and extending earlier results. The discussion is largely self-contained and proceeds from first principles; basic concepts of the theory of random processes are reviewed in the Appendix.},
-  issn     = {0021-9223},
-  doi      = {10.1115/1.3662552},
-  url      = {https://doi.org/10.1115/1.3662552},
-  eprint   = {https://asmedigitalcollection.asme.org/fluidsengineering/article-pdf/82/1/35/5518977/35_1.pdf},
-  langid   = {english}
-}
-
-@article{Denavit1955,
-  author  = {Jacques Denavit and Richard S. Hartenberg},
-  title   = {A Kinematic Notation for Lower-Pair Mechanisms Based on Matrices},
-  journal = {Journal of Applied Mechanics},
-  volume  = {22},
-  number  = {2},
-  pages   = {215--221},
-  year    = {1955},
-  doi     = {10.1115/1.4011045},
+  author  = {Mahony, Robert and Hamel, Tarek and Pflimlin, Jean-Michel},
+  title   = {Nonlinear complementary filters on the special orthogonal group},
+  journal = {IEEE Trans. Autom. Control},
+  volume  = {53},
+  number  = {5},
+  pages   = {1203--1218},
+  date    = {2008-06},
+  doi     = {10.1109/TAC.2008.923738},
   langid  = {english}
 }
 
-@book{Craig1986,
-  author    = {John J. Craig},
-  title     = {Introduction to Robotics: Mechanics and Control},
-  publisher = {Addison-Wesley},
-  year      = {1986},
-  langid    = {english}
+@article{Valenti-AQUA,
+  author  = {Valenti, Roberto G. and Dryanovski, Ivan and Xiao, Jizhong},
+  title   = {Keeping a good attitude: {A} quaternion-based orientation filter for {IMUs} and {MARGs}},
+  journal = {Sensors},
+  volume  = {15},
+  number  = {8},
+  pages   = {19302--19330},
+  date    = {2015-08},
+  doi     = {10.3390/s150819302},
+  langid  = {english}
 }
 
-@inbook{repoimu,
-  author = {Szczęsna, Agnieszka and Skurowski, Przemysław and Pruszowski, Przemyslaw and Pęszor, Damian and Paszkuta, Marcin and Wojciechowski, Konrad},
-  year   = {2016},
-  month  = {09},
-  pages  = {509-520},
-  title  = {Reference Data Set for Accuracy Evaluation of Orientation Estimation Algorithms for Inertial Motion Capture Systems},
-  volume = {9972},
-  isbn   = {978-3-319-46417-6},
-  doi    = {10.1007/978-3-319-46418-3_45},
-  langid = {english}
+@article{Kalman1960ANeA,
+  author  = {Kalman, Rudolf E.},
+  title   = {A new approach to linear filtering and prediction problems},
+  journal = {J. Basic Eng.},
+  volume  = {82},
+  number  = {1},
+  pages   = {35--45},
+  date    = {1960-03},
+  doi     = {10.1115/1.3662552},
+  langid  = {english}
 }
 
-@manual{lsm6dsox,
-  title        = {LSM6DSOX: 6-axis IMU (inertial measurement unit) with embedded AI: always-on 3-axis accelerometer and 3-axis gyroscope },
-  organization = {STMicroelectronics},
-  year         = {2024},
-  note         = {Datasheet}
+@article{Denavit1955,
+  author  = {Denavit, Jacques and Hartenberg, Richard S.},
+  title   = {A kinematic notation for lower-pair mechanisms based on matrices},
+  journal = {J. Appl. Mech.},
+  volume  = {22},
+  number  = {2},
+  pages   = {215--221},
+  date    = {1955-06},
+  doi     = {10.1115/1.4011045},
+  langid  = {english}
 }
 
 @article{Knapp1976,
   author  = {Knapp, Charles H. and Carter, G. Clifford},
   title   = {The generalized correlation method for estimation of time delay},
-  journal = {IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  journal = {IEEE Trans. Acoust., Speech, Signal Process.},
   volume  = {24},
   number  = {4},
   pages   = {320--327},
-  year    = {1976},
-  doi     = {10.1109/TASSP.1976.1162830}
+  date    = {1976-08},
+  doi     = {10.1109/TASSP.1976.1162830},
+  langid  = {english}
 }
 
 @article{Savitzky1964,
   author  = {Savitzky, Abraham and Golay, Marcel J. E.},
   title   = {Smoothing and differentiation of data by simplified least squares procedures},
-  journal = {Analytical Chemistry},
+  journal = {Anal. Chem.},
   volume  = {36},
   number  = {8},
   pages   = {1627--1639},
-  year    = {1964},
-  doi     = {10.1021/ac60214a047}
+  date    = {1964-07},
+  doi     = {10.1021/ac60214a047},
+  langid  = {english}
+}
+
+@article{Sabatini2011,
+  author  = {Sabatini, Angelo Maria},
+  title   = {{Kalman}-filter-based orientation determination using inertial/magnetic sensors: {Observability} analysis and performance evaluation},
+  journal = {Sensors},
+  volume  = {11},
+  number  = {10},
+  pages   = {9182--9206},
+  date    = {2011-09},
+  doi     = {10.3390/s111009182},
+  langid  = {english}
+}
+
+@article{Sabatini2011Body,
+  author  = {Sabatini, Angelo Maria},
+  title   = {Estimating three-dimensional orientation of human body parts by inertial/magnetic sensing},
+  journal = {Sensors},
+  volume  = {11},
+  number  = {2},
+  pages   = {1489--1525},
+  date    = {2011-01},
+  doi     = {10.3390/s110201489},
+  langid  = {english}
+}
+
+@article{Mahony2012,
+  author  = {Mahony, Robert and Kumar, Vijay and Corke, Peter},
+  title   = {Multirotor aerial vehicles: {Modeling}, estimation, and control of quadrotor},
+  journal = {IEEE Robot. Autom. Mag.},
+  volume  = {19},
+  number  = {3},
+  pages   = {20--32},
+  date    = {2012-09},
+  doi     = {10.1109/MRA.2012.2206474},
+  langid  = {english}
+}
+
+@article{Liu2021,
+  author  = {Liu, Mei and Cai, Yuanli and Zhang, Lihao and Wang, Yiqun},
+  title   = {Attitude estimation algorithm of portable mobile robot based on complementary filter},
+  journal = {Micromachines},
+  volume  = {12},
+  number  = {11},
+  eid     = {1373},
+  date    = {2021-11},
+  doi     = {10.3390/mi12111373},
+  langid  = {english}
+}
+
+@article{Cantelli2015,
+  author  = {Cantelli, Luciano and Muscato, Giovanni and Nunnari, Marco and Spina, Davide},
+  title   = {A joint-angle estimation method for industrial manipulators using inertial sensors},
+  journal = {IEEE/ASME Trans. Mechatronics},
+  volume  = {20},
+  number  = {5},
+  pages   = {2486--2495},
+  date    = {2015-10},
+  doi     = {10.1109/TMECH.2014.2385940},
+  langid  = {english}
+}
+
+@article{Konigseder2016,
+  author  = {K{\"o}nigseder, F. and Kemmetm{\"u}ller, W. and Kugi, A.},
+  title   = {Attitude estimation using redundant inertial measurement units for the control of a camera stabilization platform},
+  journal = {IEEE Trans. Control Syst. Technol.},
+  volume  = {24},
+  number  = {5},
+  pages   = {1837--1844},
+  date    = {2016-09},
+  doi     = {10.1109/TCST.2015.2510324},
+  langid  = {english}
+}
+
+% ------------------------------------------------------- Conference papers
+
+@inproceedings{Madgwick2011ICORR,
+  author    = {Madgwick, Sebastian O. H. and Harrison, Andrew J. L. and Vaidyanathan, Ravi},
+  title     = {Estimation of {IMU} and {MARG} orientation using a gradient descent algorithm},
+  booktitle = {Proc. IEEE Int. Conf. Rehabil. Robot. (ICORR)},
+  pages     = {1--7},
+  date      = {2011-06},
+  doi       = {10.1109/ICORR.2011.5975346},
+  langid    = {english}
 }
 
 @inproceedings{Shoemake1985,
   author    = {Shoemake, Ken},
   title     = {Animating rotation with quaternion curves},
-  booktitle = {Proceedings of the 12th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '85)},
+  booktitle = {Proc. 12th Annu. Conf. Comput. Graph. Interact. Techn. (SIGGRAPH)},
   pages     = {245--254},
-  year      = {1985},
-  doi       = {10.1145/325334.325242}
-}
-
-@inbook{Benesty2009,
-  author    = {Benesty, Jacob
-               and Chen, Jingdong
-               and Huang, Yiteng
-               and Cohen, Israel},
-  title     = {Pearson Correlation Coefficient},
-  booktitle = {Noise Reduction in Speech Processing},
-  year      = {2009},
-  publisher = {Springer Berlin Heidelberg},
-  address   = {Berlin, Heidelberg},
-  pages     = {1--4},
-  abstract  = {This chapter develops several forms of the Pearson correlation coefficient in the different domains. This coefficient can be used as an optimization criterion to derive different optimal noise reduction filters [14], but is even more useful for analyzing these optimal filters for their noise reduction performance.},
-  isbn      = {978-3-642-00296-0},
-  doi       = {10.1007/978-3-642-00296-0_5},
-  url       = {https://doi.org/10.1007/978-3-642-00296-0_5}
-}
-
-@article{Sabatini2011,
-  author       = {Sabatini, Angelo Maria},
-  title        = {Kalman-Filter-Based Orientation Determination Using
-                  Inertial/Magnetic Sensors: Observability Analysis and
-                  Performance Evaluation},
-  journaltitle = {Sensors},
-  volume       = {11},
-  number       = {10},
-  pages        = {9182--9206},
-  date         = {2011-09},
-  doi          = {10.3390/s111009182},
-}
-
-@book{Simon2006,
-  author    = {Simon, Dan},
-  title     = {Optimal State Estimation: Kalman, {H}$_\infty$, and Nonlinear Approaches},
-  publisher = {Wiley-Interscience},
-  location  = {Hoboken, NJ},
-  date      = {2006},
-  doi       = {10.1002/0470045345},
-  isbn      = {978-0-471-70858-2},
-}
-
-@manual{cortexm4,
-  title = {Cortex-M4 Technical Reference Manual},
-  revision = {r0p1},
-  year = {2010},
-  publisher = {ARM},
-  organization = {ARM Limited},
-  url = {https://support.arm.com/documentation/100166/0001}
-
-}
-
-@manual{mitsubishi_rv2fd_spec,
-  organization = {{Mitsubishi Electric Corporation}},
-  title        = {Mitsubishi Industrial Robot RV-2F-D Series Standard Specifications Manual (CR750-D/CR751-D Controller)},
-  number       = {BFP-A8900},
-  address      = {Tokyo, Japan},
-  year         = {2025},
-  note         = {Rev. AH},
-  url          = {https://mitsubishielectric.com}
-}
-
-@manual{mitsubishi_rttoolbox3,
-  organization = {{Mitsubishi Electric Corporation}},
-  title        = {Mitsubishi Electric Industrial Robots CR800/750/700/500 Series RT ToolBox3 / RT ToolBox3 mini User's Manual},
-  number       = {BFP-A3495},
-  address      = {Tokyo, Japan},
-  year         = {2024},
-  note         = {Rev. Y},
-  url          = {https://www.mitsubishielectric.com/dl/fa/document/manual/robot/bfp-a3495/bfp-a3495y.pdf}
-}
-
-@article{Mahony2012,
-  author  = {Mahony, Robert and Kumar, Vijay and Corke, Peter},
-  title   = {Multirotor Aerial Vehicles: Modeling, Estimation, and Control of Quadrotor},
-  journal = {IEEE Robotics \& Automation Magazine},
-  volume  = {19},
-  number  = {3},
-  pages   = {20--32},
-  year    = {2012},
-  doi     = {10.1109/MRA.2012.2206474}
-}
-
-@article{Liu2021,
-  author  = {Liu, Mei and Cai, Yuanli and Zhang, Lihao and Wang, Yiqun},
-  title   = {Attitude Estimation Algorithm of Portable Mobile Robot Based on Complementary Filter},
-  journal = {Micromachines},
-  volume  = {12},
-  number  = {11},
-  pages   = {1373},
-  year    = {2021},
-  doi     = {10.3390/mi12111373}
-}
-
-@article{Cantelli2015,
-  author  = {Cantelli, Luciano and Muscato, Giovanni and Nunnari, Marco and Spina, Davide},
-  title   = {A Joint-Angle Estimation Method for Industrial Manipulators Using Inertial Sensors},
-  journal = {IEEE/ASME Transactions on Mechatronics},
-  volume  = {20},
-  number  = {5},
-  pages   = {2486--2495},
-  year    = {2015},
-  doi     = {10.1109/TMECH.2014.2385940}
-}
-
-@article{Sabatini2011Body,
-  author  = {Sabatini, Angelo Maria},
-  title   = {Estimating Three-Dimensional Orientation of Human Body Parts by Inertial/Magnetic Sensing},
-  journal = {Sensors},
-  volume  = {11},
-  number  = {2},
-  pages   = {1489--1525},
-  year    = {2011},
-  doi     = {10.3390/s110201489}
+  date      = {1985-07},
+  doi       = {10.1145/325334.325242},
+  langid    = {english}
 }
 
 @inproceedings{LaValle2014,
   author    = {LaValle, Steven M. and Yershova, Anna and Katsev, Max and Antonov, Michael},
   title     = {Head tracking for the {Oculus Rift}},
-  booktitle = {2014 IEEE International Conference on Robotics and Automation (ICRA)},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
   pages     = {187--194},
-  year      = {2014},
-  doi       = {10.1109/ICRA.2014.6906608}
+  date      = {2014-05},
+  doi       = {10.1109/ICRA.2014.6906608},
+  langid    = {english}
 }
 
-@article{Konigseder2016,
-  author  = {K{\"o}nigseder, F. and Kemmetm{\"u}ller, W. and Kugi, A.},
-  title   = {Attitude Estimation Using Redundant Inertial Measurement Units for the Control of a Camera Stabilization Platform},
-  journal = {IEEE Transactions on Control Systems Technology},
-  volume  = {24},
-  number  = {5},
-  pages   = {1837--1844},
-  year    = {2016},
-  doi     = {10.1109/TCST.2015.2510324}
+@inproceedings{repoimu,
+  author    = {Szczęsna, Agnieszka and Skurowski, Przemysław and Pruszowski, Przemysław and Pęszor, Damian and Paszkuta, Marcin and Wojciechowski, Konrad},
+  title     = {Reference data set for accuracy evaluation of orientation estimation algorithms for inertial motion capture systems},
+  booktitle = {Proc. Int. Conf. Comput. Vis. Graph. (ICCVG)},
+  pages     = {509--520},
+  date      = {2016-09},
+  doi       = {10.1007/978-3-319-46418-3_45},
+  langid    = {english}
+}
+
+% ------------------------------------------------- Books and book chapters
+
+@book{Craig1986,
+  author    = {Craig, John J.},
+  title     = {Introduction to Robotics: Mechanics and Control},
+  publisher = {Addison-Wesley},
+  location  = {Reading, MA, USA},
+  date      = {1986},
+  langid    = {english}
+}
+
+@book{Simon2006,
+  author    = {Simon, Dan},
+  title     = {Optimal State Estimation: {Kalman}, {H$_\infty$}, and Nonlinear Approaches},
+  publisher = {Wiley-Interscience},
+  location  = {Hoboken, NJ, USA},
+  date      = {2006},
+  doi       = {10.1002/0470045345},
+  langid    = {english}
+}
+
+@incollection{Benesty2009,
+  author    = {Benesty, Jacob and Chen, Jingdong and Huang, Yiteng and Cohen, Israel},
+  title     = {{Pearson} correlation coefficient},
+  booktitle = {Noise Reduction in Speech Processing},
+  publisher = {Springer},
+  location  = {Berlin, Germany},
+  pages     = {1--4},
+  date      = {2009},
+  doi       = {10.1007/978-3-642-00296-0_5},
+  langid    = {english}
+}
+
+% --------------------------------------------------- Manuals and datasheets
+
+@manual{lsm6dsox,
+  organization = {{STMicroelectronics}},
+  title        = {{LSM6DSOX: 6-Axis IMU (Inertial Measurement Unit) With Embedded AI: Always-On 3-Axis Accelerometer and 3-Axis Gyroscope}},
+  note         = {Datasheet DS12814, Rev. 4},
+  date         = {2024},
+  url          = {https://www.st.com/resource/en/datasheet/lsm6dsox.pdf},
+  urldate      = {2026-12-31},
+  langid       = {english}
+}
+
+@manual{cortexm4,
+  organization = {{Arm Limited}},
+  title        = {{Arm Cortex-M4 Processor Technical Reference Manual}},
+  note         = {Document 100166\_0001\_00\_en, Rev. r0p1},
+  date         = {2015},
+  url          = {https://developer.arm.com/documentation/100166/0001},
+  urldate      = {2026-12-31},
+  langid       = {english}
+}
+
+@manual{mitsubishi_rv2fd_spec,
+  organization = {{Mitsubishi Electric Corporation}},
+  title        = {{Mitsubishi Industrial Robot CR750-D/CR751-D Controller RV-2F-D Series Standard Specifications Manual}},
+  note         = {Document BFP-A8900, Rev. AH},
+  date         = {2025},
+  url          = {https://dl.mitsubishielectric.com/dl/fa/document/manual/robot/bfp-a8900/bfp-a8900ah.pdf},
+  urldate      = {2026-12-31},
+  langid       = {english}
+}
+
+@manual{mitsubishi_rttoolbox3,
+  organization = {{Mitsubishi Electric Corporation}},
+  title        = {{Mitsubishi Electric Industrial Robots CR800/750/700/500 Series RT ToolBox3 / RT ToolBox3 mini User's Manual}},
+  note         = {Document BFP-A3495, Rev. Y},
+  date         = {2026},
+  url          = {https://dl.mitsubishielectric.com/dl/fa/document/manual/robot/bfp-a3495/bfp-a3495y.pdf},
+  urldate      = {2026-12-31},
+  langid       = {english}
 }

@@ -43,7 +43,7 @@
             \node[font=\scriptsize] at ($(sum.center) + (0, -0.25)$) {$-$};
 
             % Proportional gain aligned at the exact same height as sum
-            \node[gain, left=1.0cm of sum] (kp_gain) {$k_p$};
+            \node[gain, left=1.0cm of sum] (kp_gain) {$k_P$};
             \draw[->] (kp_gain.east) -- (sum.west);
 
             % Forward path: Kinematics -> Integrator -> Normalization
@@ -87,7 +87,7 @@
             \draw[->] (q_branch) |- (rot_v.east);
             \draw[->] (rot_v.west) -- (cross.east) node[midway, above=2pt] {$\hat{\boldsymbol{v}}$};
 
-            % Error signal omega rising cleanly on the left to feed both -k_I and k_p
+            % Error signal omega rising cleanly on the left to feed both -k_I and k_P
             \coordinate (omega_split) at (cross.north |- ki_gain.west);
             \draw (cross.north) -- (omega_split) node[midway, left=3pt] {$\boldsymbol{\omega}$};
             \node[dot] at (omega_split) {};

@@ -48,8 +48,8 @@
 
             % --- Bottom Row ---
             \node[block] (rot_a) at (0, -4.3) {$\boldsymbol{R}\!\left(\hat{\boldsymbol{q}}_{\omega,t_k}\right)\dfrac{\boldsymbol{a}_{y,t_k}}{\|\boldsymbol{a}_{y,t_k}\|}$};
-            \node[block, right=1.3cm of rot_a, minimum width=1.6cm] (dq_acc) {$\Delta\boldsymbol{q}_{acc}$};
-            \node[block, right=1.1cm of dq_acc, minimum width=2.3cm] (lerp) {\scriptsize LERP / SLERP};
+            \node[block, right=1.3cm of rot_a, minimum width=1.6cm] (dq_acc) {$\Delta\boldsymbol{q}_\text{acc}$};
+            \node[block, right=1.1cm of dq_acc, minimum width=2.3cm] (lerp) {\scriptsize \acs{lerp} / \acs{slerp}};
 
             % Input a_{y,t_k}
             \draw[<-] (rot_a.west) -- ++(-1.2, 0) node[midway, above=2pt] {$\boldsymbol{a}_{y,t_k}$};
@@ -71,7 +71,7 @@
             \draw[->] (int.east) -| (mult.north) node[pos=0.22, above=2pt] {$\prescript{B}{E}{\hat{\boldsymbol{q}}}_{\omega,t_k}$};
 
             % Arrow from LERP/SLERP to multiplier (plenty of clearance now)
-            \draw[->] (lerp.north) -- (mult.south) node[midway, right=4pt] {$\prescript{E}{W}{\widehat{\Delta\boldsymbol{q}}}_{acc}$};
+            \draw[->] (lerp.north) -- (mult.south) node[midway, right=4pt] {$\prescript{E}{W}{\widehat{\Delta\boldsymbol{q}}}_\text{acc}$};
 
             % Output arrow and feedback branch
             \coordinate (branch) at ($(mult.east) + (0.7, 0)$);
@@ -83,6 +83,6 @@
 
         \end{tikzpicture}%
     }
-    \caption{AQUA complementary filter block diagram for IMU orientation estimation. Adapted from \cite{Valenti-AQUA}.}
+    \caption{\acs{aqua} complementary filter block diagram for \acs{imu} orientation estimation. Adapted from \cite{Valenti-AQUA}.}
     \label{fig:aqua_filter}
 \end{figure}
