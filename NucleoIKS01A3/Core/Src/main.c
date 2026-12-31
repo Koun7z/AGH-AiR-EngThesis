@@ -30,11 +30,11 @@
 #include "Config.h"
 #include "Time.h"
 
-// #include "DSP_AHRS_AQUA.h"
-// #include "DSP_AHRS_EKF.h"
-// #include "DSP_AHRS_Mahony.h"
-// #include "DSP_AHRS_Madgwick.h"
-// #include "DSP_Benchmark.h"
+#include "DSP_AHRS_AQUA.h"
+#include "DSP_AHRS_EKF.h"
+#include "DSP_AHRS_Mahony.h"
+#include "DSP_AHRS_Madgwick.h"
+#include "DSP_Benchmark.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,7 +53,7 @@ typedef enum
 	AHRS_FILTER_MAHONY,
 	AHRS_FILTER_MADGWICK,
 
-	AHRS_FILTER_CNT
+	AHRS_FILTER_CNT,
 } AHRS_FilterType;
 
 /* USER CODE END PTD */
@@ -74,11 +74,11 @@ typedef enum
 /* USER CODE BEGIN PV */
 
 static IMU_Handle himu;
-// static DSP_AHRS_AQUA_Instance_f32 AQUA_Filter;
-// static DSP_AHRS_EKF_Instance_f32 EKF_Filter;
-// static DSP_AHRS_DataInstance_f32 AHRS_Data;
-// static DSP_AHRS_Mahony_Instance_f32 Mahony_Filter;
-// static DSP_AHRS_Madgwick_Instance_f32 Madgwick_Filter;
+static DSP_AHRS_AQUA_Instance_f32 AQUA_Filter;
+static DSP_AHRS_EKF_Instance_f32 EKF_Filter;
+static DSP_AHRS_DataInstance_f32 AHRS_Data;
+static DSP_AHRS_Mahony_Instance_f32 Mahony_Filter;
+static DSP_AHRS_Madgwick_Instance_f32 Madgwick_Filter;
 
 static AHRS_FilterType ActiveFilter = AHRS_FILTER_AQUA;
 
@@ -139,29 +139,28 @@ int main(void)
 	IMU_Init(&himu);
 	IMU_CallbackSet(&himu, &OnNewAccData, &OnNewGyroData, NULL);
 
-	// TODO: Move params to Config.h
-	// clang-format off
-    // float gyro_noise[3 * 3] = {   // Process noise covariance
-    //     0.01f, 0.0f, 0.0f,
-    //     0.0f, 0.01f, 0.0f,
-    //     0.0f, 0.0f, 0.01f,
-    // };
+	//clang-format off
+    float gyro_noise[3 * 3] = {   // Process noise covariance
+        0.01f, 0.0f, 0.0f,
+        0.0f, 0.01f, 0.0f,
+        0.0f, 0.0f, 0.01f,
+    };
 
-    // float acc_noise[3 * 3] =  {   // Process noise covariance
-    //     0.15f, 0.0f, 0.0f,
-    //     0.0f, 0.15f, 0.0f,
-    //     0.0f, 0.0f, 0.15f,
-    // };
-	// // clang-format on
-	// DSP_AHRS_EKF_InitIMU_f32(&EKF_Filter, gyro_noise, acc_noise);
+    float acc_noise[3 * 3] =  {   // Process noise covariance
+        0.15f, 0.0f, 0.0f,
+        0.0f, 0.15f, 0.0f,
+        0.0f, 0.0f, 0.15f,
+    };
+	// clang-format on
+	DSP_AHRS_EKF_InitIMU_f32(&EKF_Filter, gyro_noise, acc_noise);
 
-	// DSP_AHRS_AQUA_InitIMU_f32(&AQUA_Filter, 0.1f);
+	DSP_AHRS_AQUA_InitIMU_f32(&AQUA_Filter, 0.1f);
 
-	// DSP_AHRS_Mahony_Init_f32(&Mahony_Filter, 0.5f, 0.33f);
+	DSP_AHRS_Mahony_Init_f32(&Mahony_Filter, 0.5f, 0.33f);
 
-	// DSP_AHRS_Madgwick_InitIMU_f32(&Madgwick_Filter, 0.033f);
+	DSP_AHRS_Madgwick_InitIMU_f32(&Madgwick_Filter, 0.033f);
 
-	// DSP_AHRS_DataInit_f32(&AHRS_Data);
+	DSP_AHRS_DataInit_f32(&AHRS_Data);
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
@@ -187,10 +186,10 @@ int main(void)
 
 			uint32_t primask = __get_PRIMASK();
 			__disable_irq();
-			// DSP_BENCH_GET_RUNTIME_US(DSP_AHRS_Mahony_UpdateIMU_f32(&Mahony_Filter, &AHRS_Data, dt), 1000);
-			// DSP_BENCH_GET_RUNTIME_US(DSP_AHRS_AQUA_UpdateIMU_f32(&AQUA_Filter, &AHRS_Data, dt), 1000);
-			// DSP_BENCH_GET_RUNTIME_US(DSP_AHRS_Madgwick_UpdateIMU_f32(&Madgwick_Filter, &AHRS_Data, dt), 1000);
-			// DSP_BENCH_GET_RUNTIME_US(DSP_AHRS_EKF_UpdateIMU_f32(&EKF_Filter, &AHRS_Data, dt), 1000);
+			DSP_BENCH_GET_RUNTIME_TICK(DSP_AHRS_Mahony_UpdateIMU_f32(&Mahony_Filter, &AHRS_Data, dt), 1000);
+			DSP_BENCH_GET_RUNTIME_TICK(DSP_AHRS_AQUA_UpdateIMU_f32(&AQUA_Filter, &AHRS_Data, dt), 1000);
+			DSP_BENCH_GET_RUNTIME_TICK(DSP_AHRS_Madgwick_UpdateIMU_f32(&Madgwick_Filter, &AHRS_Data, dt), 1000);
+			DSP_BENCH_GET_RUNTIME_TICK(DSP_AHRS_EKF_UpdateIMU_f32(&EKF_Filter, &AHRS_Data, dt), 1000);
 			__set_PRIMASK(primask);
 
 			// switch(ActiveFilter)
@@ -307,12 +306,12 @@ int _write(int file, char* ptr, int len)
 
 void OnNewAccData(IMU_Handle* imu, uint32_t tick)
 {
-	// DSP_AHRS_UpdateAccData_f32(&AHRS_Data, imu->Acc);
+	DSP_AHRS_UpdateAccData_f32(&AHRS_Data, imu->Acc);
 }
 
 void OnNewGyroData(IMU_Handle* imu, uint32_t tick)
 {
-	// DSP_AHRS_UpdateGyroData_f32(&AHRS_Data, imu->Gyro);
+	DSP_AHRS_UpdateGyroData_f32(&AHRS_Data, imu->Gyro);
 }
 
 /* USER CODE END 4 */

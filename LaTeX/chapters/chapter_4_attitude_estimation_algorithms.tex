@@ -192,7 +192,7 @@ Using this optimization problem, the filter dynamics can be defined as:
 \end{equation}
 
 The gradient in \eqref{eq:madgwick_filter_dynamics} is normalized, so the correction term $\beta\dot{\hat{\boldsymbol{q}}}_{\epsilon,t}$ has a constant magnitude $\beta$, regardless of the size of the orientation error.
-The parameter $\beta$ is therefore the maximum rate in \si{\radian\per\second}, at which the filter can pull the estimate towards the accelerometer direction.
+Therefore the maximum rate in \si{\radian\per\second}, at which the filter can pull the estimate towards the accelerometer direction is $2\beta$.
 This differs from the other considered algorithms, where the correction is proportional to the error.
 Because of that large errors are removed at a constant rate instead of an exponentially decaying one, and close to the solution the correction does not become smaller, so the estimate keeps being displaced by about $\beta\Delta t$ in every step.
 

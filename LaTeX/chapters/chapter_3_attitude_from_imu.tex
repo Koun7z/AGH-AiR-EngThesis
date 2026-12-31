@@ -1,6 +1,6 @@
 \chapter{Attitude from IMU Measurements}
 
-A typical MEMS \ac{imu} consists of 2 separate sensors.
+A typical \ac{mems} \ac{imu} consists of 2 separate sensors.
 The first is a rate gyroscope, measuring angular velocity along the 3 sensor frame axes, in \SI{}{\radian\per\second}.
 The second is a 3-axis accelerometer, measuring linear acceleration along the same three axes, in \SI{}{g}.
 Both of those sensors can be used alone to estimate the attitude of the body, but neither one can provide a truly reliable estimate which works in most real use cases. % <- Zastanawiam się nad tymi stwierdzeniami typu 'most real use cases', 'commonly used' etc. Bo to takie ogólniki i niby wiadomo o co chodzi ale ktoś może się przyczepić, że jakie to 'pradziwe przypadki'. Tutaj na razie zostawiam bo kolejne sekcje mówią o słabościach obu rozwiązań.
@@ -17,8 +17,8 @@ Where:
 \begin{eqwhere}[3cm]
 	\item[${}^{W}_{B}\boldsymbol{R}$] Rotations matrix rotating vector from world to body frame
 	\item[$\boldsymbol{g}$] Gravity vector in world frame
-	\item[$\boldsymbol{\dot{v}}$] Body frame acceleration
-	\item[${}\boldsymbol{b}_a$] Bias of the accelerometer
+	\item[$\boldsymbol{\dot{v}}$] Body frame acceleration expressed in world frame
+	\item[${}\boldsymbol{b}_a$] Accelerometer bias
 	\item[${}\boldsymbol{\mu}_a$] Measurement noise, including all unmodeled dynamics of the system
 \end{eqwhere}
 
@@ -42,11 +42,11 @@ Gyroscope measurements $\boldsymbol{\omega}_y$ can be represented as:
 Where:
 \begin{eqwhere}[3cm]
 	\item[${}^B\boldsymbol{\omega}$] Real angular velocity vector in the sensor frame
-	\item[${}\boldsymbol{b}_g$] Gyroscope bias, slowly varying over time
+	\item[${}\boldsymbol{b}_g$] Gyroscope bias
 	\item[${}\boldsymbol{\mu}_g$] Measurement noise, including all unmodeled dynamics of the system
 \end{eqwhere}
 
-Assuming an initial orientation, which cannot be measured by the gyroscope, any subsequent orientation can be estimated by integrating the angular velocity over time. This method gives a full orientation estimate, which is mostly unaffected by external linear accelerations. However, due to measurement noise, numerical integration errors and the slowly varying bias, this estimate will drift over time, making it unreliable for long term use.
+Assuming an initial orientation, which cannot be measured by the gyroscope any subsequent orientation can be estimated by integrating the angular velocity over time. This method gives a full orientation estimate, which is mostly unaffected by external linear accelerations. However, due to measurement noise, numerical integration errors and the slowly varying bias, this estimate will drift over time, making it unreliable for long term use.
 
 A commonly used rotation quaternion derivative, which can be used to integrate the gyroscope measurements, is given by:
 %Żródło?

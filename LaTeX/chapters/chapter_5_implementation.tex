@@ -3,7 +3,7 @@
 In this chapter, a general overview of the implementation details of the proposed algorithms will be provided without going into the exact specifics of code for each implementation.
 All implemented filters are part of a larger library that contains various solutions from the area of \ac{dsp} and control theory. From now on, the library will be referred to as \texttt{DSP-lib}.
 
-The \texttt{DSP-lib} library is implemented in the C programming language and is designed to be platform independent, light and efficient to be able to run, in real time on most embedded systems. The only external dependency required for compiling the code are \texttt{libc} standard library and \texttt{libm} on platforms where math routines are split out. All \ac{ahrs} algorithms mentioned in this work are implemented with the same goals in mind.
+The \texttt{DSP-lib} library is implemented in the C programming language and is designed to be platform independent, light, and efficient to be able to run, in real time on most embedded systems. The only external dependency required for compiling the code are \texttt{libc} standard library and \texttt{libm} on platforms where math routines are split out. All \ac{ahrs} algorithms mentioned in this work are implemented with the same goals in mind.
 
 All considered algorithms were implemented using \SI{32}{\bit} floating point number representation, which gives a good balance between precision and memory requirements. A \SI{32}{\bit} \ac{fpu} is also the most widely available hardware accelerator, with the one present in the STM32F4 series microcontroller being a good example.
 

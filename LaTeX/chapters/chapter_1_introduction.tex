@@ -4,50 +4,49 @@ Orientation estimation plays a crucial role in various modern applications, incl
 In most of them the orientation has to be estimated on board, in real time and from low cost sensors, and the result is used directly by a control loop or a user interface.
 
 Sensors typically used for this purpose are \ac{mems} inertial sensors.
-A 6 \ac{dof} \ac{imu} combines a three-axis rate gyroscope and a three-axis accelerometer, and neither of them is sufficient alone.
-The gyroscope is accurate in the short term, but integrating its signal accumulates the effects of noise and bias, so the estimate drifts.
-The accelerometer provides the direction of gravity and therefore the roll and pitch of the body without drift, but it measures the sum of gravity and the linear acceleration of the sensor, and its signal is also corrupted by vibrations.
-Combining both measurements in a sensor fusion algorithm gives an estimate that is more accurate than either source alone.
-Without a magnetometer the heading (yaw) is not observable, so this work considers the estimation of the tilt of the body only.
+A 6 \ac{dof} \ac{imu} consists of a three-axis rate gyroscope and a three-axis accelerometer, which can be combined to create a inexpensive, small and light orientation sensor.
+Without a third measurement, e.g. from a magnetometer the heading is not observable, but tilt only observation is sufficient for many applications.
 
 Many algorithms for this problem have been proposed.
 They differ in their structure and cost, from nonlinear complementary filters \cite{mahony-comp-so3, Valenti-AQUA} and an algorithm based on gradient descent \cite{Madgwick2011ICORR}, to filters derived from the Kalman filter \cite{Kalman1960ANeA, Sabatini2011}.
 The authors usually present and validate each algorithm separately, on different data, with different error metrics, and often with the focus on a desktop implementation.
 For an engineer who has to choose an algorithm for a microcontroller based device, a direct comparison is therefore difficult.
-The choice is a trade-off between the accuracy, the processing time and the memory use of the algorithm, and the result also depends on factors outside the algorithm itself, such as the calibration of the sensor, the IMU sample rate and the type of motion.
+The choice is a trade-off between the accuracy, processing time and memory use of the algorithm.
 
 A reliable comparison needs a reference orientation that is independent of the evaluated sensor.
 In this work, the reference is obtained from the joint encoders of a robotic arm, which also gives a precisely repeatable motion.
-The compared algorithms are implemented in C, in a form that runs on a microcontroller with a 32-bit floating point unit, which allows measuring the accuracy and the cost of the same code.
+The compared algorithms are implemented in C, in a form that runs on any platform with a 32-bit floating point unit, which allows measuring the accuracy and the cost of the same code.
 
 \section{Main goals}
 
-The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, the AQUA complementary filter, the Madgwick filter, and the \ac{ekf}.
-The comparison uses data from a 6 \ac{dof} \ac{imu} and is made from two points of view, the accuracy of estimation and the cost of implementation on a microcontroller.
+The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, AQUA complementary filter, Madgwick filter, and the \ac{ekf}.
+The comparison uses data from a 6 \ac{dof} \ac{imu} and evaluates the estimators based on their accuracy and computational cost.
 The detailed goals are:
+{
+\renewcommand{\arraystretch}{0.8}
 \begin{enumerate}
+	\itemsep0em 
 	\item implement the algorithms in the C language as a portable library which runs in real time on embedded systems,
 	\item prepare an experimental setup and datasets of real IMU data with an accurate reference orientation,
 	\item evaluate the accuracy of the algorithms on different types of motion, and check how it is influenced by the sensor calibration, the adaptation of the accelerometer gain, and the sample rate of the IMU,
 	\item measure the processing time and memory usage of the algorithms on an STM32 microcontroller.
 \end{enumerate}
-The heading is outside the scope of this work as no magnetometer is used, and the accuracy is therefore measured with a metric that does not depend on the yaw angle.
+}
 
 \section{Work done}
 
-The four algorithms were implemented in C as part of a portable library, using a common interface and 32-bit floating point arithmetic, so that the same code could be used for the evaluation on a PC and on a microcontroller.
+The four algorithms were implemented in C as part of a portable library, using a common interface and 32-bit floating point arithmetic, so that the same code could be used for the testing on a PC and a microcontroller.
 
 For evaluation, a test stand was prepared in which an IMU mounted on the tool of a robotic arm was moved along programmed trajectories.
 The reference orientation was calculated from the joint angles of the robot.
-The IMU data were calibrated and synchronized with the robot data, and three datasets with different types of motion were recorded.
+Three separate dataset were recorded, featuring different motion profiles. The \Ac{imu} data from each test was synchronized and calibrated before the evaluation.
 
-The experiments covered two areas.
-The first was the accuracy of the estimate.
-It was measured as the angle between the estimated and reference gravity vectors, which does not depend on yaw.
+The accuracy test measured the angle between gravity vectors, calculated from reference end estimated orientations. This way the error metric is independent of the yaw angle.
 The filter parameters were selected with an optimization procedure.
-The algorithms were compared on calibrated data at full sample rate, and then the influence of three factors was examined: the calibration of the sensor, the adaptation of the accelerometer gain, and the sample rate of the IMU, which was reduced by decimating the data with and without anti-aliasing filtering.
-The second area was the computational cost.
-The processing time and memory usage of the algorithms were measured on an STM32 microcontroller, and the execution time was also compared on a PC.
+The algorithms were compared on calibrated data at full sample rate, as well as set of reduced data rates.
+These test were supplemented by evaluation of effects of data calibration and accelerometer gating. 
+
+Computational cost was assessed by measuring the processing time on a amd64 and embedded platforms. Additionally, the memory usage of each algorithm was measured on a microcontroller.
 
 % The main goal of this thesis is to compare various attitude estimation algorithms (with a North unreferenced Yaw) using data from a 6 \ac{dof} \acs{mems} inertial measurement unit (6DOF IMU). The comparison will be made based on two main criteria, estimation accuracy and computation cost.
 

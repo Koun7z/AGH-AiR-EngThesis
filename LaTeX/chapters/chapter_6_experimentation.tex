@@ -378,7 +378,7 @@ The final parameters of all the evaluated algorithms are listed in Tab. \ref{tab
 \subsection{Performance evaluation}
 
 Embedded platform performance evaluation compared the processing cost of algorithms with real time sample acquisition.
-The STM32F411RE microcontroller cpu cycle counter was used for this measurement. This makes the results independent of the microcontroller clock frequency.
+The \texttt{STM32F411RE} microcontroller cpu cycle counter was used for this measurement. This makes the results independent of the microcontroller clock frequency.
 Memory usage was evaluated by inspecting the sizes of the compiled code and the specific symbol sizes listed in the ELF file.
 
 On the amd64 platform only the execution time was evaluated.
@@ -395,7 +395,7 @@ The calibration sections of each test were not included in the evaluation.
 The average results of the experiment are provided in Tab. \ref{tab:robot_results_full}.
 The RMS row is the average root mean square error of the angle $\theta_\text{err}$, STD is its standard deviation, P95 is the 95th percentile, and Max is the maximum value of the error.
 
-Those results show that the Madgwick filter is the most accurate on Robot 1 and 2 datasets. On Robot 3 dataset the AQUA filter gave the best performance. The \ac{ekf} performs consistently, with its error always being larger than the Madgwick filter but smaller than the Mahony filter. On the most dynamic dataset, Robot 2, the AQUA filter gave the worst performance.
+Those results show that the Madgwick filter is the most accurate on Robot 1 and 2 datasets. On Robot 3 dataset the AQUA filter gave the best performance. The \ac{ekf} performs consistently, with its error always being larger than the Madgwick filter but smaller than the Mahony filter, and never performing the worst. On the most dynamic dataset, Robot 2, the AQUA filter gave the worst performance.
 
 \begin{figure}[H]
 	\centering
@@ -462,10 +462,13 @@ Those results show that the Madgwick filter is the most accurate on Robot 1 and 
 The same data was evaluated without calibration and full sample rate to show the effect of proper data preprocessing on the accuracy of the algorithms.
 The average results of the experiment are provided in Tab. \ref{tab:robot_results_uncalibrated}. 
 This comparison shows how data calibration can affect the accuracy of these algorithms.
-EKF and AQUA filters are particularly sensitive to the absence of calibration due to an absence of proper bias estimation in their implementations.
+
+Tge \ac{ekf} and AQUA filters are particularly sensitive to the absence of calibration due to lack of proper bias estimation in their implementations.
 The Madgwick filter is also affected by the lack of calibration, but to a lesser extent than EKF and AQUA, despite the lack of online bias estimation in its implementation.
-This is because the Madgwick filter correction applied at each step is independent of the error magnitude.
-The Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering least performance degradation out of all filters, with only a slight increase in RMS error.
+This is because the Madgwick filter correction applied at each step is independent of the error magnitude, which allows for effective correction even with small errors.
+The Mahony filter is the least affected by the lack of calibration, thanks to the online gyro bias estimation, constantly suffering the least performance degradation out of all filters, with only a slight increase in RMS error.
+
+\newpage
 
 Fig. \ref{fig:robot1_full_uncal} shows how the estimation error of the algorithms changes when using uncalibrated IMU data.
 The results show clearly that both the EKF and AQUA cannot converge to the real orientation with uncalibrated gyroscope measurements constantly pushing the estimation away from the true value.
@@ -566,6 +569,8 @@ The Mahony filter remains mostly unaffected by the gyro bias and most of the  in
 	\end{tabular}
 \end{table}
 
+\newpage
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{../img/gen/rotonly_no_calib_grouped_filters.pdf}
@@ -580,7 +585,7 @@ The reference bias values were calculated from the initial stationary readings o
 Estimated values roughly resemble the reference, but they are not exact and their accuracy varies between datasets.
 For \ac{imu} only estimation, the exact rotation error cannot be calculated, as the yaw angle is not observable. Therefore, at each step, only part of the real bias vector can be corrected.
 Because of this, the estimation varies based on initial orientation and motion during the experiment.
-The most accurate estimation was achieved on Robot 3 dataset in which the sensor was facing up for over half of the experiment and the final orientation of the sensor was the same as the initial one used to calibrate the sensor. 
+The most accurate estimation was achieved on Robot 3 dataset in which the sensor was facing up for over half of the experiment and the final orientation of the sensor was the same as the initial one used to calibrate the sensor.
 
 The percentage error was calculated using the following formula.
 \begin{equation}
@@ -749,7 +754,7 @@ Its error, however, increases with the reduction of the sample rate in a similar
 
 \paragraph*{Other factors.}
 Two other possible sources of observed differences were considered and judged to be insignificant.
-First, the reference orientation was upsampled using \texttt{SLERP} to the timestamps of the IMU samples.
+First, the reference orientation was upsampled using $\operatorname{SLERP}$ to the timestamps of the \ac{imu} samples.
 The interpolation error between two neighboring reference samples (about \SI{3.55}{\milli\second} apart) is proportional to the angular acceleration and to $\Delta t^2$, and for angular accelerations of the order of tens of \si{\radian\per\second\squared} it is of the order of hundredths of a degree.
 %TODO: verify against the maximum angular acceleration in the reference data.
 This is much lower than the observed differences between the results.
@@ -904,7 +909,7 @@ The \ac{ekf} is the slowest of all tested algorithms, its execution time is more
 		Mahony                        & \num{335.18}  & \num{372}  & \num{335}  & $-$                    \\
 		Madgwick                      & \num{384.22}  & \num{422}  & \num{384}  & \SI{14.63}{\percent}   \\
 		AQUA ($\operatorname{LERP}$)  & \num{493.16}  & \num{529}  & \num{493}  & \SI{47.13}{\percent}   \\
-		AQUA ($\operatorname{SLERP}$) & \num{916.08}  & \num{1227} & \num{493}  & \SI{173.30}{\percent}  \\
+		AQUA ($\operatorname{SLERP}$) & \num{916.08}  & \num{1227} & \num{702}  & \SI{173.30}{\percent}  \\
 		EKF                           & \num{3464.64} & \num{3503} & \num{3463} & \SI{933.66}{\percent} \\
 		\bottomrule
 	\end{tabular}
@@ -953,7 +958,8 @@ Although the builds using \texttt{-flto} are expected to increase the final bina
 	\end{tabularx}
 \end{table}
 
-The runtime of the algorithms on the amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process a dataset of \num{8993} samples, as well as the maximum and minimum time measured during the test.
+The runtime of the algorithms on the amd64 platform is presented in Tab. \ref{tab:pc_runtime}. The table shows the average time needed to process a dataset of \num{8993} real \ac{imu} samples, as well as the maximum and minimum time measured during the test.
+The results were collected from 5 runs, each consisting of \num{1000} passes over the dataset, using the compiler options listed in Tab. \ref{tab:pc_compiler}.
 
 This test shows an interesting property of modern compilers.
 They can change the specifics of certain implementations to the point where the performance of one algorithm can be significantly improved, making it faster in practice despite being theoretically more expensive to compute.
@@ -969,10 +975,10 @@ This performance improvement of more computationally expensive algorithms can be
 		\toprule
 		Algorithm & Average          & Max               & Min              & Cost increase to best \\
 		\midrule
-		Madgwick  & \SI{235.46}{\us} & \SI{556.76}{\us}  & \SI{231.55}{\us} & $-$                   \\
-		Mahony    & \SI{268.18}{\us} & \SI{569.76}{\us}  & \SI{264.87}{\us} & \SI{13.90}{\percent}  \\
-		AQUA      & \SI{330.44}{\us} & \SI{487.66}{\us}  & \SI{324.53}{\us} & \SI{40.34}{\percent}  \\
-		EKF       & \SI{777.34}{\us} & \SI{1077.91}{\us} & \SI{762.05}{\us} & \SI{230.13}{\percent} \\
+		Madgwick  & \SI{230.40}{\us} & \SI{458.00}{\us} & \SI{227.43}{\us} & $-$ \\
+		Mahony    & \SI{269.40}{\us} & \SI{460.77}{\us} & \SI{263.74}{\us} & \SI{16.93}{\percent} \\
+		AQUA      & \SI{327.83}{\us} & \SI{578.55}{\us} & \SI{321.86}{\us} & \SI{42.29}{\percent} \\
+		EKF       & \SI{777.04}{\us} & \SI{1244.45}{\us} & \SI{764.65}{\us} & \SI{237.27}{\percent} \\
 		\bottomrule
 	\end{tabular}
 \end{table}

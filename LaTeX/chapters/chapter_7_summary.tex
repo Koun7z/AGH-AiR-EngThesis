@@ -1,7 +1,7 @@
 \chapter{Summary}
 
 In this work four attitude estimation algorithms, the Mahony filter, the AQUA complementary filter, the Madgwick filter and the \ac{ekf}, were implemented in C for microcontrollers and compared using real IMU data with a reference orientation obtained from a robotic arm.
-The comparison covered the accuracy of the estimates in different conditions, and the processing time and memory use on an STM32F411RE microcontroller.
+The comparison covered the accuracy of the estimates in different conditions, and the processing time and memory use on an \texttt{STM32F411RE} microcontroller.
 The main results are collected in Tab.~\ref{tab:summary}.
 
 \begin{table}[H]
@@ -33,8 +33,8 @@ The differences between the algorithms were moderate, and the type of motion had
 \paragraph*{Calibration and gain adaptation.}
 Calibration of the sensor turned out to be at least as important as the choice of the algorithm.
 The AQUA filter and the \ac{ekf} were the most sensitive to the lack of calibration, as neither of them estimates the gyroscope bias, and their error increased several times in the worst case.
-The Madgwick filter was affected to a lesser extent, while the Mahony filter, thanks to its online bias estimation, was affected the least.
-The estimated gyroscope bias was only roughly close to the reference, with errors from \SI{18}{\percent} to \SI{55}{\percent}.
+The Madgwick filter was affected to a lesser extent, while the Mahony filter, thanks to its online bias estimation, was almost unaffected.
+The estimated gyroscope bias was only roughly close to the reference, with errors from \SI{18}{\percent} to \SI{55}{\percent}, but still allowed to mitigate the negative effects of the gyroscope bias.
 Adapting the gain of the AQUA filter to the magnitude of the accelerometer signal reduced its RMS error on all datasets, but the improvement was moderate and was not visible in all of the considered metrics.
 
 \paragraph*{Sample rate.}
@@ -50,12 +50,12 @@ The AQUA filter needed up to twice the time in the SLERP branch, and \ac{ekf} wa
 At \SI{100}{\mega\hertz} EKF update takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.26}{\percent}).
 The Mahony and Madgwick filters needed only about \SI{1.5}{\kilo\byte} flash and less than \SI{160}{\byte} RAM. The \ac{ekf} uses \SIrange{3.9}{6.8}{\kilo\byte} flash and \SI{296}{\byte} RAM.
 On the amd64 PC the ranking changed.
-Madgwick was the fastest and \ac{ekf} was only about 3.3 times slower, which shows how much the relative cost of an algorithm depends on the platform and the compiler.
+Madgwick was the fastest and \ac{ekf} was only about 3.4 times slower, which shows how much the relative cost of an algorithm depends on the platform and the compiler.
 
 \paragraph*{Conclusions.}
 The results lead to the following observations, valid for the tested data and the tuned parameters:
 \begin{itemize}
-	\item The Madgwick filter gave the best ratio of accuracy to cost at high sample rates, with the cost nearly equal to the cheapest Mahony filter. Its advantage was lost at low sample rates.
+	\item The Madgwick filter gave the best ratio of accuracy to cost at high sample rates, with the cost nearly equal to that of the Mahony filter. Its advantage was lost at low sample rates.
 	\item The \ac{ekf} was only slightly less accurate than Madgwick at full rate and more consistent when the sample rate was reduced, but its cost was an order of magnitude higher on the microcontroller, so it is justified mainly when the sample rate is low or when the available processing time is not a constraint.
 	\item The Mahony filter was the cheapest, and the only one with a gyroscope bias estimate, which made it the most tolerant to poor calibration, at the price of a slightly higher error with calibrated data.
 	\item The accuracy of the AQUA filter depended the most on the type of motion. It was the best choice for mostly linear motion, but it was less accurate during dynamic rotations and the most sensitive to the lack of calibration. It also required more flash memory than the Mahony and Madgwick filters, because of its dependency on trigonometric functions.
