@@ -21,7 +21,7 @@ The compared algorithms are implemented in C, in a form that runs on any platfor
 
 \section{Main goals}
 
-The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, \ac{aqua} complementary filter, Madgwick filter, and the \ac{ekf}.
+The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, the \ac{aqua} complementary filter, the Madgwick filter, and the \ac{ekf}.
 The comparison uses data from a 6 \ac{dof} \ac{imu} and evaluates the estimators based on their accuracy and computational cost.
 The detailed goals are as follows.
 {
@@ -43,10 +43,10 @@ For evaluation, a test stand was prepared in which an \ac{imu} mounted on the to
 The reference orientation was calculated from the joint angles of the robot.
 Three separate datasets were recorded, featuring different motion profiles. The \ac{imu} data from each test was synchronized and calibrated prior to evaluation.
 
-The accuracy test measured the angle between the gravity vectors, calculated from the reference and estimated orientations. This way the error metric is independent of the yaw angle.
+The accuracy test measured the angle between the gravity vectors, calculated from the reference and estimated orientations. In this way, the error metric is independent of the yaw angle.
 The filter parameters were selected with an optimization procedure.
 The algorithms were compared on calibrated data at full sample rate, as well as at a set of reduced data rates.
-These tests were supplemented by an evaluation of the effects of data calibration and accelerometer gating. 
+These tests were supplemented with an evaluation of the effects of data calibration and accelerometer gating. 
 
 The computational cost was assessed by measuring the processing time on amd64 and embedded platforms. In addition, the memory usage of each algorithm was measured on a microcontroller.
 
