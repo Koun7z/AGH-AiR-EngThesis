@@ -8,7 +8,7 @@
 
         % --- Parameters ---
         \def\R{2.4}      % Sphere radius
-        \def\lat{30}     % Latitude of local tangent plane (degrees)
+        \def\lat{50}     % Latitude of local tangent plane (degrees)
         \def\lon{-25}     % Longitude of local tangent plane (degrees)
         \def\len{1.15}   % Length of ENU arrows
         \def\pw{0.55}    % Half-width of tangent plane (East-West)
@@ -65,6 +65,9 @@
         \pgfmathsetmacro{\Uy}{cos(\lat)*sin(\lon)}
         \pgfmathsetmacro{\Uz}{sin(\lat)}
 
+        % Earth radius through P, continued outwards by the U axis
+        \draw[enucolor, thick, dotted] (O) -- (P);
+
         % --- 6. Local Tangent Plane ---
         \coordinate (C1) at ($ (P) + \ph*(\Nx,\Ny,\Nz) - \pw*(\Ex,\Ey,\Ez) $);
         \coordinate (C2) at ($ (P) + \ph*(\Nx,\Ny,\Nz) + \pw*(\Ex,\Ey,\Ez) $);
@@ -79,7 +82,7 @@
 
         \draw[-{Stealth[length=2.5mm]}, thick, enucolor] 
             (P) -- ($ (P) + \len*(\Nx,\Ny,\Nz) $) 
-            node[anchor=west, font=\bfseries\sffamily\small] {N};
+            node[anchor=south, font=\bfseries\sffamily\small] {N};
 
         \draw[-{Stealth[length=2.5mm]}, thick, enucolor] 
             (P) -- ($ (P) + \len*(\Ex,\Ey,\Ez) $) 

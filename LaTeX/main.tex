@@ -1,4 +1,4 @@
-\documentclass[language=en, symmetric=false, 11pt]{aghdpl/aghdpl}
+\documentclass[language=en, symmetric=false, 12pt]{aghdpl/aghdpl}
 %---------------------------------------------------------------------------
 
 \usepackage{tikz}
@@ -39,12 +39,14 @@
 
 \input{acros}
 
+% \raggedbottom % do not stretch vertical space to fill the page
+
 \begin{document}
 \titlepages
 \RedefinePlainStyle
 
 \setcounter{tocdepth}{2}
-\tableofcontents
+{\linespread{1.1}\selectfont\tableofcontents\par}
 
 \clearpage
 \thispagestyle{empty}

@@ -15,7 +15,7 @@ The measurement model for accelerometer observations $\boldsymbol{a}_y$ can be r
 
 Where:
 \begin{eqwhere}[3cm]
-	\item[${}^{W}_{B}\boldsymbol{R}$] Rotations matrix rotating vector from world to body frame
+	\item[${}^{W}_{B}\boldsymbol{R}$] Rotation matrix rotating a vector from world to body frame
 	\item[$\boldsymbol{g}$] Gravity vector in world frame, pointing upward as defined in Section \ref{sec:frame_of_reference}
 	\item[$\boldsymbol{\dot{v}}$] Body frame acceleration expressed in world frame
 	\item[${}\boldsymbol{b}_a$] Accelerometer bias
@@ -46,7 +46,7 @@ Where:
 	\item[${}\boldsymbol{\mu}_g$] Measurement noise, including all unmodeled dynamics of the system
 \end{eqwhere}
 
-Assuming an initial orientation, which cannot be measured by the gyroscope any subsequent orientation can be estimated by integrating the angular velocity over time. This method gives a full orientation estimate, which is mostly unaffected by external linear accelerations. However, due to measurement noise, numerical integration errors and the slowly varying bias, this estimate will drift over time, making it unreliable for long term use.
+Assuming an initial orientation, which cannot be measured by the gyroscope, any subsequent orientation can be estimated by integrating the angular velocity over time. This method gives a full orientation estimate, which is mostly unaffected by external linear accelerations. However, due to measurement noise, numerical integration errors and the slowly varying bias, this estimate will drift over time, making it unreliable for long term use.
 
 A commonly used rotation quaternion derivative, which can be used to integrate the gyroscope measurements, is given by:
 %Żródło?

@@ -8,7 +8,7 @@ All of these algorithms are part of the \ac{ahrs} group of algorithms, which are
 The Mahony filter is a name commonly used to refer to a group of complementary filters derived by Robert Mahony \textit{et al.} in \cite{mahony-comp-so3}. The main idea behind those algorithms is to provide a computationally inexpensive solution for estimating attitude from cheap \ac{mems} \ac{imu} sensors. Mahony \textit{et al.} expand on the idea of the classic complementary filter by introducing an additional feedback term to the gyroscope measurement, which is an integral of the estimator error alongside the standard proportional correction. This feedback term helps to correct the drift in the gyroscope based estimate, while still maintaining the computational simplicity of a complementary filter.
 In this work, the \textit{explicit complementary filter} version of the algorithm proposed in \cite{mahony-comp-so3} will be used.
 
-To derive the correction term for the filter, Mahony \textit{et al.} use an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $R_{y}$ is used.
+To derive the correction term for the filter, Mahony \textit{et al.} use an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $\boldsymbol{R}_{y}$ is used.
 
 \begin{equation}
 	E_\text{tr} = \frac{1}{2} \operatorname{tr}(\boldsymbol{I}_3 - \hat{\boldsymbol{R}}^T\boldsymbol{R}_y) = 1 - \cos(\theta)
@@ -64,7 +64,7 @@ With the correction term defined, the full explicit complementary filter dynamic
 The structure of the filter is shown in Fig. \ref{fig:mahony_filter}.
 
 {
-	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\renewcommand{\tikzwidth}{0.72\textwidth}
 	\input{tikz/mahony.tex}
 }
 
@@ -103,7 +103,7 @@ The conjugate of the delta quaternion $\Delta \boldsymbol{q}^{*}_\text{acc}$ sat
 
 Where:
 \begin{equation*}
-	\prescript{W}{} {\boldsymbol{g}_p} = \boldsymbol{R}(\hat{\boldsymbol{q}})\frac{\boldsymbol{a}_y}{\|\boldsymbol{a}_y\|}
+	\prescript{W}{} {\boldsymbol{g}_p} = \boldsymbol{R}(\hat{\boldsymbol{q}}_{\omega,t_k})\frac{\boldsymbol{a}_{y,t_k}}{\|\boldsymbol{a}_{y,t_k}\|}
 \end{equation*}
 is the normalized gravity vector predicted from the orientation estimate and accelerometer measurements.
 After defining the component $\Delta q^{*}_{3,\text{acc}} = 0$ or $\Delta q^{*}_{2,\text{acc}} = 0$, the solution to this system can be found, one for each case. Two solutions were given to avoid singularities in the solution, depending on the value of $\prescript{W}{}{g_{p,z}}$. Because the solution defined in \cite{Valenti-AQUA} uses an opposite quaternion rotation convention to the one used in this work, they result in a correction rotation around the same axis, but with opposite rotation direction, effectively a conjugate of correction that would be expected:
@@ -132,7 +132,7 @@ The complete filter structure is shown in Fig. \ref{fig:aqua_filter}.
 
 % Sprawdzić czy się notacja zgadza, bo Valenti musiał użyć innej konwencji..., generował darmowy Gemini
 {
-	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\renewcommand{\tikzwidth}{0.72\textwidth}
 	\input{tikz/aqua.tex}
 }
 
@@ -170,12 +170,13 @@ The optimization problem from \ac{imu} observations is defined as follows:
 \end{equation}
 
 \begin{equation}
-	f(\boldsymbol{q}, {}^B\boldsymbol{a}) = \begin{bmatrix}
+	f(\boldsymbol{q}, \boldsymbol{a}_y) = \begin{bmatrix}
 		2(q_1q_3 - q_0q_2) - a_{x} \\
 		2(q_0q_1 + q_2q_3) - a_{y} \\
-		2(\frac{1}{2} - q_1^2 - q_2^2) - a_{z}\
+		2(\frac{1}{2} - q_1^2 - q_2^2) - a_{z}
 	\end{bmatrix}
 \end{equation}
+where $a_x$, $a_y$ and $a_z$ are the components of the normalized accelerometer measurement $\frac{\boldsymbol{a}_y}{\|\boldsymbol{a}_y\|}$.
 
 \begin{equation}
 	\boldsymbol{J}(\boldsymbol{q}) = \begin{bmatrix}
@@ -204,7 +205,7 @@ The structure of the filter is shown in Fig. \ref{fig:madgwick_filter}.
 
 % Tak samo sprawdzić czy się zgadza, tu raczej powinno być dobrze
 {
-	\renewcommand{\tikzwidth}{0.85\textwidth}
+	\renewcommand{\tikzwidth}{0.72\textwidth}
 	\input{tikz/madgwick.tex}
 }
 
@@ -349,4 +350,7 @@ The measurement noise covariance is expressed in units of the normalized acceler
 
 The structure of the implemented filter is shown in Fig. \ref{fig:ekf_filter}.
 
-\input{tikz/ekf.tex}
+{
+	\renewcommand{\tikzwidth}{0.72\textwidth}
+	\input{tikz/ekf.tex}
+}

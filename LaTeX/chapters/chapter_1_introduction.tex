@@ -17,9 +17,11 @@ A reliable comparison needs a reference orientation that is independent of the e
 In this work, the reference is obtained from the joint encoders of a robotic arm, which also gives a precisely repeatable motion.
 The compared algorithms are implemented in C, in a form that runs on any platform with a 32-bit \ac{fpu}, which allows measuring the accuracy and the cost of the same code.
 
+\newpage
+
 \section{Main goals}
 
-The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, the \ac{aqua} complementary filter, Madgwick filter, and the \ac{ekf}.
+The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, the \ac{aqua} complementary filter, the Madgwick filter, and the \ac{ekf}.
 The comparison uses data from a 6 \ac{dof} \ac{imu} and evaluates the estimators based on their accuracy and computational cost.
 The detailed goals are:
 {
@@ -46,7 +48,7 @@ The filter parameters were selected with an optimization procedure.
 The algorithms were compared on calibrated data at full sample rate, as well as at a set of reduced data rates.
 These tests were supplemented by an evaluation of the effects of data calibration and accelerometer gating. 
 
-Computational cost was assessed by measuring the processing time on an amd64 and embedded platforms. Additionally, the memory usage of each algorithm was measured on a microcontroller.
+Computational cost was assessed by measuring the processing time on amd64 and embedded platforms. Additionally, the memory usage of each algorithm was measured on a microcontroller.
 
 % The main goal of this thesis is to compare various attitude estimation algorithms (with a North unreferenced Yaw) using data from a 6 \ac{dof} \acs{mems} inertial measurement unit (6DOF IMU). The comparison will be made based on two main criteria, estimation accuracy and computation cost.
 

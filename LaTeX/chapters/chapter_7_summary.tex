@@ -34,7 +34,7 @@ The differences between the algorithms were moderate, and the type of motion had
 Calibration of the sensor turned out to be at least as important as the choice of the algorithm.
 The \ac{aqua} filter and the \ac{ekf} were the most sensitive to the lack of calibration, as neither of them estimates the gyroscope bias, and their error increased several times in the worst case.
 The Madgwick filter was affected to a lesser extent, while the Mahony filter, thanks to its online bias estimation, was almost unaffected.
-The estimated gyroscope bias was only roughly close to the reference, with errors from \SI{18}{\percent} to \SI{55}{\percent}, but still allowed to mitigate the negative effects of the gyroscope bias.
+The estimated gyroscope bias was only roughly close to the reference, with errors from \SI{18}{\percent} to \SI{55}{\percent}, but still helped mitigate the negative effects of the gyroscope bias.
 Adapting the gain of the \ac{aqua} filter to the magnitude of the accelerometer signal reduced its \ac{rms} error on all datasets, but the improvement was moderate (\SIrange{10}{20}{\percent} on sets with significant linear motion) and was not visible in all of the considered metrics.
 
 \paragraph*{Sample rate.}
@@ -46,8 +46,8 @@ At the lowest tested rate with anti-aliasing, the \ac{ekf} was the most accurate
 
 \paragraph*{Processing time and memory.}
 On the Cortex-M4F core the Mahony and Madgwick filters were the cheapest, with about \num{460} cycles per update (\num{335} and \num{384} cycles with \ac{lto}).
-The \ac{aqua} filter was almost 3 times more expensive in the \ac{slerp} branch, and \ac{ekf} was at best 10 times slower than Mahony in the \ac{lto} build.
-At \SI{100}{\mega\hertz} \ac{ekf} update takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.26}{\percent}).
+In the \ac{slerp} branch, the \ac{aqua} filter needed 2.1 times as many cycles as the Mahony filter (2.7 times with \ac{lto}). The \ac{ekf} was about 27 times slower than Mahony, and about 10 times slower with \ac{lto}.
+At \SI{100}{\mega\hertz}, an \ac{ekf} update in the \ac{lto} build takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.26}{\percent}). Without \ac{lto} it takes around \SI{123}{\micro\second}, or about \SI{10}{\percent} of that budget.
 The Mahony and Madgwick filters needed only about \SI{1.5}{\kilo\byte} flash and less than \SI{160}{\byte} RAM. The \ac{ekf} uses \SIrange{3.9}{6.8}{\kilo\byte} flash and \SI{296}{\byte} RAM.
 On the amd64 PC the ranking changed.
 Madgwick was the fastest and \ac{ekf} was only about 3.4 times slower, which shows how much the relative cost of an algorithm depends on the platform and the compiler.
@@ -75,17 +75,19 @@ The data comes from a single robot and a single \ac{imu} model.
 Each configuration was evaluated once, so small differences should not be interpreted.
 The filter parameters were optimized on the same datasets that were used for the evaluation and were not tuned again for each sample rate. The \ac{ekf} isotropic noise assumptions could also reduce the accuracy of the estimation.
 The accuracy of the reference orientation (the kinematic model and the synchronization) was not verified independently.
-The decimation filter used in the sample rate test has zero phase delay, which a real sensor filter does not have, and the configuration of the filters inside the sensor was not verified.
-Only the tilt of the body was estimated and all algorithms used single precision arithmetic.
+The decimation filter used in the sample rate test has zero phase delay.
+All evaluated algorithms used single precision arithmetic.
+
+\newpage
 
 \section{Possibilities for further development}
 
 The results of this work suggest several directions for further development:
 \begin{itemize}
-	\item \textbf{Heading estimation.} All implemented algorithms have versions that use a magnetometer. Adding it would allow evaluating the full orientation and the influence of magnetic disturbances. In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
-	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation could be added to the \ac{aqua}, Madgwick, and \ac{ekf}, and accelerometer-based gain adaptation to Mahony and Madgwick, and to \ac{ekf} by scaling the measurement covariance. The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
-	\item \textbf{Sample rate experiments with real sensor configurations.} As the motion of the robot is repeatable, the same programs can be recorded with the sensor configured for each output data rate, which would replace the emulation by decimation and include the real delay of the sensor filter. The filter parameters could also be tuned separately for each rate, and a double precision or exact exponential-map integration variant could be tested to separate the numerical effects from the effects of the sample rate.
-	\item \textbf{Optimization of \ac{ekf} for embedded use.} The cost of \ac{ekf} comes mainly from generic matrix operations. Exploiting the symmetry and the structure of the matrices, or using a Cholesky decomposition, could reduce it considerably, and the numerical stability of the covariance update could be improved at the same time.
-	\item \textbf{Other platforms and conditions.} The benchmark could be repeated on microcontrollers without an \ac{fpu}, including stack usage and energy consumption, and the accuracy on longer recordings, with different \acp{imu}, with temperature changes and with free-fall or other conditions in which the accelerometer is unreliable.
+	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer to allow for yaw angle observation. In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
+	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to each of the implemented algorithms. The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
+	\item \textbf{Sample rate experiments with real sensor configurations.} As the motion of the robot is repeatable, the same programs can be recorded with the sensor configured for each output data rate, which would replace the emulation by decimation and include the real delay of the sensor filter. The filter parameters could also be tuned separately for each rate.
+	\item \textbf{Optimization of \ac{ekf}.} EKF performance could be improved by dropping the isotropic noise assumption and using the full covariance matrices, which would allow for better tuning of the filter. The filter stability could be improved by using the Joseph form covariance update and forcing the covariance matrix symmetries. This would also allow for use of the Cholesky decomposition for the Kalman gain calculation, which should improve computation time and stability.
+	\item \textbf{Other platforms and conditions.} The same test could be performed on different embedded platforms and different sensors, to asses the algorithms' adaptability and hardware suitability. More datasets could be recorded, including more motion profiles or much longer tests, to better observe drift in gyroscope bias. Additional, microcontroller runtime tests could also be performed, e.g. stack usage or power consumption.
 	\item \textbf{Closed-loop tests.} The algorithms could be tested in a real control loop, for example in the stabilization of a gimbal or a balancing robot, to check how the differences in accuracy and latency affect the controlled system.
 \end{itemize}

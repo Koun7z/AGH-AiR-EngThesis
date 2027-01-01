@@ -19,7 +19,7 @@ The matrices will also accumulate numerical errors during rotation concatenation
 
 Because of that, one more improvement can be made when it comes to attitude representation.
 It can be achieved through the use of unit quaternions.
-Quaternions bring the same improvements, over the Euler angles as rotation matrices, while reducing the memory footprint to less than half.
+Quaternions bring the same improvements over the Euler angles as rotation matrices, while reducing the memory footprint to less than half.
 They also reduce the number of multiplications required for rotation concatenation and offer vector rotation almost as efficient as rotation matrices.
 Quaternions still suffer from the same numerical issues as rotation matrices, but maintaining the unit norm requires much less computational effort.
 This makes them a natural choice for representing rotations.
@@ -27,7 +27,7 @@ This makes them a natural choice for representing rotations.
 \begin{table}[H]
 	\centering
 	\caption{Comparison of attitude representation methods}
-	\begin{tabular}{p{0.18\textwidth} | p{0.38\textwidth} p{0.38\textwidth}}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth} | >{\raggedright\arraybackslash}p{0.35\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth}}
 		\toprule
 		Method            & Advantage                                                                                                                                                 & Disadvantage                                                                               \\
 		\midrule
@@ -50,10 +50,10 @@ where $a,b,c,d$ are real numbers and $\mathbf{i},\mathbf{j},\mathbf{k}$ are the 
 	\boldsymbol{q}_I = 1 + 0\mathbf{i} + 0\mathbf{j} + 0\mathbf{k} = \begin{bmatrix} 1 & 0 & 0 & 0 \end{bmatrix}^T
 \end{equation}
 
-Other common notation for quaternions is to represent them as a scalar part and a vector part:
+Another common notation for quaternions is to represent them as a scalar part and a vector part:
 
 \begin{equation}
-	\boldsymbol{q} = \begin{bmatrix} s & \boldsymbol{v} \end{bmatrix}^T \in \mathbb{R} \times \mathbb{R}^3, \quad s = q_0, \boldsymbol{v} = \begin{bmatrix} q_1 & q_2 & q_3 \end{bmatrix}
+	\boldsymbol{q} = \begin{bmatrix} s & \boldsymbol{v}^T \end{bmatrix}^T \in \mathbb{R} \times \mathbb{R}^3, \quad s = q_0, \boldsymbol{v} = \begin{bmatrix} q_1 & q_2 & q_3 \end{bmatrix}^T
 	\label{eq:qt_vec}
 \end{equation}
 %
@@ -92,7 +92,7 @@ To invert the rotation described by a quaternion, its conjugate can be used:
 \begin{equation}
 	^{A}_{B}\boldsymbol{q} = {}^{B}_{A}\boldsymbol{q}^*
 \end{equation}
-Quaternion rotations can be easily concatenated using the Hamilton product:\
+Quaternion rotations can be easily concatenated using the Hamilton product:
 \begin{equation}
 	^{C}_{A}\boldsymbol{q} = {}^{B}_{A}\boldsymbol{q} \otimes {}^{C}_{B}\boldsymbol{q}
 \end{equation}
