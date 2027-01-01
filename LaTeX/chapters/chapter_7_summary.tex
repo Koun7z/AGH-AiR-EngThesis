@@ -24,11 +24,11 @@ The main results are collected in Tab.~\ref{tab:summary}.
 \end{table}
 
 \paragraph*{Accuracy at full sample rate.}
-With calibrated data, no single algorithm was the most accurate for all types of motion.
+With calibrated data, no algorithm was the most accurate for all types of motion.
 The Madgwick filter had the lowest \ac{rms} error on the two datasets with significant rotation, while the \ac{aqua} filter was the most accurate on Robot 3, where the motion was mostly linear.
-The \ac{aqua} filter was, however, the least accurate on Robot 2, which contained the most dynamic motion.
+However, the \ac{aqua} filter was the least accurate in Robot 2, which contained the most dynamic motion.
 The \ac{ekf} gave consistent results on all datasets, and the Mahony filter was slightly less accurate than the \ac{ekf} in every case.
-The differences between the algorithms were moderate, and the type of motion had a larger effect on the error than the choice of the algorithm.
+The differences between the algorithms were moderate and the type of motion had a greater effect on the error than the choice of the algorithm.
 
 \paragraph*{Calibration and gain adaptation.}
 Calibration of the sensor turned out to be at least as important as the choice of the algorithm.

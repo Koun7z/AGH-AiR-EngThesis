@@ -8,7 +8,7 @@ All of these algorithms are part of the \ac{ahrs} group of algorithms, which are
 The Mahony filter is a name commonly used to refer to a group of complementary filters derived by Robert Mahony \textit{et al.} in \cite{mahony-comp-so3}. The main idea behind those algorithms is to provide a computationally inexpensive solution for estimating attitude from cheap \ac{mems} \ac{imu} sensors. Mahony \textit{et al.} expand on the idea of the classic complementary filter by introducing an additional feedback term to the gyroscope measurement, which is an integral of the estimator error alongside the standard proportional correction. This feedback term helps to correct the drift in the gyroscope based estimate, while still maintaining the computational simplicity of a complementary filter.
 In this work, the \textit{explicit complementary filter} version of the algorithm proposed in \cite{mahony-comp-so3} will be used.
 
-To derive the correction term for the filter, Mahony \textit{et al.} use an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $\boldsymbol{R}_{y}$ is used.
+To derive the correction term for the filter, Mahony \textit{et al.} used an error that is the relative rotation from the body frame to the estimator frame. In practice, the real body frame rotation is unknown, so instead an estimated rotation derived from available measurements $\boldsymbol{R}_{y}$ is used.
 
 \begin{equation}
 	E_\text{tr} = \frac{1}{2} \operatorname{tr}(\boldsymbol{I}_3 - \hat{\boldsymbol{R}}^T\boldsymbol{R}_y) = 1 - \cos(\theta)
@@ -22,7 +22,7 @@ The filter dynamics, in quaternion form, is given by:
 	\end{aligned}
 \end{equation}
 
-The goal of the estimator will be to find a term $\boldsymbol{\omega}$ that will drive this error to 0. The correction term introduced by Mahony \textit{et al.} is:
+The goal of the estimator will be to find a term $\boldsymbol{\omega}$ that will drive this error to 0. The correction term introduced by Mahony \textit{et al.} is as follows:
 \begin{equation}
 	\boldsymbol{\omega} = \operatorname{vex}(\mathbb{P}_a(\hat{\boldsymbol{R}}^T\boldsymbol{R}_y)) = \sin(\theta)\boldsymbol{u}
 \end{equation}
@@ -44,7 +44,7 @@ Where:
 	\mathbb{P}_a(\boldsymbol{A}) = \frac{1}{2}(\boldsymbol{A} - \boldsymbol{A}^T)
 \end{equation}
 
-With one vector measurement, $\boldsymbol{R}_y$ can't be fully defined, but the error can still be computed as the angle between the measured and predicted vector. With normalized accelerometer measurement $\boldsymbol{v} = \frac{\boldsymbol{a}_y}{\|\boldsymbol{a}_y\|}$ and expected gravity vector $\hat{\boldsymbol{v}} = \boldsymbol{R}(\boldsymbol{\hat{q}})^T\boldsymbol{g}$, $\boldsymbol{g} = [0\ 0\ 1]^T$, the correction term can be expressed as:
+With one vector measurement, $\boldsymbol{R}_y$ cannot be fully defined, but the error can still be computed as the angle between the measured and predicted vector. With normalized accelerometer measurement $\boldsymbol{v} = \frac{\boldsymbol{a}_y}{\|\boldsymbol{a}_y\|}$ and expected gravity vector $\hat{\boldsymbol{v}} = \boldsymbol{R}(\boldsymbol{\hat{q}})^T\boldsymbol{g}$, $\boldsymbol{g} = [0\ 0\ 1]^T$, the correction term can be expressed as:
 \begin{equation}
 	\boldsymbol{\omega} = \boldsymbol{v} \times \hat{\boldsymbol{v}}
 \end{equation}
