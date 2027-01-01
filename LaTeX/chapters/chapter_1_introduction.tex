@@ -7,28 +7,30 @@ Sensors typically used for this purpose are \ac{mems} inertial sensors.
 A 6 \ac{dof} \ac{imu} consists of a three-axis rate gyroscope and a three-axis accelerometer, which can be combined to create an inexpensive, small, and light orientation sensor.
 Without a third measurement, e.g. from a magnetometer, the heading is not observable, but tilt only observation is sufficient for many applications.
 
-Many algorithms for this problem have been proposed.
-They differ in their structure and cost, from nonlinear complementary filters \cite{mahony-comp-so3, Valenti-AQUA} and an algorithm based on gradient descent \cite{Madgwick2011ICORR}, to filters derived from the Kalman filter \cite{Kalman1960ANeA, Sabatini2011}.
+Many algorithms have been developed to estimate orientation from inertial sensor measurements. These include, among others, nonlinear complementary filters  \cite{mahony-comp-so3, Valenti-AQUA}, gradient-descent-based methods \cite{Madgwick2011ICORR}, and filters derived from the Kalman filter \cite{Kalman1960ANeA, Sabatini2011}.
+% Many algorithms for this problem have been proposed.
+% They differ in their structure and cost, from nonlinear complementary filters \cite{mahony-comp-so3, Valenti-AQUA} and an algorithm based on gradient descent \cite{Madgwick2011ICORR}, to filters derived from the Kalman filter \cite{Kalman1960ANeA, Sabatini2011}.
 The authors usually present and validate each algorithm separately, on different data, with different error metrics, and often with the focus on a desktop implementation.
-For an engineer who has to choose an algorithm for a microcontroller based device, a direct comparison is therefore difficult.
-The choice is a trade-off between the accuracy, processing time, and memory use of the algorithm.
+This makes a direct comparison between accuracy, processing time, and memory use of the algorithm difficult in practice.
+% For an engineer who has to choose an algorithm for a microcontroller based device, a direct comparison is therefore difficult.
+% The choice is a trade-off between the accuracy, processing time, and memory use of the algorithm.
 
-A reliable comparison needs a reference orientation that is independent of the evaluated sensor.
-In this work, the reference is obtained from the joint encoders of a robotic arm, which also gives a precisely repeatable motion.
+To compare the algorithms reliably, an independent reference orientation is required.
+In this work, it is obtained from the joint encoders of a robotic arm, which also gives a highly precise, repeatable motion.
 The compared algorithms are implemented in C, in a form that runs on any platform with a 32-bit \ac{fpu}, which allows measuring the accuracy and the cost of the same code.
 
 \newpage
 
 \section{Main goals}
 
-The main goal of this thesis is to compare four attitude estimation algorithms: the Mahony filter, the \ac{aqua} complementary filter, the Madgwick filter, and the \ac{ekf}.
+The main goal of this thesis is to implement and compare different attitude estimation methods. Algorithms chosen for this comparison are the Mahony, \ac{aqua} complementary, and Madgwick filters, as well as the \acl{ekf}.
 The comparison uses data from a 6 \ac{dof} \ac{imu} and evaluates the estimators based on their accuracy and computational cost.
 The detailed goals are as follows.
 {
 \renewcommand{\arraystretch}{0.8}
 \begin{enumerate}
 	\itemsep0em 
-	\item implement the algorithms in the C language as a portable library which runs in real time on embedded systems,
+	\item implement the algorithms in the C programming language as a portable library which runs in real time on embedded systems,
 	\item prepare an experimental setup and datasets of real \ac{imu} data with an accurate reference orientation,
 	\item evaluate the accuracy of the algorithms on different types of motion, and check how it is influenced by sensor calibration, adaptation of the accelerometer gain, and the sample rate of the \ac{imu},
 	\item measure the processing time and memory usage of the algorithms on an STM32 microcontroller.
@@ -39,7 +41,8 @@ The detailed goals are as follows.
 
 The four algorithms were implemented in C as part of a portable library, using a common interface and 32-bit floating point arithmetic, so that the same code could be used for testing on a PC and a microcontroller.
 
-For evaluation, a test stand was prepared in which an \ac{imu} mounted on the tool of a robotic arm was moved along programmed trajectories.
+% For evaluation, a test stand was prepared in which an \ac{imu} mounted on the tool of a robotic arm was moved along programmed trajectories.
+The experiments were conducted using a test stand with an IMU mounted on the end effector of a robotic arm. The robot followed predefined trajectories during data acquisition.
 The reference orientation was calculated from the joint angles of the robot.
 Three separate datasets were recorded, featuring different motion profiles. The \ac{imu} data from each test was synchronized and calibrated prior to evaluation.
 
