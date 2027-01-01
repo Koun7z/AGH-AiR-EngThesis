@@ -26,7 +26,7 @@ The main results are collected in Tab.~\ref{tab:summary}.
 \paragraph*{Accuracy at full sample rate.}
 With calibrated data, no algorithm was the most accurate for all types of motion.
 The Madgwick filter had the lowest \ac{rms} error on the two datasets with significant rotation, while the \ac{aqua} filter was the most accurate on Robot 3, where the motion was mostly linear.
-However, the \ac{aqua} filter was the least accurate in Robot 2, which contained the most dynamic motion.
+However, the \ac{aqua} filter was the least accurate on Robot 2, which contained the most dynamic motion.
 The \ac{ekf} gave consistent results on all datasets and the Mahony filter was slightly less accurate than the \ac{ekf} in every case.
 The differences between the algorithms were moderate, and the type of motion had a greater effect on the error than the choice of the algorithm.
 
@@ -46,7 +46,7 @@ At the lowest tested rate with anti-aliasing, the \ac{ekf} was the most accurate
 
 \paragraph*{Processing time and memory.}
 On the Cortex-M4F core the Mahony and Madgwick filters were the cheapest, with about \num{460} cycles per update (\num{335} and \num{384} cycles with \ac{lto}).
-In the \ac{slerp} branch, the \ac{aqua} filter needed 2.1 times as many cycles as the Mahony filter (2.7 times with \ac{lto}). The \ac{ekf} was about 27 times slower than Mahony and about 10 times slower than \ac{lto}.
+In the \ac{slerp} branch, the \ac{aqua} filter needed 2.1 times as many cycles as the Mahony filter (2.7 times with \ac{lto}). The \ac{ekf} was about 27 times slower than Mahony filter and about 10 times slower with \ac{lto}.
 At \SI{100}{\mega\hertz}, an \ac{ekf} update in the \ac{lto} build takes around \SI{35}{\micro\second}, which is roughly \SI{3}{\percent} of the processor time budget at \SI{790}{\hertz} (the Mahony filter needs about \SI{0.26}{\percent}). Without \ac{lto} it takes around \SI{123}{\micro\second}, or about \SI{10}{\percent} of that budget.
 The Mahony and Madgwick filters needed only about \SI{1.5}{\kilo\byte} flash and less than \SI{160}{\byte} RAM. The \ac{ekf} uses \SIrange{3.9}{6.8}{\kilo\byte} flash and \SI{296}{\byte} RAM.
 On the amd64 PC the ranking changed.
@@ -62,10 +62,10 @@ The results lead to the following observations:
 	\item A sample rate of about \SI{200}{\hertz} with proper low-pass filtering of the data was sufficient in most of the cases tested. A higher rate brought a clear improvement only for the Madgwick filter during the most dynamic motion.
 \end{itemize}
 
-For applications operating at sufficiently high sample rates, the Madgwick filter appears to be the most suitable option, especially if its implementation was extended to include bias estimation and optionally adaptive gain. The implementations for these features can be based directly on solutions found in the Mahony and \ac{aqua} filters. 
+For applications operating at sufficiently high sample rates, the Madgwick filter appears to be the most suitable option, especially if its implementation were extended to include bias estimation and optionally adaptive gain. The implementations for these features can be based directly on solutions found in the Mahony and \ac{aqua} filters. 
 
 The \ac{ekf} gives slightly worse results than the Madgwick filter at full sample rate, but they can still be considered satisfactory.
-While, based on observed results using \ac{ekf} is not an optimal solution for standalone attitude estimation, it still has an advantage of being the most flexible and consistent of all evaluated algorithms. The state vector can be expanded to include more use case specific information while keeping the same general equations. This would allow to, e.g. easily integrate it with a \ac{gnss} to combine orientation estimates with position and velocity information in a navigation system or add more specific dynamics of the body on which the sensor is mounted to increase estimation precision and reduce the reliance on inertial data.
+While the observed results show that the \ac{ekf} is not an optimal solution for standalone attitude estimation, it still has an advantage of being the most flexible and consistent of all evaluated algorithms. The state vector can be expanded to include more use case specific information while keeping the same general equations. This would make it easy to, e.g., integrate it with a \ac{gnss} to combine orientation estimates with position and velocity information in a navigation system or add more specific dynamics of the body on which the sensor is mounted to increase estimation precision and reduce the reliance on inertial data.
 
 \paragraph*{Limitations.}
 The conclusions are limited by the scope of the experiments.
@@ -82,11 +82,11 @@ All evaluated algorithms used single precision arithmetic.
 
 The results of this work suggest several directions for further development:
 \begin{itemize}
-	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer, to allow for yaw angle observation.
+	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. from a magnetometer, to allow for yaw angle observation.
 	In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
 	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to the algorithms that do not yet include them.
 	The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
-	\item \textbf{Sample rate experiments with real sensor configurations.} Using a robotic arm as source of reference data allows for high repeatability of experiments and would allow for rerunning the same test with different sensor sampling rates or internal filtering settings.
+	\item \textbf{Sample rate experiments with real sensor configurations.} Using a robotic arm as a source of reference data allows for high repeatability of experiments and would allow for rerunning the same test with different sensor sampling rates or internal filtering settings.
 	The filter parameters could also be tuned separately for each rate.
 	\item \textbf{Optimization of \ac{ekf}.} The filter accuracy could be improved by dropping the isotropic noise assumption and tuning the entire noise covariance matrix.
 	The algorithm stability could be improved by using the Joseph form covariance update and enforcing the symmetry of the covariance matrix, for a small computation cost increase \cite{Simon2006}.

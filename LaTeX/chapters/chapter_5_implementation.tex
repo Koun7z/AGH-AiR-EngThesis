@@ -10,7 +10,7 @@ All considered algorithms were implemented using \SI{32}{\bit} floating point nu
 Each algorithm has a dedicated configuration structure holding parameters and state directly related to the filter. An additional \texttt{AHRS\_Data} structure holding the state estimate, biases, and most recent filter measurements is shared between all algorithms and is used to interface with the rest of the system.
 
 Each filter has 2 main functions. An \texttt{init} function, which initializes the minimal set of parameters required to run the filter with safe defaults for the rest, and an \texttt{update} which performs prediction and correction step using measurements from the \texttt{AHRS\_Data} struct.
-An additional set of functions is provided on per algorithm basis to allow the user to set other non critical parameters which were not required during initialization. \texttt{AHRS\_Data} has its own \texttt{init} function, which initializes the state estimate to the identity quaternion, the accelerometer readings to $[0\ 0\ 1]^T$, and the rest to zero.
+An additional set of functions is provided on per-algorithm basis to allow the user to set other non critical parameters which were not required during initialization. \texttt{AHRS\_Data} has its own \texttt{init} function, which initializes the state estimate to the identity quaternion, the accelerometer readings to $[0\ 0\ 1]^T$, and the rest to zero.
 
 Each \texttt{update} function takes 3 arguments, the address of the filter configuration structure, the address of the \texttt{AHRS\_Data} structure, and the time step $\Delta t$ in seconds since the last update, giving the opportunity to adjust the filter behavior based on the time elapsed between updates. $\Delta t$ is expected to be a positive value, passing a negative or zero value is considered a user error and is only checked in debug builds via \texttt{assert(dt > 0.0f);}.
 
@@ -31,7 +31,7 @@ Implementation specific details which may not be obvious from the algorithm desc
 
 \paragraph*{\acs{aqua} \cite{Valenti-AQUA}}
 
-Valenti \textit{et al.} introduced an $\alpha$ gain applied to the correction term on per sample basis. The gain term was modified to be applied per second by interpolating $\Delta q_\text{acc}$ by $\Delta t \alpha$, making it independent of the sampling frequency. This adds a unit of \si{1\per\second} to the gain $\alpha$.
+Valenti \textit{et al.} introduced an $\alpha$ gain applied to the correction term on per-sample basis. The gain term was modified to be applied per second by interpolating $\Delta q_\text{acc}$ by $\Delta t \alpha$, making it independent of the sampling frequency. This adds a unit of \si{1\per\second} to the gain $\alpha$.
 
 In the complementary filter derivation, Valenti \textit{et al.} used only one of the two possible solutions for the delta quaternion $\Delta q_\text{acc}$, which has a singularity when ${}^Wg_{p,z} = -1$. 
 %
