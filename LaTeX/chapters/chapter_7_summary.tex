@@ -82,10 +82,19 @@ All evaluated algorithms used single precision arithmetic.
 
 The results of this work suggest several directions for further development:
 \begin{itemize}
-	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer, to allow for yaw angle observation. In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
-	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to the algorithms that do not yet include them. The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
-	\item \textbf{Sample rate experiments with real sensor configurations.} Using a robotic arm as source of reference data allows for high repeatability of experiments and would allow for rerunning the same test with different sensor sampling rates or internal filtering settings. The filter parameters could also be tuned separately for each rate.
-	\item \textbf{Optimization of \ac{ekf}.} The filter accuracy could be improved by dropping the isotropic noise assumption and tuning the entire noise covariance matrix. The algorithm stability could be improved by using the Joseph form covariance update and enforcing the symmetry of the covariance matrix, for a small computation cost increase. This would also allow for use of the Cholesky decomposition for the Kalman gain calculation, which should give lower computation time and improved stability compared to LU. Other \ac{ekf} formulation could also be explored. A \ac{mekf} could be used to better handle the quaternion unit norm constraint, and a \ac{sr-ekf} could improve the stability of the algorithm even further.  
-	\item \textbf{Other platforms and conditions.} The same test could be performed on different embedded platforms and different sensors, to assess the algorithms' adaptability and hardware suitability. More datasets could be recorded, including more motion profiles or much longer tests, to better observe drift in the gyroscope bias. Additional microcontroller tests could also be performed, e.g. stack usage or power consumption.
+	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer, to allow for yaw angle observation.
+	In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
+	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to the algorithms that do not yet include them.
+	The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
+	\item \textbf{Sample rate experiments with real sensor configurations.} Using a robotic arm as source of reference data allows for high repeatability of experiments and would allow for rerunning the same test with different sensor sampling rates or internal filtering settings.
+	The filter parameters could also be tuned separately for each rate.
+	\item \textbf{Optimization of \ac{ekf}.} The filter accuracy could be improved by dropping the isotropic noise assumption and tuning the entire noise covariance matrix.
+	The algorithm stability could be improved by using the Joseph form covariance update and enforcing the symmetry of the covariance matrix, for a small computation cost increase \cite{Simon2006}.
+	This would also allow for use of the Cholesky decomposition for the Kalman gain calculation, which should give lower computation time and improved stability compared to LU \cite{Higham2002}.
+	Other \ac{ekf} formulations could also be explored.
+	A \ac{mekf} could be used to better handle the quaternion unit norm constraint \cite{Lefferts1982, Markley2003}, and a \ac{sr-ekf} could improve the stability of the algorithm even further \cite{Kaminski1971}.
+	\item \textbf{Other platforms and conditions.} The same test could be performed on different embedded platforms and different sensors, to assess the algorithms' adaptability and hardware suitability.
+	More datasets could be recorded, including more motion profiles or much longer tests, to better observe drift in the gyroscope bias.
+	Additional microcontroller tests could also be performed, e.g. stack usage or power consumption.
 	\item \textbf{Closed-loop tests.} The algorithms could be tested in a real control loop, e.g. in the stabilization of a gimbal or quadcopter control, to check how the differences in accuracy and latency affect the controlled system.
 \end{itemize}
