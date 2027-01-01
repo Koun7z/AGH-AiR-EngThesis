@@ -75,7 +75,7 @@ The data comes from a single robot and a single \ac{imu} model.
 Each configuration was evaluated once, so small differences should not be interpreted.
 The filter parameters were optimized on the same datasets that were used for the evaluation and were not tuned again for each sample rate. The \ac{ekf} isotropic noise assumptions could also reduce the accuracy of the estimation.
 The accuracy of the reference orientation (the kinematic model and the synchronization) was not verified independently.
-The decimation filter used in the sample rate test has zero phase delay.
+The decimation filter used in the sample rate test has zero phase delay, unlike a real sensor filter.
 All evaluated algorithms used single precision arithmetic.
 
 \newpage
@@ -84,10 +84,10 @@ All evaluated algorithms used single precision arithmetic.
 
 The results of this work suggest several directions for further development:
 \begin{itemize}
-	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer to allow for yaw angle observation. In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
-	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to each of the implemented algorithms. The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
+	\item \textbf{Heading estimation.} All implemented algorithms can be extended to use an additional measurement, e.g. magnetometer, to allow for yaw angle observation. In addition, an evaluation of the possibility and ease of integration with a \ac{gnss} could be provided.
+	\item \textbf{Bias estimation and gain adaptation in all filters.} Gyroscope bias estimation and accelerometer gain adaptation could be added to the algorithms that do not yet include them. The effect of the changes on the accuracy and cost could then be compared in the same way as in this work.
 	\item \textbf{Sample rate experiments with real sensor configurations.} As the motion of the robot is repeatable, the same programs can be recorded with the sensor configured for each output data rate, which would replace the emulation by decimation and include the real delay of the sensor filter. The filter parameters could also be tuned separately for each rate.
-	\item \textbf{Optimization of \ac{ekf}.} EKF performance could be improved by dropping the isotropic noise assumption and using the full covariance matrices, which would allow for better tuning of the filter. The filter stability could be improved by using the Joseph form covariance update and forcing the covariance matrix symmetries. This would also allow for use of the Cholesky decomposition for the Kalman gain calculation, which should improve computation time and stability.
-	\item \textbf{Other platforms and conditions.} The same test could be performed on different embedded platforms and different sensors, to asses the algorithms' adaptability and hardware suitability. More datasets could be recorded, including more motion profiles or much longer tests, to better observe drift in gyroscope bias. Additional, microcontroller runtime tests could also be performed, e.g. stack usage or power consumption.
-	\item \textbf{Closed-loop tests.} The algorithms could be tested in a real control loop, for example in the stabilization of a gimbal or a balancing robot, to check how the differences in accuracy and latency affect the controlled system.
+	\item \textbf{Optimization of \ac{ekf}.} The filter accuracy could be improved by dropping the isotropic noise assumption and using the full noise covariance matrices, which would allow for better tuning of the filter. The algorithm stability could be improved by using the Joseph form covariance update and enforcing the symmetry of the covariance matrix. This would also allow for use of the Cholesky decomposition for the Kalman gain calculation, which should give lower computation time and improved stability compared to LU.
+	\item \textbf{Other platforms and conditions.} The same test could be performed on different embedded platforms and different sensors, to assess the algorithms' adaptability and hardware suitability. More datasets could be recorded, including more motion profiles or much longer tests, to better observe drift in gyroscope bias. Additional microcontroller tests could also be performed, e.g. stack usage or power consumption.
+	\item \textbf{Closed-loop tests.} The algorithms could be tested in a real control loop, e.g. in the stabilization of a gimbal or a balancing robot, to check how the differences in accuracy and latency affect the controlled system.
 \end{itemize}

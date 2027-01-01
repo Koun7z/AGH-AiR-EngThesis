@@ -14,13 +14,13 @@ An additional set of functions is provided on per algorithm basis to allow the u
 
 Each \texttt{update} function takes 3 arguments, the address of the filter configuration structure, the address of the \texttt{AHRS\_Data} structure, and the time step $\Delta t$ in seconds since the last update, giving the opportunity to adjust the filter behavior based on the time elapsed between updates. $\Delta t$ is expected to be a positive value, passing a negative or zero value is considered a user error and is only checked in debug builds via \texttt{assert(dt > 0.0f);}.
 
-All filters use the same first order Euler numerical integration method, for the prediction of the observer, and differ in the way they calculate and apply the correction term.
+All filters use the same first order Euler numerical integration method for the prediction of the observer, and differ in the way they calculate and apply the correction term.
 
 The \ac{aqua} and \ac{ekf} filters apply the correction term directly to the predicted state.
 The \ac{aqua} uses a constant gain (assuming adaptive gain is off) and its correction is applied as rotation concatenation to the predicted quaternion.
 The \ac{ekf} adjusts its gain based on the propagated state covariance and measurement noise covariance, and applies the correction additively to the predicted quaternion. This requires normalization of the estimate afterwards to maintain the unit quaternion constraint. 
 
-The Mahony filter adds the correction term to the measured angular velocity, while the Madgwick filter adds a it directly to the quaternion rate with a constant magnitude. In both cases, the resulting quaternion rate is then integrated to get the new state estimate.
+The Mahony filter adds the correction term to the measured angular velocity, while the Madgwick filter adds it directly to the quaternion rate with a constant magnitude. In both cases, the resulting quaternion rate is then integrated to get the new state estimate.
 
 Every time a numeric integration is performed, the estimated quaternion is normalized to avoid numerical drift from the unit quaternion constraint.
 All algorithms use acceleration vector normalization at some point, which comes with a risk of division by zero in e.g. free fall conditions. To avoid this, a small threshold is used to detect and prevent this singularity.
@@ -39,7 +39,7 @@ In the complementary filter derivation, Valenti \textit{et al.} used only one of
 % between the predicted gravity and the real gravity.
 % Therefore, the value of $g_z$ [${}^Wg_{p,z}$] will always be very close to 1.'' This assumption completely disregards the possibility of large initialization error or sudden forced acceleration downwards exceeding \SI{1}{g}, which is a common case in e.g. smartwatch on hand of a running person, a racing drone performing a fast descent.
 %
-To avoid getting close to the singularity, the algorithm uses both possible solutions \eqref{eq:acc_correction_solution}. In case of $\Delta q_{0, \text{acc}} < 0$ the delta quaternion is negated before interpolation. 
+To avoid getting close to the singularity, the implementation used in this work utilizes both possible solutions \eqref{eq:acc_correction_solution}. In case of $\Delta q_{0, \text{acc}} < 0$ the delta quaternion is negated before interpolation. 
 
 \paragraph*{Madgwick \cite{Madgwick2011ICORR}}
 Equations \eqref{eq:madgwick_filter_dynamics} have a singularity in the case where $\nabla f(\hat{\boldsymbol{q}}_{k - 1}, \boldsymbol{a}_y)$ is equal to zero. This can happen when the accelerometer measurement is perfectly aligned with the expected gravity vector in the sensor frame. To prevent this, an additional check is performed and in case of singularity $\dot{\hat{\boldsymbol{q}}}_{\epsilon, k}$ is set to zero, effectively skipping the correction step.

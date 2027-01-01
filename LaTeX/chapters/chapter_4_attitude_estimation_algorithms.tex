@@ -70,8 +70,6 @@ The structure of the filter is shown in Fig. \ref{fig:mahony_filter}.
 
 The estimator can be parameterized by two gains, $k_P$ and $k_I$ expressed in \si{1\per\second} and \si{1\per\second\squared} respectively. The parameter $k_P$ controls the instantaneous filter correction. If it is too high, the filter will be very sensitive to accelerometer noise, while if it is too low, the filter will be slow to correct for gyroscope errors or drift away from the true attitude. The parameter $k_I$ controls the integral correction term, which is responsible for estimating the gyroscope bias.
 
-\newpage
-
 \section{\acs{aqua} complementary filter}
 
 In \cite{Valenti-AQUA} Roberto G. Valenti \textit{et al.} describe an orientation estimation algorithm, which is an interesting variation on a standard complementary filter algorithm. The main idea behind this approach is to provide an estimation as the algebraic solution of a system from inertial and optionally magnetic observations. % Napisać bardziej po swojemu?
@@ -154,8 +152,6 @@ This error term is then used to compute the final gain multiplier to adapt the g
 	\label{eq:gain_multiplier}
 \end{equation}
 
-\newpage
-
 \section{Madgwick filter}
 
 In \cite{Madgwick2011ICORR} Sebastian O.H. Madgwick presents an estimation algorithm that departs from the traditional observer design and treats the problem of attitude estimation directly as an optimization problem. The algorithm uses accelerometer and optionally magnetometer measurements in an analytically derived gradient descent algorithm, minimizing the gyroscope measurement errors.
@@ -209,7 +205,6 @@ The structure of the filter is shown in Fig. \ref{fig:madgwick_filter}.
 	\input{tikz/madgwick.tex}
 }
 
-\newpage
 \section{Extended Kalman filter}
 
 The \ac{ekf} is a generalization of the classic linear Kalman observer \cite{Kalman1960ANeA}, which allows it to be applied to nonlinear systems. It is achieved by linearizing the system dynamics and measurement equations around the current state estimate and then recalculating the Kalman gain for each local linear approximation of the system.
@@ -261,8 +256,6 @@ Where:
 	\item[$\boldsymbol{R}_k$] Measurement noise covariance matrix
 	\item[$\boldsymbol{K}_k$] Near-optimal Kalman gain
 \end{eqwhere}
-
-\newpage
 
 When applying the \ac{ekf} to the problem of attitude estimation, the gyroscope measurements are used as the model input, while the accelerometer and optionally magnetometer measurements are used for innovation \cite{Sabatini2011}.
 The state of the implemented filter is the orientation quaternion only.
